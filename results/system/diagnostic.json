@@ -1,0 +1,45 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.3",
+  "python_executable": "C:\\Users\\Mohamed Abdelal\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+  "conda_env": null,
+  "virtualenv": null,
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpu_logical_cores": 32,
+  "ram_gb": 34.07,
+  "disk_free_gb": 87.0,
+  "tools": {
+    "git": "C:\\Program Files\\Git\\cmd\\git.EXE",
+    "pdflatex": null,
+    "bibtex": null,
+    "latexmk": null,
+    "tectonic": null,
+    "conda": null,
+    "nvidia-smi": "C:\\WINDOWS\\system32\\nvidia-smi.EXE"
+  },
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "transformers": "5.3.0",
+    "datasets": null,
+    "peft": null,
+    "numpy": "2.4.2",
+    "pandas": "3.0.1",
+    "sklearn": "1.8.0",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.9",
+    "yaml": "6.0.3",
+    "optuna": null
+  },
+  "gpu": {
+    "cuda_available": true,
+    "torch_cuda_build": "12.8",
+    "cudnn": 91900,
+    "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "vram_gb": 8.52,
+    "compute_capability": "12.0",
+    "multiprocessors": 36,
+    "bf16_supported": true,
+    "matmul_ok": true
+  }
+}

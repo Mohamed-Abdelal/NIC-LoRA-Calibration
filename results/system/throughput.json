@@ -1,0 +1,33 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "amp": "bf16",
+  "results": [
+    {
+      "workload": "resnet18_cifar32_bs256",
+      "batch_items": 256,
+      "steps_timed": 30,
+      "sec_per_step": 0.048,
+      "items_per_sec": 5333.2,
+      "peak_vram_gb": 0.88,
+      "params_m": 11.2
+    },
+    {
+      "workload": "distilbert_base_seq128_bs32",
+      "batch_items": 32,
+      "steps_timed": 30,
+      "sec_per_step": 0.0547,
+      "items_per_sec": 585.3,
+      "peak_vram_gb": 2.16,
+      "params_m": 67.0
+    },
+    {
+      "workload": "bert_base_seq128_bs32",
+      "batch_items": 32,
+      "steps_timed": 30,
+      "sec_per_step": 0.1032,
+      "items_per_sec": 310.1,
+      "peak_vram_gb": 4.31,
+      "params_m": 109.5
+    }
+  ]
+}

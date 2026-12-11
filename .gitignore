@@ -1,0 +1,73 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# --- Data & model artefacts (never commit raw data or weights) ---
+data/raw/
+data/cache/
+data/processed/
+hf_cache/
+.cache/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+wandb/
+mlruns/
+runs/
+
+# Saved split indices ARE committed (they are tiny and part of the protocol)
+!data/splits/
+!data/splits/**
+
+# Per-step heavy logs (summaries in results/ ARE committed)
+results/**/tmp/
+results/**/*.log.gz
+
+# --- LaTeX build artefacts ---
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
+paper/build/
+slides/build/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# --- Course spec files & agent config (kept locally, not in the public repo) ---
+/prompt.txt
+/Deep_Learning_Project_Student_Guide.pdf
+/project_guidelines.pdf
+/main.pdf
+/review_form.pdf
+/agent/
+/scratch/
+*_extracted.txt
+
+# --- Virtual environment ---
+.venv/
+
