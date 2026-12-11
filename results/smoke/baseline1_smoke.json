@@ -1,0 +1,81 @@
+{
+  "note": "Phase 1 smoke test only (tiny subset 512/256/256) \u2014 NOT a paper result.",
+  "dataset": "SetFit/sst2",
+  "dataset_sizes_full": {
+    "train": 6920,
+    "validation": 872,
+    "test": 1821
+  },
+  "model": "distilbert-base-uncased",
+  "noise_eta": 0.2,
+  "seed": 42,
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "runs": [
+    {
+      "mode": "full_ft",
+      "trainable_params": 66955010,
+      "total_params": 66955010,
+      "elapsed_sec": 19.48,
+      "tau_ts": 0.4339,
+      "eta_hat": 0.4675,
+      "tau_nic": 0.0826,
+      "test_uncalibrated": {
+        "accuracy": 0.5352,
+        "ece_15": 0.162,
+        "nll": 0.6768,
+        "brier": 0.4837,
+        "mean_conf": 0.525,
+        "signed_gap": -0.0102
+      },
+      "test_ts_noisy_val": {
+        "accuracy": 0.5352,
+        "ece_15": 0.1332,
+        "nll": 0.6606,
+        "brier": 0.4681,
+        "mean_conf": 0.5572,
+        "signed_gap": 0.022
+      },
+      "test_nic_noisy_val": {
+        "accuracy": 0.5352,
+        "ece_15": 0.2159,
+        "nll": 0.6944,
+        "brier": 0.5042,
+        "mean_conf": 0.7463,
+        "signed_gap": 0.2112
+      }
+    },
+    {
+      "mode": "lora",
+      "trainable_params": 739586,
+      "total_params": 67694596,
+      "elapsed_sec": 1.8,
+      "tau_ts": 1.9927,
+      "eta_hat": 0.4098,
+      "tau_nic": 0.5271,
+      "test_uncalibrated": {
+        "accuracy": 0.5078,
+        "ece_15": 0.2434,
+        "nll": 0.6573,
+        "brier": 0.466,
+        "mean_conf": 0.5951,
+        "signed_gap": 0.0873
+      },
+      "test_ts_noisy_val": {
+        "accuracy": 0.5078,
+        "ece_15": 0.1952,
+        "nll": 0.6694,
+        "brier": 0.4765,
+        "mean_conf": 0.5485,
+        "signed_gap": 0.0407
+      },
+      "test_nic_noisy_val": {
+        "accuracy": 0.5078,
+        "ece_15": 0.2164,
+        "nll": 0.6623,
+        "brier": 0.4754,
+        "mean_conf": 0.6712,
+        "signed_gap": 0.1634
+      }
+    }
+  ]
+}

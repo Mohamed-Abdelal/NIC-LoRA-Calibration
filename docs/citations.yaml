@@ -1,0 +1,202 @@
+# Citation registry verified programmatically by scripts/verify_citations.py.
+# Official BibTeX is fetched from ACL Anthology (acl), Crossref/doi.org (doi), OpenReview API (openreview),
+# or arXiv API (arxiv) + official venue verification. No BibTeX is typed from memory.
+
+- key: hu2022lora
+  title: "LoRA: Low-Rank Adaptation of Large Language Models"
+  arxiv: "2106.09685"
+  openreview: "nZeVKeeFYf9"
+  why: Core PEFT method studied.
+
+- key: guo2017calibration
+  title: "On Calibration of Modern Neural Networks"
+  arxiv: "1706.04599"
+  pmlr: "v70/guo17a"
+  why: Temperature scaling, ECE, overconfidence of modern neural networks.
+
+- key: desai2020calibration
+  title: "Calibration of Pre-trained Transformers"
+  arxiv: "2003.07892"
+  acl: "2020.emnlp-main.21"
+  why: Calibration of fine-tuned PLMs (BERT/RoBERTa) in- and out-of-domain.
+
+- key: kong2020calibrated
+  title: "Calibrated Language Model Fine-Tuning for In- and Out-of-Distribution Data"
+  arxiv: "2010.11506"
+  acl: "2020.emnlp-main.102"
+  why: Calibration-aware fine-tuning of PLMs.
+
+- key: muller2019labelsmoothing
+  title: "When Does Label Smoothing Help?"
+  arxiv: "1906.02629"
+  neurips: "2019/hash/f1748d6b0fd9d439f71450117eba2725"
+  why: Label smoothing and calibration.
+
+- key: szegedy2016rethinking
+  title: "Rethinking the Inception Architecture for Computer Vision"
+  arxiv: "1512.00567"
+  doi: "10.1109/CVPR.2016.308"
+  why: Introduces label smoothing.
+
+- key: lukasik2020labelsmoothing
+  title: "Does label smoothing mitigate label noise?"
+  arxiv: "2003.02819"
+  pmlr: "v119/lukasik20a"
+  why: Label smoothing as loss correction under label noise.
+
+- key: patrini2017losscorrection
+  title: "Making Deep Neural Networks Robust to Label Noise: A Loss Correction Approach"
+  arxiv: "1609.03683"
+  doi: "10.1109/CVPR.2017.240"
+  why: Transition matrix, forward loss correction, anchor-point estimator.
+
+- key: zhang2018gce
+  title: "Generalized Cross Entropy Loss for Training Deep Neural Networks with Noisy Labels"
+  arxiv: "1805.07836"
+  neurips: "2018/hash/f2925f97bc13ad2852a7a551802feea0"
+  why: Noise-robust loss baseline.
+
+- key: zhu2022bertnoise
+  title: "Is BERT Robust to Label Noise? A Study on Learning with Noisy Labels in Text Classification"
+  arxiv: "2204.09371"
+  acl: "2022.insights-1.8"
+  why: Closest NLP label-noise empirical study (full fine-tuning only).
+
+- key: kim2024clear
+  title: "Towards Robust and Generalized Parameter-Efficient Fine-Tuning for Noisy Label Learning"
+  arxiv: "2411.00873"
+  acl: "2024.acl-long.322"
+  why: Closest PEFT + label-noise method (CleaR); accuracy-focused.
+
+- key: steele2026loranoise
+  title: "Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning"
+  arxiv: "2602.00084"
+  why: Recent theory on LoRA label-noise resistance; accuracy-focused.
+
+- key: wu2026transts
+  title: "TransTS: an adaptive post-hoc method for probability calibration under label noise"
+  doi: "10.1007/s11432-025-4576-9"
+  why: Closest post-hoc transition-matrix calibration under label noise (vision/full models).
+
+- key: yang2024laplacelora
+  title: "Bayesian Low-Rank Adaptation for Large Language Models"
+  arxiv: "2308.13111"
+  openreview: "FJiUyzOF1m"
+  why: LoRA calibration on clean labels via Laplace approximation.
+
+- key: wang2023loraensembles
+  title: "LoRA ensembles for large language model fine-tuning"
+  arxiv: "2310.00035"
+  why: LoRA calibration on clean labels via ensembles.
+
+- key: biderman2024loralearnsless
+  title: "LoRA Learns Less and Forgets Less"
+  arxiv: "2405.09673"
+  openreview: "f3s1a9502n"
+  why: LoRA vs full fine-tuning capacity and forgetting comparison.
+
+- key: liu2019roberta
+  title: "RoBERTa: A Robustly Optimized BERT Pretraining Approach"
+  arxiv: "1907.11692"
+  why: Primary backbone.
+
+- key: he2023debertav3
+  title: "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing"
+  arxiv: "2111.09543"
+  openreview: "sE7-XhLxHA"
+  why: Secondary backbone.
+
+- key: sanh2019distilbert
+  title: "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"
+  arxiv: "1910.01108"
+  why: Smoke-test / fast backbone.
+
+- key: devlin2019bert
+  title: "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+  arxiv: "1810.04805"
+  acl: "N19-1423"
+  why: Pretrained encoder fine-tuning paradigm.
+
+- key: socher2013sst
+  title: "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank"
+  acl: "D13-1170"
+  why: SST-2 dataset.
+
+- key: zhang2015charcnn
+  title: "Character-level Convolutional Networks for Text Classification"
+  arxiv: "1509.01626"
+  neurips: "2015/hash/250cf8b51c773f3f8dc8b4be867a9a02"
+  why: AG News dataset.
+
+- key: maas2011imdb
+  title: "Learning Word Vectors for Sentiment Analysis"
+  acl: "P11-1015"
+  why: IMDb dataset (distribution-shift test set).
+
+- key: hendrycks2020pretrained
+  title: "Pretrained Transformers Improve Out-of-Distribution Robustness"
+  arxiv: "2004.06100"
+  acl: "2020.acl-main.244"
+  why: SST-2 -> IMDb shift protocol for PLMs.
+
+- key: naeini2015ece
+  title: "Obtaining Well Calibrated Probabilities Using Bayesian Binning"
+  doi: "10.1609/aaai.v29i1.9602"
+  why: Expected calibration error.
+
+- key: nixon2019measuring
+  title: "Measuring Calibration in Deep Learning"
+  arxiv: "1904.01685"
+  why: Adaptive (equal-mass) ECE.
+
+- key: kumar2019verified
+  title: "Verified Uncertainty Calibration"
+  arxiv: "1909.10155"
+  neurips: "2019/hash/f8c0c968632845cd133308b1a494967f"
+  why: Bias of binned ECE estimators.
+
+- key: arpit2017memorization
+  title: "A Closer Look at Memorization in Deep Networks"
+  arxiv: "1706.05394"
+  pmlr: "v70/arpit17a"
+  why: Early learning before memorization of noisy labels.
+
+- key: zhang2017rethinking
+  title: "Understanding deep learning requires rethinking generalization"
+  arxiv: "1611.03530"
+  openreview: "Sy8gdB9xx"
+  why: Deep networks memorize random labels.
+
+- key: northcutt2021pervasive
+  title: "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks"
+  arxiv: "2103.14749"
+  why: Label noise is pervasive in real benchmarks.
+
+- key: song2022survey
+  title: "Learning From Noisy Labels With Deep Neural Networks: A Survey"
+  arxiv: "2007.08199"
+  doi: "10.1109/TNNLS.2022.3152527"
+  why: Survey of learning with noisy labels.
+
+- key: dodge2019showyourwork
+  title: "Show Your Work: Improved Reporting of Experimental Results"
+  arxiv: "1909.03004"
+  acl: "D19-1224"
+  why: Equal tuning budgets and expected validation performance.
+
+- key: mosbach2021stability
+  title: "On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines"
+  arxiv: "2006.04884"
+  openreview: "nzpLWnMQMAC"
+  why: Seed variance in PLM fine-tuning.
+
+- key: loshchilov2019adamw
+  title: "Decoupled Weight Decay Regularization"
+  arxiv: "1711.05101"
+  openreview: "Bkg6RiCqY7"
+  why: AdamW optimizer.
+
+- key: wolf2020transformers
+  title: "Transformers: State-of-the-Art Natural Language Processing"
+  acl: "2020.emnlp-demos.6"
+  why: Hugging Face Transformers software.

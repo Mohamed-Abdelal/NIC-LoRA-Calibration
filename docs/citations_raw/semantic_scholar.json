@@ -1,0 +1,1767 @@
+{
+  "hu2022lora": {
+    "paperId": "a8ca46b171467ceb2d7652fbfb67fe701ad86092",
+    "externalIds": {
+      "DBLP": "conf/iclr/HuSWALWWC22",
+      "ArXiv": "2106.09685",
+      "DOI": "10.48550/arXiv.2106.09685",
+      "CorpusId": 235458009
+    },
+    "publicationVenue": {
+      "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+      "name": "International Conference on Learning Representations",
+      "type": "conference",
+      "alternate_names": [
+        "Int Conf Learn Represent",
+        "ICLR"
+      ],
+      "url": "https://iclr.cc/"
+    },
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "venue": "International Conference on Learning Representations",
+    "year": 2021,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2106.09685"
+    },
+    "authors": [
+      {
+        "authorId": "2157840220",
+        "name": "J. Hu"
+      },
+      {
+        "authorId": "1752875",
+        "name": "Ye-Long Shen"
+      },
+      {
+        "authorId": "104100507",
+        "name": "Phillip Wallis"
+      },
+      {
+        "authorId": "1388725932",
+        "name": "Zeyuan Allen-Zhu"
+      },
+      {
+        "authorId": "2110486765",
+        "name": "Yuanzhi Li"
+      },
+      {
+        "authorId": "2135571585",
+        "name": "She-An Wang"
+      },
+      {
+        "authorId": "2440954673",
+        "name": "Lu Wang"
+      },
+      {
+        "authorId": "2109136147",
+        "name": "Wei-Zhu Chen"
+      }
+    ]
+  },
+  "guo2017calibration": {
+    "paperId": "d65ce2b8300541414bfe51d03906fca72e93523c",
+    "externalIds": {
+      "MAG": "2964212410",
+      "DBLP": "journals/corr/GuoPSW17",
+      "ArXiv": "1706.04599",
+      "DOI": "10.48550/arXiv.1706.04599",
+      "CorpusId": 28671436
+    },
+    "publicationVenue": {
+      "id": "fc0a208c-acb7-47dc-a0d4-af8190e21d29",
+      "name": "International Conference on Machine Learning",
+      "type": "conference",
+      "alternate_names": [
+        "ICML",
+        "Int Conf Mach Learn"
+      ],
+      "url": "https://icml.cc/"
+    },
+    "title": "On Calibration of Modern Neural Networks",
+    "venue": "International Conference on Machine Learning",
+    "year": 2017,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1706.04599"
+    },
+    "authors": [
+      {
+        "authorId": "144993411",
+        "name": "Chuan Guo"
+      },
+      {
+        "authorId": "10804137",
+        "name": "Geoff Pleiss"
+      },
+      {
+        "authorId": "2117103358",
+        "name": "Yu Sun"
+      },
+      {
+        "authorId": "7446832",
+        "name": "Kilian Q. Weinberger"
+      }
+    ]
+  },
+  "desai2020calibration": {
+    "paperId": "52f47e781852a77abedada48cfa971b24c919dde",
+    "externalIds": {
+      "ACL": "2020.emnlp-main.21",
+      "DBLP": "conf/emnlp/DesaiD20",
+      "MAG": "3104939451",
+      "ArXiv": "2003.07892",
+      "DOI": "10.48550/arXiv.2003.07892",
+      "CorpusId": 212747810
+    },
+    "publicationVenue": {
+      "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "type": "conference",
+      "alternate_names": [
+        "Empir Method Nat Lang Process",
+        "Empirical Methods in Natural Language Processing",
+        "Conf Empir Method Nat Lang Process",
+        "EMNLP"
+      ],
+      "url": "https://www.aclweb.org/portal/emnlp"
+    },
+    "title": "Calibration of Pre-trained Transformers",
+    "venue": "Conference on Empirical Methods in Natural Language Processing",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2003.07892"
+    },
+    "authors": [
+      {
+        "authorId": "120777041",
+        "name": "Shrey Desai"
+      },
+      {
+        "authorId": "1814094",
+        "name": "Greg Durrett"
+      }
+    ]
+  },
+  "kong2020calibrated": {
+    "paperId": "05ef3566499e24888a8c500944336616f8f418a4",
+    "externalIds": {
+      "DBLP": "conf/emnlp/KongJZLZZ20",
+      "MAG": "3094508337",
+      "ArXiv": "2010.11506",
+      "ACL": "2020.emnlp-main.102",
+      "DOI": "10.48550/arXiv.2010.11506",
+      "CorpusId": 222327644
+    },
+    "publicationVenue": {
+      "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "type": "conference",
+      "alternate_names": [
+        "Empir Method Nat Lang Process",
+        "Empirical Methods in Natural Language Processing",
+        "Conf Empir Method Nat Lang Process",
+        "EMNLP"
+      ],
+      "url": "https://www.aclweb.org/portal/emnlp"
+    },
+    "title": "Calibrated Fine-Tuning for Pre-trained Language Models via Manifold Smoothing",
+    "venue": "Conference on Empirical Methods in Natural Language Processing",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "1326-1340"
+    },
+    "authors": [
+      {
+        "authorId": "2865034",
+        "name": "Lingkai Kong"
+      },
+      {
+        "authorId": "5795999",
+        "name": "Haoming Jiang"
+      },
+      {
+        "authorId": "8103389",
+        "name": "Yu-Chen Zhuang"
+      },
+      {
+        "authorId": "2053220976",
+        "name": "Jie Lyu"
+      },
+      {
+        "authorId": "36345161",
+        "name": "Tuo Zhao"
+      },
+      {
+        "authorId": "145657504",
+        "name": "Chao Zhang"
+      }
+    ]
+  },
+  "muller2019labelsmoothing": {
+    "paperId": "f8de25118af2abc4c48afb947d6ec298e05ef1e5",
+    "externalIds": {
+      "MAG": "2970206392",
+      "ArXiv": "1906.02629",
+      "DBLP": "conf/nips/MullerKH19",
+      "DOI": "10.48550/arXiv.1906.02629",
+      "CorpusId": 174802983
+    },
+    "publicationVenue": {
+      "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+      "name": "Neural Information Processing Systems",
+      "type": "conference",
+      "alternate_names": [
+        "Neural Inf Process Syst",
+        "NeurIPS",
+        "NIPS"
+      ],
+      "url": "http://neurips.cc/"
+    },
+    "title": "When Does Label Smoothing Help?",
+    "venue": "Neural Information Processing Systems",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1906.02629"
+    },
+    "authors": [
+      {
+        "authorId": "2114054259",
+        "name": "Rafael M\u00fcller"
+      },
+      {
+        "authorId": "40464924",
+        "name": "Simon Kornblith"
+      },
+      {
+        "authorId": "1695689",
+        "name": "Geoffrey E. Hinton"
+      }
+    ]
+  },
+  "szegedy2016rethinking": {
+    "paperId": "23ffaa0fe06eae05817f527a47ac3291077f9e58",
+    "externalIds": {
+      "MAG": "2183341477",
+      "DBLP": "journals/corr/SzegedyVISW15",
+      "ArXiv": "1512.00567",
+      "DOI": "10.48550/arXiv.1512.00567",
+      "CorpusId": 206593880
+    },
+    "publicationVenue": {
+      "id": "768b87bb-8a18-4d9c-a161-4d483c776bcf",
+      "name": "Computer Vision and Pattern Recognition",
+      "type": "conference",
+      "alternate_names": [
+        "CVPR",
+        "Comput Vis Pattern Recognit"
+      ],
+      "issn": "1063-6919",
+      "url": "https://ieeexplore.ieee.org/xpl/conhome.jsp?punumber=1000147",
+      "alternate_urls": [
+        "https://en.wikipedia.org/wiki/Conference_on_Computer_Vision_and_Pattern_Recognition"
+      ]
+    },
+    "title": "Rethinking the Inception Architecture for Computer Vision",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2015,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "pages": "2818-2826"
+    },
+    "authors": [
+      {
+        "authorId": "2574060",
+        "name": "C. Szegedy"
+      },
+      {
+        "authorId": "2657155",
+        "name": "Vincent Vanhoucke"
+      },
+      {
+        "authorId": "2054165706",
+        "name": "S. Ioffe"
+      },
+      {
+        "authorId": "1789737",
+        "name": "Jonathon Shlens"
+      },
+      {
+        "authorId": "3282833",
+        "name": "Z. Wojna"
+      }
+    ]
+  },
+  "lukasik2020labelsmoothing": {
+    "paperId": "82c77a88969ac0e3a4e55c9a7dc5ced4afee0225",
+    "externalIds": {
+      "MAG": "3009419078",
+      "ArXiv": "2003.02819",
+      "DBLP": "journals/corr/abs-2003-02819",
+      "DOI": "10.48550/arXiv.2003.02819",
+      "CorpusId": 212414865
+    },
+    "publicationVenue": {
+      "id": "fc0a208c-acb7-47dc-a0d4-af8190e21d29",
+      "name": "International Conference on Machine Learning",
+      "type": "conference",
+      "alternate_names": [
+        "ICML",
+        "Int Conf Mach Learn"
+      ],
+      "url": "https://icml.cc/"
+    },
+    "title": "Does label smoothing mitigate label noise?",
+    "venue": "International Conference on Machine Learning",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "6448-6458"
+    },
+    "authors": [
+      {
+        "authorId": "2256999920",
+        "name": "Michal Lukasik"
+      },
+      {
+        "authorId": "1798880",
+        "name": "Srinadh Bhojanapalli"
+      },
+      {
+        "authorId": "2844480",
+        "name": "A. Menon"
+      },
+      {
+        "authorId": "49596260",
+        "name": "Surinder Kumar"
+      }
+    ]
+  },
+  "patrini2017losscorrection": {
+    "paperId": "91d331d2bdd5fc86400c40c497bcb4c741c652be",
+    "externalIds": {
+      "MAG": "2964292098",
+      "ArXiv": "1609.03683",
+      "DBLP": "conf/cvpr/PatriniRMNQ17",
+      "DOI": "10.1109/CVPR.2017.240",
+      "CorpusId": 16406313
+    },
+    "publicationVenue": {
+      "id": "768b87bb-8a18-4d9c-a161-4d483c776bcf",
+      "name": "Computer Vision and Pattern Recognition",
+      "type": "conference",
+      "alternate_names": [
+        "CVPR",
+        "Comput Vis Pattern Recognit"
+      ],
+      "issn": "1063-6919",
+      "url": "https://ieeexplore.ieee.org/xpl/conhome.jsp?punumber=1000147",
+      "alternate_urls": [
+        "https://en.wikipedia.org/wiki/Conference_on_Computer_Vision_and_Pattern_Recognition"
+      ]
+    },
+    "title": "Making Deep Neural Networks Robust to Label Noise: A Loss Correction Approach",
+    "venue": "Computer Vision and Pattern Recognition",
+    "year": 2016,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "pages": "2233-2241"
+    },
+    "authors": [
+      {
+        "authorId": "49047270",
+        "name": "Giorgio Patrini"
+      },
+      {
+        "authorId": "36360198",
+        "name": "A. Rozza"
+      },
+      {
+        "authorId": "2844480",
+        "name": "A. Menon"
+      },
+      {
+        "authorId": "1718786",
+        "name": "R. Nock"
+      },
+      {
+        "authorId": "14564042",
+        "name": "Lizhen Qu"
+      }
+    ]
+  },
+  "zhang2018gce": {
+    "paperId": "1e1855ca80e8ac3de0e169871f320416902e9ad1",
+    "externalIds": {
+      "MAG": "2803187616",
+      "ArXiv": "1805.07836",
+      "DBLP": "conf/nips/ZhangS18",
+      "PubMedCentral": "11747755",
+      "DOI": "10.48550/arXiv.1805.07836",
+      "CorpusId": 29164161,
+      "PubMed": "39839708"
+    },
+    "publicationVenue": {
+      "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+      "name": "Neural Information Processing Systems",
+      "type": "conference",
+      "alternate_names": [
+        "Neural Inf Process Syst",
+        "NeurIPS",
+        "NIPS"
+      ],
+      "url": "http://neurips.cc/"
+    },
+    "title": "Generalized Cross Entropy Loss for Training Deep Neural Networks with Noisy Labels",
+    "venue": "Neural Information Processing Systems",
+    "year": 2018,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "Advances in neural information processing systems",
+      "pages": "8792 - 8802",
+      "volume": "32"
+    },
+    "authors": [
+      {
+        "authorId": "1491240545",
+        "name": "Zhi-Lu Zhang"
+      },
+      {
+        "authorId": "2369409",
+        "name": "M. Sabuncu"
+      }
+    ]
+  },
+  "zhu2022bertnoise": {
+    "paperId": "53cb8e303ea3ccdcf9afbd73c3011e4bb403fa76",
+    "externalIds": {
+      "ACL": "2022.insights-1.8",
+      "DBLP": "conf/acl-insights/ZhuHZAK22",
+      "ArXiv": "2204.09371",
+      "DOI": "10.48550/arXiv.2204.09371",
+      "CorpusId": 248266745
+    },
+    "publicationVenue": {
+      "id": "30e39c3f-406d-4192-8192-e8d75001c38a",
+      "name": "First Workshop on Insights from Negative Results in NLP",
+      "type": "conference",
+      "alternate_names": [
+        "Insights",
+        "First Workshop Insight Negat Result NLP"
+      ],
+      "url": "https://www.aclweb.org/anthology/venues/insights/"
+    },
+    "title": "Is BERT Robust to Label Noise? A Study on Learning with Noisy Labels in Text Classification",
+    "venue": "First Workshop on Insights from Negative Results in NLP",
+    "year": 2022,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2204.09371"
+    },
+    "authors": [
+      {
+        "authorId": "47770349",
+        "name": "D. Zhu"
+      },
+      {
+        "authorId": "51133383",
+        "name": "Michael A. Hedderich"
+      },
+      {
+        "authorId": "32449497",
+        "name": "Fang-Zhou Zhai"
+      },
+      {
+        "authorId": "2518906",
+        "name": "David Ifeoluwa Adelani"
+      },
+      {
+        "authorId": "2561225",
+        "name": "D. Klakow"
+      }
+    ]
+  },
+  "kim2024clear": {
+    "paperId": "ac83ea1e6dfe9645030a1d474355db69d0fbf9ca",
+    "externalIds": {
+      "ArXiv": "2411.00873",
+      "DBLP": "conf/acl/KimK024",
+      "DOI": "10.18653/v1/2024.acl-long.322",
+      "CorpusId": 271923395
+    },
+    "publicationVenue": {
+      "id": "1e33b3be-b2ab-46e9-96e8-d4eb4bad6e44",
+      "name": "Annual Meeting of the Association for Computational Linguistics",
+      "type": "conference",
+      "alternate_names": [
+        "Annu Meet Assoc Comput Linguistics",
+        "Meeting of the Association for Computational Linguistics",
+        "ACL",
+        "Meet Assoc Comput Linguistics"
+      ],
+      "url": "https://www.aclweb.org/anthology/venues/acl/"
+    },
+    "title": "Towards Robust and Generalized Parameter-Efficient Fine-Tuning for Noisy Label Learning",
+    "venue": "Annual Meeting of the Association for Computational Linguistics",
+    "year": 2024,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2411.00873"
+    },
+    "authors": [
+      {
+        "authorId": "2140096418",
+        "name": "Yeachan Kim"
+      },
+      {
+        "authorId": "2145466424",
+        "name": "Junho Kim"
+      },
+      {
+        "authorId": "2270560044",
+        "name": "Sangkeun Lee"
+      }
+    ]
+  },
+  "steele2026loranoise": {
+    "paperId": "cfa736b7f50763060d7fb40e3855f9f99e99f6de",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2602-00084",
+      "ArXiv": "2602.00084",
+      "DOI": "10.48550/arXiv.2602.00084",
+      "CorpusId": 285269217
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning",
+    "venue": "arXiv.org",
+    "year": 2026,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2602.00084"
+    },
+    "authors": [
+      {
+        "authorId": "2405891718",
+        "name": "Brady Steele"
+      }
+    ]
+  },
+  "yang2024laplacelora": {
+    "paperId": "1882849855895456fe842203f245ffaf66b72eff",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2308-13111",
+      "ArXiv": "2308.13111",
+      "DOI": "10.48550/arXiv.2308.13111",
+      "CorpusId": 261214713
+    },
+    "publicationVenue": {
+      "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+      "name": "International Conference on Learning Representations",
+      "type": "conference",
+      "alternate_names": [
+        "Int Conf Learn Represent",
+        "ICLR"
+      ],
+      "url": "https://iclr.cc/"
+    },
+    "title": "Bayesian low-rank adaptation for large language models",
+    "venue": "International Conference on Learning Representations",
+    "year": 2023,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2308.13111"
+    },
+    "authors": [
+      {
+        "authorId": "1985862476",
+        "name": "Adam X. Yang"
+      },
+      {
+        "authorId": "2155503163",
+        "name": "Maxime Robeyns"
+      },
+      {
+        "authorId": "2144728385",
+        "name": "Xi Wang"
+      },
+      {
+        "authorId": "2724259",
+        "name": "Laurence Aitchison"
+      }
+    ]
+  },
+  "wang2023loraensembles": {
+    "paperId": "cb62be8c85f1dd0e7c4ea24ed4feb5b90229ee25",
+    "externalIds": {
+      "ArXiv": "2310.00035",
+      "DBLP": "journals/corr/abs-2310-00035",
+      "DOI": "10.48550/arXiv.2310.00035",
+      "CorpusId": 263334363
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "LoRA ensembles for large language model fine-tuning",
+    "venue": "arXiv.org",
+    "year": 2023,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2310.00035"
+    },
+    "authors": [
+      {
+        "authorId": "2144728385",
+        "name": "Xi Wang"
+      },
+      {
+        "authorId": "2724259",
+        "name": "Laurence Aitchison"
+      },
+      {
+        "authorId": "144016056",
+        "name": "Maja R. Rudolph"
+      }
+    ]
+  },
+  "biderman2024loralearnsless": {
+    "paperId": "be12e6806e9190c3954cb34af7a6923b65cfedba",
+    "externalIds": {
+      "DBLP": "journals/tmlr/BidermanPOPGJKH24",
+      "ArXiv": "2405.09673",
+      "DOI": "10.48550/arXiv.2405.09673",
+      "CorpusId": 269791237
+    },
+    "publicationVenue": null,
+    "title": "LoRA Learns Less and Forgets Less",
+    "venue": "Trans. Mach. Learn. Res.",
+    "year": 2024,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "Trans. Mach. Learn. Res.",
+      "volume": "2024"
+    },
+    "authors": [
+      {
+        "authorId": "50733319",
+        "name": "Dan Biderman"
+      },
+      {
+        "authorId": "2267728082",
+        "name": "Jacob P. Portes"
+      },
+      {
+        "authorId": "2301456782",
+        "name": "Jose Javier Gonzalez Ortiz"
+      },
+      {
+        "authorId": "1690452",
+        "name": "Mansheej Paul"
+      },
+      {
+        "authorId": "73770180",
+        "name": "P. Greengard"
+      },
+      {
+        "authorId": "2301455604",
+        "name": "Connor Jennings"
+      },
+      {
+        "authorId": "145104486",
+        "name": "Daniel King"
+      },
+      {
+        "authorId": "2267726736",
+        "name": "Sam Havens"
+      },
+      {
+        "authorId": "120486138",
+        "name": "Vitaliy Chiley"
+      },
+      {
+        "authorId": "2277215716",
+        "name": "Jonathan Frankle"
+      },
+      {
+        "authorId": "73066558",
+        "name": "Cody Blakeney"
+      },
+      {
+        "authorId": "2364667938",
+        "name": "John P. Cunningham"
+      }
+    ]
+  },
+  "liu2019roberta": {
+    "paperId": "077f8329a7b6fa3b7c877a57b81eb6c18b5f87de",
+    "externalIds": {
+      "MAG": "2965373594",
+      "ArXiv": "1907.11692",
+      "DBLP": "journals/corr/abs-1907-11692",
+      "DOI": "10.48550/arXiv.1907.11692",
+      "CorpusId": 198953378
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "venue": "arXiv.org",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1907.11692"
+    },
+    "authors": [
+      {
+        "authorId": "11323179",
+        "name": "Yinhan Liu"
+      },
+      {
+        "authorId": "40511414",
+        "name": "Myle Ott"
+      },
+      {
+        "authorId": "2519247661",
+        "name": "Naman Goyal"
+      },
+      {
+        "authorId": "3048577",
+        "name": "Jing-Fei Du"
+      },
+      {
+        "authorId": "144863691",
+        "name": "Mandar Joshi"
+      },
+      {
+        "authorId": "50536468",
+        "name": "Danqi Chen"
+      },
+      {
+        "authorId": "39455775",
+        "name": "Omer Levy"
+      },
+      {
+        "authorId": "35084211",
+        "name": "M. Lewis"
+      },
+      {
+        "authorId": "1982950",
+        "name": "Luke Zettlemoyer"
+      },
+      {
+        "authorId": "1759422",
+        "name": "Veselin Stoyanov"
+      }
+    ]
+  },
+  "he2023debertav3": {
+    "paperId": "972706306f85b1bfb40c7d35c796ad5174eb0c9c",
+    "externalIds": {
+      "ArXiv": "2111.09543",
+      "DBLP": "journals/corr/abs-2111-09543",
+      "DOI": "10.48550/arXiv.2111.09543",
+      "CorpusId": 244346093
+    },
+    "publicationVenue": {
+      "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+      "name": "International Conference on Learning Representations",
+      "type": "conference",
+      "alternate_names": [
+        "Int Conf Learn Represent",
+        "ICLR"
+      ],
+      "url": "https://iclr.cc/"
+    },
+    "title": "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing",
+    "venue": "International Conference on Learning Representations",
+    "year": 2021,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2111.09543"
+    },
+    "authors": [
+      {
+        "authorId": "50462546",
+        "name": "Pengcheng He"
+      },
+      {
+        "authorId": "48441311",
+        "name": "Jian-Feng Gao"
+      },
+      {
+        "authorId": "2109136147",
+        "name": "Wei-Zhu Chen"
+      }
+    ]
+  },
+  "sanh2019distilbert": {
+    "paperId": "a54b56af24bb4873ed0163b77df63b92bd018ddc",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1910-01108",
+      "ArXiv": "1910.01108",
+      "MAG": "2978017171",
+      "DOI": "10.48550/arXiv.1910.01108",
+      "CorpusId": 203626972
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+    "venue": "arXiv.org",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1910.01108"
+    },
+    "authors": [
+      {
+        "authorId": "51918868",
+        "name": "Victor Sanh"
+      },
+      {
+        "authorId": "1380459402",
+        "name": "Lysandre Debut"
+      },
+      {
+        "authorId": "40811585",
+        "name": "Julien Chaumond"
+      },
+      {
+        "authorId": "50335211",
+        "name": "Thomas Wolf"
+      }
+    ]
+  },
+  "devlin2019bert": {
+    "paperId": "df2b0e26d0599ce3e70df8a9da02e51594e0e992",
+    "externalIds": {
+      "MAG": "2951055169",
+      "DBLP": "journals/corr/abs-1810-04805",
+      "ArXiv": "1810.04805",
+      "ACL": "N19-1423",
+      "DOI": "10.18653/v1/N19-1423",
+      "CorpusId": 52967399
+    },
+    "publicationVenue": {
+      "id": "01103732-3808-4930-b8e4-7e9e68d5c68d",
+      "name": "North American Chapter of the Association for Computational Linguistics",
+      "type": "conference",
+      "alternate_names": [
+        "North Am Chapter Assoc Comput Linguistics",
+        "NAACL"
+      ],
+      "url": "https://www.aclweb.org/portal/naacl"
+    },
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "venue": "North American Chapter of the Association for Computational Linguistics",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1810.04805"
+    },
+    "authors": [
+      {
+        "authorId": "2261961752",
+        "name": "J. Devlin"
+      },
+      {
+        "authorId": "1744179",
+        "name": "Ming-Wei Chang"
+      },
+      {
+        "authorId": "2544107",
+        "name": "Kenton Lee"
+      },
+      {
+        "authorId": "3259253",
+        "name": "K. Toutanova"
+      }
+    ]
+  },
+  "zhang2015charcnn": {
+    "paperId": "51a55df1f023571a7e07e338ee45a3e3d66ef73e",
+    "externalIds": {
+      "DBLP": "journals/corr/ZhangZL15",
+      "MAG": "2963012544",
+      "ArXiv": "1509.01626",
+      "DOI": "10.48550/arXiv.1509.01626",
+      "CorpusId": 368182
+    },
+    "publicationVenue": {
+      "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+      "name": "Neural Information Processing Systems",
+      "type": "conference",
+      "alternate_names": [
+        "Neural Inf Process Syst",
+        "NeurIPS",
+        "NIPS"
+      ],
+      "url": "http://neurips.cc/"
+    },
+    "title": "Character-level Convolutional Networks for Text Classification",
+    "venue": "Neural Information Processing Systems",
+    "year": 2015,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1509.01626"
+    },
+    "authors": [
+      {
+        "authorId": "2492751965",
+        "name": "Xiang Zhang"
+      },
+      {
+        "authorId": "7818229",
+        "name": "J. Zhao"
+      },
+      {
+        "authorId": "1688882",
+        "name": "Yann LeCun"
+      }
+    ]
+  },
+  "hendrycks2020pretrained": {
+    "paperId": "97f08c1ae8ca5ddf5948c66bfbbc0546ac154807",
+    "externalIds": {
+      "MAG": "3015377432",
+      "DBLP": "conf/acl/HendrycksLWDKS20",
+      "ACL": "2020.acl-main.244",
+      "ArXiv": "2004.06100",
+      "DOI": "10.48550/arXiv.2004.06100",
+      "CorpusId": 215745290
+    },
+    "publicationVenue": {
+      "id": "1e33b3be-b2ab-46e9-96e8-d4eb4bad6e44",
+      "name": "Annual Meeting of the Association for Computational Linguistics",
+      "type": "conference",
+      "alternate_names": [
+        "Annu Meet Assoc Comput Linguistics",
+        "Meeting of the Association for Computational Linguistics",
+        "ACL",
+        "Meet Assoc Comput Linguistics"
+      ],
+      "url": "https://www.aclweb.org/anthology/venues/acl/"
+    },
+    "title": "Pretrained Transformers Improve Out-of-Distribution Robustness",
+    "venue": "Annual Meeting of the Association for Computational Linguistics",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "2744-2751"
+    },
+    "authors": [
+      {
+        "authorId": "3422872",
+        "name": "Dan Hendrycks"
+      },
+      {
+        "authorId": "2118894900",
+        "name": "Xiaoyuan Liu"
+      },
+      {
+        "authorId": "145217343",
+        "name": "Eric Wallace"
+      },
+      {
+        "authorId": "7485473",
+        "name": "Adam Dziedzic"
+      },
+      {
+        "authorId": "1630364521",
+        "name": "Rishabh Krishnan"
+      },
+      {
+        "authorId": "143711382",
+        "name": "D. Song"
+      }
+    ]
+  },
+  "nixon2019measuring": {
+    "paperId": "3b656bba99dbcf6c6d8fd764d53ea64cd38c7050",
+    "externalIds": {
+      "MAG": "2933254221",
+      "DBLP": "journals/corr/abs-1904-01685",
+      "ArXiv": "1904.01685",
+      "DOI": "10.48550/arXiv.1904.01685",
+      "CorpusId": 102486060
+    },
+    "publicationVenue": null,
+    "title": "Measuring Calibration in Deep Learning",
+    "venue": "CVPR Workshops",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "pages": "38-41"
+    },
+    "authors": [
+      {
+        "authorId": "10115554",
+        "name": "J. Nixon"
+      },
+      {
+        "authorId": "144477225",
+        "name": "Michael W. Dusenberry"
+      },
+      {
+        "authorId": "2284127594",
+        "name": "Linchuan Zhang"
+      },
+      {
+        "authorId": "3451901",
+        "name": "Ghassen Jerfel"
+      },
+      {
+        "authorId": "47497262",
+        "name": "Dustin Tran"
+      }
+    ]
+  },
+  "kumar2019verified": {
+    "paperId": "b8333963567e9ef65c059466c03b0fbee3eaec6a",
+    "externalIds": {
+      "DBLP": "conf/nips/KumarLM19",
+      "MAG": "2974098375",
+      "ArXiv": "1909.10155",
+      "DOI": "10.48550/arXiv.1909.10155",
+      "CorpusId": 202718866
+    },
+    "publicationVenue": {
+      "id": "d9720b90-d60b-48bc-9df8-87a30b9a60dd",
+      "name": "Neural Information Processing Systems",
+      "type": "conference",
+      "alternate_names": [
+        "Neural Inf Process Syst",
+        "NeurIPS",
+        "NIPS"
+      ],
+      "url": "http://neurips.cc/"
+    },
+    "title": "Verified Uncertainty Calibration",
+    "venue": "Neural Information Processing Systems",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1909.10155"
+    },
+    "authors": [
+      {
+        "authorId": "32423266",
+        "name": "Ananya Kumar"
+      },
+      {
+        "authorId": "145419642",
+        "name": "Percy Liang"
+      },
+      {
+        "authorId": "1901958",
+        "name": "Tengyu Ma"
+      }
+    ]
+  },
+  "arpit2017memorization": {
+    "paperId": "5ddd38a5df945e4afee68d96ed51fd6ca1f7d4cf",
+    "externalIds": {
+      "MAG": "2953170389",
+      "ArXiv": "1706.05394",
+      "DBLP": "journals/corr/ArpitJBKBKMFCBL17",
+      "DOI": "10.48550/arXiv.1706.05394",
+      "CorpusId": 11455421
+    },
+    "publicationVenue": {
+      "id": "fc0a208c-acb7-47dc-a0d4-af8190e21d29",
+      "name": "International Conference on Machine Learning",
+      "type": "conference",
+      "alternate_names": [
+        "ICML",
+        "Int Conf Mach Learn"
+      ],
+      "url": "https://icml.cc/"
+    },
+    "title": "A Closer Look at Memorization in Deep Networks",
+    "venue": "International Conference on Machine Learning",
+    "year": 2017,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "233-242"
+    },
+    "authors": [
+      {
+        "authorId": "2309967",
+        "name": "Devansh Arpit"
+      },
+      {
+        "authorId": "40569328",
+        "name": "Stanislaw Jastrzebski"
+      },
+      {
+        "authorId": "2482072",
+        "name": "Nicolas Ballas"
+      },
+      {
+        "authorId": "145055042",
+        "name": "D. Krueger"
+      },
+      {
+        "authorId": "2416433",
+        "name": "Emmanuel Bengio"
+      },
+      {
+        "authorId": "19308176",
+        "name": "Maxinder S. Kanwal"
+      },
+      {
+        "authorId": "3422058",
+        "name": "Tegan Maharaj"
+      },
+      {
+        "authorId": "35988982",
+        "name": "Asja Fischer"
+      },
+      {
+        "authorId": "1760871",
+        "name": "Aaron C. Courville"
+      },
+      {
+        "authorId": "1751762",
+        "name": "Yoshua Bengio"
+      },
+      {
+        "authorId": "1388317459",
+        "name": "Simon Lacoste-Julien"
+      }
+    ]
+  },
+  "zhang2017rethinking": {
+    "paperId": "54ddb00fa691728944fd8becea90a373d21597cf",
+    "externalIds": {
+      "ArXiv": "1611.03530",
+      "DBLP": "journals/corr/ZhangBHRV16",
+      "MAG": "2950220847",
+      "DOI": "10.48550/arXiv.1611.03530",
+      "CorpusId": 6212000
+    },
+    "publicationVenue": {
+      "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+      "name": "International Conference on Learning Representations",
+      "type": "conference",
+      "alternate_names": [
+        "Int Conf Learn Represent",
+        "ICLR"
+      ],
+      "url": "https://iclr.cc/"
+    },
+    "title": "Understanding deep learning requires rethinking generalization",
+    "venue": "International Conference on Learning Representations",
+    "year": 2016,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1611.03530"
+    },
+    "authors": [
+      {
+        "authorId": "151505981",
+        "name": "Chiyuan Zhang"
+      },
+      {
+        "authorId": "1751569",
+        "name": "Samy Bengio"
+      },
+      {
+        "authorId": "1775622",
+        "name": "Moritz Hardt"
+      },
+      {
+        "authorId": "9229182",
+        "name": "B. Recht"
+      },
+      {
+        "authorId": "1689108",
+        "name": "O. Vinyals"
+      }
+    ]
+  },
+  "northcutt2021pervasive": {
+    "paperId": "a4f9e7e695bba1ffb90b30752a40d5ee907dcb36",
+    "externalIds": {
+      "DBLP": "conf/nips/NorthcuttAM21",
+      "ArXiv": "2103.14749",
+      "DOI": "10.48550/arXiv.2103.14749",
+      "CorpusId": 232404905
+    },
+    "publicationVenue": null,
+    "title": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks",
+    "venue": "NeurIPS Datasets and Benchmarks",
+    "year": 2021,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2103.14749"
+    },
+    "authors": [
+      {
+        "authorId": "39972987",
+        "name": "Curtis G. Northcutt"
+      },
+      {
+        "authorId": "38939786",
+        "name": "Anish Athalye"
+      },
+      {
+        "authorId": "153430733",
+        "name": "Jonas W. Mueller"
+      }
+    ]
+  },
+  "song2022survey": {
+    "paperId": "5ffe9b1d8219438f0343995ad3ea1a888e3d9f8e",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2007-08199",
+      "ArXiv": "2007.08199",
+      "MAG": "3042609801",
+      "DOI": "10.1109/TNNLS.2022.3152527",
+      "CorpusId": 220546541,
+      "PubMed": "35254993"
+    },
+    "publicationVenue": {
+      "id": "79c5a18d-0295-432c-aaa5-961d73de6d88",
+      "name": "IEEE Transactions on Neural Networks and Learning Systems",
+      "alternate_names": [
+        "IEEE Trans Neural Netw Learn Syst"
+      ],
+      "issn": "2162-237X",
+      "url": "http://ieeexplore.ieee.org/servlet/opac?punumber=5962385",
+      "alternate_urls": [
+        "https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=5962385"
+      ]
+    },
+    "title": "Learning From Noisy Labels With Deep Neural Networks: A Survey",
+    "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle",
+      "Review"
+    ],
+    "journal": {
+      "name": "IEEE Transactions on Neural Networks and Learning Systems",
+      "pages": "8135-8153",
+      "volume": "34"
+    },
+    "authors": [
+      {
+        "authorId": "22656934",
+        "name": "Hwanjun Song"
+      },
+      {
+        "authorId": "2116505638",
+        "name": "Minseok Kim"
+      },
+      {
+        "authorId": "2122896649",
+        "name": "Dongmin Park"
+      },
+      {
+        "authorId": "2114100776",
+        "name": "Yooju Shin"
+      },
+      {
+        "authorId": "2108630569",
+        "name": "Jae-Gil Lee"
+      }
+    ]
+  },
+  "dodge2019showyourwork": {
+    "paperId": "0e4cd6bae6ac1017e7b1b9bd644375aee65b8372",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1909-03004",
+      "ACL": "D19-1224",
+      "ArXiv": "1909.03004",
+      "MAG": "2971677963",
+      "DOI": "10.18653/v1/D19-1224",
+      "CorpusId": 202235596
+    },
+    "publicationVenue": {
+      "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "type": "conference",
+      "alternate_names": [
+        "Empir Method Nat Lang Process",
+        "Empirical Methods in Natural Language Processing",
+        "Conf Empir Method Nat Lang Process",
+        "EMNLP"
+      ],
+      "url": "https://www.aclweb.org/portal/emnlp"
+    },
+    "title": "Show Your Work: Improved Reporting of Experimental Results",
+    "venue": "Conference on Empirical Methods in Natural Language Processing",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "2185-2194"
+    },
+    "authors": [
+      {
+        "authorId": "34176020",
+        "name": "Jesse Dodge"
+      },
+      {
+        "authorId": "40895369",
+        "name": "Suchin Gururangan"
+      },
+      {
+        "authorId": "35540755",
+        "name": "Dallas Card"
+      },
+      {
+        "authorId": "2279023325",
+        "name": "Roy Schwartz"
+      },
+      {
+        "authorId": "144365875",
+        "name": "Noah A. Smith"
+      }
+    ]
+  },
+  "mosbach2021stability": {
+    "paperId": "8b9d77d5e52a70af37451d3db3d32781b83ea054",
+    "externalIds": {
+      "DBLP": "conf/iclr/MosbachAK21",
+      "MAG": "3034199299",
+      "ArXiv": "2006.04884",
+      "DOI": "10.48550/arXiv.2006.04884",
+      "CorpusId": 219558836
+    },
+    "publicationVenue": {
+      "id": "939c6e1d-0d17-4d6e-8a82-66d960df0e40",
+      "name": "International Conference on Learning Representations",
+      "type": "conference",
+      "alternate_names": [
+        "Int Conf Learn Represent",
+        "ICLR"
+      ],
+      "url": "https://iclr.cc/"
+    },
+    "title": "On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines",
+    "venue": "International Conference on Learning Representations",
+    "year": 2020,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/2006.04884"
+    },
+    "authors": [
+      {
+        "authorId": "51510489",
+        "name": "Marius Mosbach"
+      },
+      {
+        "authorId": "47669224",
+        "name": "Maksym Andriushchenko"
+      },
+      {
+        "authorId": "2561225",
+        "name": "D. Klakow"
+      }
+    ]
+  },
+  "loshchilov2019adamw": {
+    "paperId": "45dfef0cc1ed96558c1c650432ce39d6a1050b6a",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-1711-05101",
+      "ArXiv": "1711.05101",
+      "MAG": "2768282280",
+      "DOI": "10.48550/arXiv.1711.05101",
+      "CorpusId": 3312944
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "Fixing Weight Decay Regularization in Adam",
+    "venue": "arXiv.org",
+    "year": 2017,
+    "publicationTypes": [
+      "JournalArticle",
+      "Review"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1711.05101"
+    },
+    "authors": [
+      {
+        "authorId": "1678656",
+        "name": "Ilya Loshchilov"
+      },
+      {
+        "authorId": "144661829",
+        "name": "F. Hutter"
+      }
+    ]
+  },
+  "wolf2020transformers": {
+    "paperId": "53c8b98eb9180ed9f46820627715c7ae2803cee7",
+    "externalIds": {
+      "ArXiv": "1910.03771",
+      "DBLP": "journals/corr/abs-1910-03771",
+      "MAG": "2980282514",
+      "DOI": "10.48550/arXiv.1910.03771",
+      "CorpusId": 292952004
+    },
+    "publicationVenue": {
+      "id": "1901e811-ee72-4b20-8f7e-de08cd395a10",
+      "name": "arXiv.org",
+      "alternate_names": [
+        "ArXiv"
+      ],
+      "issn": "2331-8422",
+      "url": "https://arxiv.org"
+    },
+    "title": "HuggingFace's Transformers: State-of-the-art Natural Language Processing",
+    "venue": "arXiv.org",
+    "year": 2019,
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "journal": {
+      "name": "ArXiv",
+      "volume": "abs/1910.03771"
+    },
+    "authors": [
+      {
+        "authorId": "2257007291",
+        "name": "Thomas Wolf"
+      },
+      {
+        "authorId": "1380459402",
+        "name": "Lysandre Debut"
+      },
+      {
+        "authorId": "51918868",
+        "name": "Victor Sanh"
+      },
+      {
+        "authorId": "40811585",
+        "name": "Julien Chaumond"
+      },
+      {
+        "authorId": "40899333",
+        "name": "Clement Delangue"
+      },
+      {
+        "authorId": "1382164294",
+        "name": "Anthony Moi"
+      },
+      {
+        "authorId": "1382164165",
+        "name": "Pierric Cistac"
+      },
+      {
+        "authorId": "1382164170",
+        "name": "Tim Rault"
+      },
+      {
+        "authorId": "2185329",
+        "name": "R\u00e9mi Louf"
+      },
+      {
+        "authorId": "97662964",
+        "name": "Morgan Funtowicz"
+      },
+      {
+        "authorId": "2299401377",
+        "name": "Jamie Brew"
+      }
+    ]
+  },
+  "socher2013sst": {
+    "paperId": "687bac2d3320083eb4530bf18bb8f8f721477600",
+    "externalIds": {
+      "MAG": "2251939518",
+      "ACL": "D13-1170",
+      "DBLP": "conf/emnlp/SocherPWCMNP13",
+      "DOI": "10.18653/v1/d13-1170",
+      "CorpusId": 990233
+    },
+    "publicationVenue": {
+      "id": "41bf9ed3-85b3-4c90-b015-150e31690253",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "type": "conference",
+      "alternate_names": [
+        "Empir Method Nat Lang Process",
+        "Empirical Methods in Natural Language Processing",
+        "Conf Empir Method Nat Lang Process",
+        "EMNLP"
+      ],
+      "url": "https://www.aclweb.org/portal/emnlp"
+    },
+    "title": "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank",
+    "venue": "Conference on Empirical Methods in Natural Language Processing",
+    "year": 2013,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "pages": "1631-1642"
+    },
+    "authors": [
+      {
+        "authorId": "2166511",
+        "name": "R. Socher"
+      },
+      {
+        "authorId": "24590005",
+        "name": "A. Perelygin"
+      },
+      {
+        "authorId": "2110402830",
+        "name": "Jean Y. Wu"
+      },
+      {
+        "authorId": "1964541",
+        "name": "Jason Chuang"
+      },
+      {
+        "authorId": "144783904",
+        "name": "Christopher D. Manning"
+      },
+      {
+        "authorId": "34699434",
+        "name": "A. Ng"
+      },
+      {
+        "authorId": "144922861",
+        "name": "Christopher Potts"
+      }
+    ],
+    "matchScore": 253.77713
+  },
+  "maas2011imdb": {
+    "paperId": "1c61f9ef06fe74505775a833ff849185757199e7",
+    "externalIds": {
+      "ACL": "P11-1015",
+      "MAG": "2113459411",
+      "DBLP": "conf/acl/MaasDPHNP11",
+      "CorpusId": 1428702
+    },
+    "publicationVenue": {
+      "id": "1e33b3be-b2ab-46e9-96e8-d4eb4bad6e44",
+      "name": "Annual Meeting of the Association for Computational Linguistics",
+      "type": "conference",
+      "alternate_names": [
+        "Annu Meet Assoc Comput Linguistics",
+        "Meeting of the Association for Computational Linguistics",
+        "ACL",
+        "Meet Assoc Comput Linguistics"
+      ],
+      "url": "https://www.aclweb.org/anthology/venues/acl/"
+    },
+    "title": "Learning Word Vectors for Sentiment Analysis",
+    "venue": "Annual Meeting of the Association for Computational Linguistics",
+    "year": 2011,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference",
+      "Review"
+    ],
+    "journal": {
+      "pages": "142-150"
+    },
+    "authors": [
+      {
+        "authorId": "34961461",
+        "name": "Andrew L. Maas"
+      },
+      {
+        "authorId": "119816047",
+        "name": "Raymond E. Daly"
+      },
+      {
+        "authorId": "2061523260",
+        "name": "Peter T. Pham"
+      },
+      {
+        "authorId": "2110408720",
+        "name": "Dan Huang"
+      },
+      {
+        "authorId": "34699434",
+        "name": "A. Ng"
+      },
+      {
+        "authorId": "144922861",
+        "name": "Christopher Potts"
+      }
+    ],
+    "matchScore": 173.2804
+  },
+  "naeini2015ece": {
+    "paperId": "8d115c3b2ee80e0754360a154a9369bc1658b607",
+    "externalIds": {
+      "DBLP": "conf/aaai/NaeiniCH15",
+      "MAG": "2254249950",
+      "PubMedCentral": "4410090",
+      "DOI": "10.1609/aaai.v29i1.9602",
+      "CorpusId": 6292807,
+      "PubMed": "25927013"
+    },
+    "publicationVenue": {
+      "id": "bdc2e585-4e48-4e36-8af1-6d859763d405",
+      "name": "AAAI Conference on Artificial Intelligence",
+      "type": "conference",
+      "alternate_names": [
+        "National Conference on Artificial Intelligence",
+        "National Conf Artif Intell",
+        "AAAI Conf Artif Intell",
+        "AAAI"
+      ],
+      "url": "http://www.aaai.org/"
+    },
+    "title": "Obtaining Well Calibrated Probabilities Using Bayesian Binning",
+    "venue": "AAAI Conference on Artificial Intelligence",
+    "year": 2015,
+    "publicationTypes": [
+      "JournalArticle",
+      "Conference"
+    ],
+    "journal": {
+      "name": "Proceedings of the ... AAAI Conference on Artificial Intelligence. AAAI Conference on Artificial Intelligence",
+      "pages": "2901 - 2907",
+      "volume": "2015"
+    },
+    "authors": [
+      {
+        "authorId": "1739626",
+        "name": "Mahdi Pakdaman Naeini"
+      },
+      {
+        "authorId": "1726406",
+        "name": "G. Cooper"
+      },
+      {
+        "authorId": "1731761",
+        "name": "M. Hauskrecht"
+      }
+    ],
+    "matchScore": 240.09033
+  }
+}

@@ -1,0 +1,461 @@
+@misc{hu2022lora,
+  author = {Edward J. Hu and Yelong Shen and Phillip Wallis and Zeyuan Allen-Zhu and Yuanzhi Li and Shean Wang and Lu Wang and Weizhu Chen},
+  title = {LoRA: Low-Rank Adaptation of Large Language Models},
+  year = {2021},
+  eprint = {2106.09685},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2106.09685}
+}
+
+@InProceedings{guo2017calibration,
+  title = 	 {On Calibration of Modern Neural Networks},
+  author =       {Chuan Guo and Geoff Pleiss and Yu Sun and Kilian Q. Weinberger},
+  booktitle = 	 {Proceedings of the 34th International Conference on Machine Learning},
+  pages = 	 {1321--1330},
+  year = 	 {2017},
+  editor = 	 {Precup, Doina and Teh, Yee Whye},
+  volume = 	 {70},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {06--11 Aug},
+  publisher =    {PMLR},
+  pdf = 	 {http://proceedings.mlr.press/v70/guo17a/guo17a.pdf},
+  url = 	 {https://proceedings.mlr.press/v70/guo17a.html},
+  abstract = 	 {Confidence calibration – the problem of predicting probability estimates representative of the true correctness likelihood – is important for classification models in many applications. We discover that modern neural networks, unlike those from a decade ago, are poorly calibrated. Through extensive experiments, we observe that depth, width, weight decay, and Batch Normalization are important factors influencing calibration. We evaluate the performance of various post-processing calibration methods on state-of-the-art architectures with image and document classification datasets. Our analysis and experiments not only offer insights into neural network learning, but also provide a simple and straightforward recipe for practical settings: on most datasets, temperature scaling – a single-parameter variant of Platt Scaling – is surprisingly effective at calibrating predictions.},
+  eprint = {1706.04599},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{desai2020calibration,
+    title = "Calibration of Pre-trained Transformers",
+    author = "Desai, Shrey  and
+      Durrett, Greg",
+    editor = "Webber, Bonnie  and
+      Cohn, Trevor  and
+      He, Yulan  and
+      Liu, Yang",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing ({EMNLP})",
+    month = nov,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-main.21/",
+    doi = "10.18653/v1/2020.emnlp-main.21",
+    pages = "295--302",
+  eprint = {2003.07892},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{kong2020calibrated,
+    title = "Calibrated Language Model Fine-Tuning for In- and Out-of-Distribution Data",
+    author = "Kong, Lingkai  and
+      Jiang, Haoming  and
+      Zhuang, Yuchen  and
+      Lyu, Jie  and
+      Zhao, Tuo  and
+      Zhang, Chao",
+    editor = "Webber, Bonnie  and
+      Cohn, Trevor  and
+      He, Yulan  and
+      Liu, Yang",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing ({EMNLP})",
+    month = nov,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-main.102/",
+    doi = "10.18653/v1/2020.emnlp-main.102",
+    pages = "1326--1340",
+  eprint = {2010.11506},
+  archivePrefix = {arXiv}
+}
+
+@misc{muller2019labelsmoothing,
+  author = {Rafael Müller and Simon Kornblith and Geoffrey Hinton},
+  title = {When Does Label Smoothing Help?},
+  year = {2019},
+  eprint = {1906.02629},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1906.02629}
+}
+
+@inproceedings{szegedy2016rethinking, title={Rethinking the Inception Architecture for Computer Vision}, url={http://dx.doi.org/10.1109/CVPR.2016.308}, DOI={10.1109/cvpr.2016.308}, booktitle={2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, publisher={IEEE}, author={Szegedy, Christian and Vanhoucke, Vincent and Ioffe, Sergey and Shlens, Jon and Wojna, Zbigniew}, year={2016}, month=jun, pages={2818–2826},
+  eprint = {1512.00567},
+  archivePrefix = {arXiv}
+}
+
+@InProceedings{lukasik2020labelsmoothing,
+  title = 	 {Does label smoothing mitigate label noise?},
+  author =       {Lukasik, Michal and Bhojanapalli, Srinadh and Menon, Aditya and Kumar, Sanjiv},
+  booktitle = 	 {Proceedings of the 37th International Conference on Machine Learning},
+  pages = 	 {6448--6458},
+  year = 	 {2020},
+  editor = 	 {III, Hal Daumé and Singh, Aarti},
+  volume = 	 {119},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {13--18 Jul},
+  publisher =    {PMLR},
+  pdf = 	 {http://proceedings.mlr.press/v119/lukasik20a/lukasik20a.pdf},
+  url = 	 {https://proceedings.mlr.press/v119/lukasik20a.html},
+  abstract = 	 {Label smoothing is commonly used in training deep learning models, wherein one-hot training labels are mixed with uniform label vectors. Empirically, smoothing has been shown to improve both predictive performance and model calibration. In this paper, we study whether label smoothing is also effective as a means of coping with label noise. While label smoothing apparently amplifies this problem — being equivalent to injecting symmetric noise to the labels — we show how it relates to a general family of loss-correction techniques from the label noise literature. Building on this connection, we show that label smoothing is competitive with loss-correction under label noise. Further, we show that when distilling models from noisy data, label smoothing of the teacher is beneficial; this is in contrast to recent findings for noise-free problems, and sheds further light on settings where label smoothing is beneficial.},
+  eprint = {2003.02819},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{patrini2017losscorrection, title={Making Deep Neural Networks Robust to Label Noise: A Loss Correction Approach}, url={http://dx.doi.org/10.1109/CVPR.2017.240}, DOI={10.1109/cvpr.2017.240}, booktitle={2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, publisher={IEEE}, author={Patrini, Giorgio and Rozza, Alessandro and Menon, Aditya Krishna and Nock, Richard and Qu, Lizhen}, year={2017}, month=jul, pages={2233–2241},
+  eprint = {1609.03683},
+  archivePrefix = {arXiv}
+}
+
+@misc{zhang2018gce,
+  author = {Zhilu Zhang and Mert R. Sabuncu},
+  title = {Generalized Cross Entropy Loss for Training Deep Neural Networks with Noisy Labels},
+  year = {2018},
+  eprint = {1805.07836},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1805.07836}
+}
+
+@inproceedings{zhu2022bertnoise,
+    title = "Is {BERT} Robust to Label Noise? A Study on Learning with Noisy Labels in Text Classification",
+    author = "Zhu, Dawei  and
+      Hedderich, Michael A.  and
+      Zhai, Fangzhou  and
+      Adelani, David Ifeoluwa  and
+      Klakow, Dietrich",
+    editor = "Tafreshi, Shabnam  and
+      Sedoc, Jo{\~a}o  and
+      Rogers, Anna  and
+      Drozd, Aleksandr  and
+      Rumshisky, Anna  and
+      Akula, Arjun",
+    booktitle = "Proceedings of the Third Workshop on Insights from Negative Results in {NLP}",
+    month = may,
+    year = "2022",
+    address = "Dublin, Ireland",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.insights-1.8/",
+    doi = "10.18653/v1/2022.insights-1.8",
+    pages = "62--67",
+  eprint = {2204.09371},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{kim2024clear,
+    title = "Towards Robust and Generalized Parameter-Efficient Fine-Tuning for Noisy Label Learning",
+    author = "Kim, Yeachan  and
+      Kim, Junho  and
+      Lee, SangKeun",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.322/",
+    doi = "10.18653/v1/2024.acl-long.322",
+    pages = "5922--5936",
+  eprint = {2411.00873},
+  archivePrefix = {arXiv}
+}
+
+@misc{steele2026loranoise,
+  author = {Brady Steele},
+  title = {Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning},
+  year = {2026},
+  eprint = {2602.00084},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2602.00084}
+}
+
+@article{wu2026transts, title={TransTS: an adaptive post-hoc method for probability calibration under label noise}, volume={69}, ISSN={1869-1919}, url={http://dx.doi.org/10.1007/s11432-025-4576-9}, DOI={10.1007/s11432-025-4576-9}, number={2}, journal={Science China Information Sciences}, publisher={Springer Science and Business Media LLC}, author={Wu, Yuefei and Shi, Bin and Dong, Bo and Zheng, Qinghua}, year={2026}, month=Jan }
+
+@misc{yang2024laplacelora,
+  author = {Adam X. Yang and Maxime Robeyns and Xi Wang and Laurence Aitchison},
+  title = {Bayesian Low-rank Adaptation for Large Language Models},
+  year = {2023},
+  eprint = {2308.13111},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2308.13111}
+}
+
+@misc{wang2023loraensembles,
+  author = {Xi Wang and Laurence Aitchison and Maja Rudolph},
+  title = {LoRA ensembles for large language model fine-tuning},
+  year = {2023},
+  eprint = {2310.00035},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2310.00035}
+}
+
+@misc{biderman2024loralearnsless,
+  author = {Dan Biderman and Jacob Portes and Jose Javier Gonzalez Ortiz and Mansheej Paul and Philip Greengard and Connor Jennings and Daniel King and Sam Havens and Vitaliy Chiley and Jonathan Frankle and Cody Blakeney and John P. Cunningham},
+  title = {LoRA Learns Less and Forgets Less},
+  year = {2024},
+  eprint = {2405.09673},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2405.09673}
+}
+
+@misc{liu2019roberta,
+  author = {Yinhan Liu and Myle Ott and Naman Goyal and Jingfei Du and Mandar Joshi and Danqi Chen and Omer Levy and Mike Lewis and Luke Zettlemoyer and Veselin Stoyanov},
+  title = {RoBERTa: A Robustly Optimized BERT Pretraining Approach},
+  year = {2019},
+  eprint = {1907.11692},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1907.11692}
+}
+
+@misc{he2023debertav3,
+  author = {Pengcheng He and Jianfeng Gao and Weizhu Chen},
+  title = {DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing},
+  year = {2021},
+  eprint = {2111.09543},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2111.09543}
+}
+
+@misc{sanh2019distilbert,
+  author = {Victor Sanh and Lysandre Debut and Julien Chaumond and Thomas Wolf},
+  title = {DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter},
+  year = {2019},
+  eprint = {1910.01108},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1910.01108}
+}
+
+@inproceedings{devlin2019bert,
+    title = "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    author = "Devlin, Jacob  and
+      Chang, Ming-Wei  and
+      Lee, Kenton  and
+      Toutanova, Kristina",
+    editor = "Burstein, Jill  and
+      Doran, Christy  and
+      Solorio, Thamar",
+    booktitle = "Proceedings of the 2019 Conference of the {N}orth {A}merican Chapter of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+    month = jun,
+    year = "2019",
+    address = "Minneapolis, Minnesota",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/N19-1423/",
+    doi = "10.18653/v1/N19-1423",
+    pages = "4171--4186",
+  eprint = {1810.04805},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{socher2013sst,
+    title = "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank",
+    author = "Socher, Richard  and
+      Perelygin, Alex  and
+      Wu, Jean  and
+      Chuang, Jason  and
+      Manning, Christopher D.  and
+      Ng, Andrew  and
+      Potts, Christopher",
+    editor = "Yarowsky, David  and
+      Baldwin, Timothy  and
+      Korhonen, Anna  and
+      Livescu, Karen  and
+      Bethard, Steven",
+    booktitle = "Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing",
+    month = oct,
+    year = "2013",
+    address = "Seattle, Washington, USA",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/D13-1170/",
+    pages = "1631--1642"
+}
+
+@misc{zhang2015charcnn,
+  author = {Xiang Zhang and Junbo Zhao and Yann LeCun},
+  title = {Character-level Convolutional Networks for Text Classification},
+  year = {2015},
+  eprint = {1509.01626},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1509.01626}
+}
+
+@inproceedings{maas2011imdb,
+    title = "Learning Word Vectors for Sentiment Analysis",
+    author = "Maas, Andrew L.  and
+      Daly, Raymond E.  and
+      Pham, Peter T.  and
+      Huang, Dan  and
+      Ng, Andrew Y.  and
+      Potts, Christopher",
+    editor = "Lin, Dekang  and
+      Matsumoto, Yuji  and
+      Mihalcea, Rada",
+    booktitle = "Proceedings of the 49th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies",
+    month = jun,
+    year = "2011",
+    address = "Portland, Oregon, USA",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/P11-1015/",
+    pages = "142--150"
+}
+
+@inproceedings{hendrycks2020pretrained,
+    title = "Pretrained Transformers Improve Out-of-Distribution Robustness",
+    author = "Hendrycks, Dan  and
+      Liu, Xiaoyuan  and
+      Wallace, Eric  and
+      Dziedzic, Adam  and
+      Krishnan, Rishabh  and
+      Song, Dawn",
+    editor = "Jurafsky, Dan  and
+      Chai, Joyce  and
+      Schluter, Natalie  and
+      Tetreault, Joel",
+    booktitle = "Proceedings of the 58th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics",
+    month = jul,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.acl-main.244/",
+    doi = "10.18653/v1/2020.acl-main.244",
+    pages = "2744--2751",
+  eprint = {2004.06100},
+  archivePrefix = {arXiv}
+}
+
+@article{naeini2015ece, title={Obtaining Well Calibrated Probabilities Using Bayesian Binning}, volume={29}, ISSN={2159-5399}, url={http://dx.doi.org/10.1609/aaai.v29i1.9602}, DOI={10.1609/aaai.v29i1.9602}, number={1}, journal={Proceedings of the AAAI Conference on Artificial Intelligence}, publisher={Association for the Advancement of Artificial Intelligence (AAAI)}, author={Pakdaman Naeini, Mahdi and Cooper, Gregory and Hauskrecht, Milos}, year={2015}, month=Feb }
+
+@misc{nixon2019measuring,
+  author = {Jeremy Nixon and Mike Dusenberry and Ghassen Jerfel and Timothy Nguyen and Jeremiah Liu and Linchuan Zhang and Dustin Tran},
+  title = {Measuring Calibration in Deep Learning},
+  year = {2019},
+  eprint = {1904.01685},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1904.01685}
+}
+
+@misc{kumar2019verified,
+  author = {Ananya Kumar and Percy Liang and Tengyu Ma},
+  title = {Verified Uncertainty Calibration},
+  year = {2019},
+  eprint = {1909.10155},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1909.10155}
+}
+
+@InProceedings{arpit2017memorization,
+  title = 	 {A Closer Look at Memorization in Deep Networks},
+  author =       {Devansh Arpit and Stanis{\l}aw Jastrz{\k{e}}bski and Nicolas Ballas and David Krueger and Emmanuel Bengio and Maxinder S. Kanwal and Tegan Maharaj and Asja Fischer and Aaron Courville and Yoshua Bengio and Simon Lacoste-Julien},
+  booktitle = 	 {Proceedings of the 34th International Conference on Machine Learning},
+  pages = 	 {233--242},
+  year = 	 {2017},
+  editor = 	 {Precup, Doina and Teh, Yee Whye},
+  volume = 	 {70},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {06--11 Aug},
+  publisher =    {PMLR},
+  pdf = 	 {http://proceedings.mlr.press/v70/arpit17a/arpit17a.pdf},
+  url = 	 {https://proceedings.mlr.press/v70/arpit17a.html},
+  abstract = 	 {We examine the role of memorization in deep learning, drawing connections to capacity, generalization, and adversarial robustness. While deep networks are capable of memorizing noise data, our results suggest that they tend to prioritize learning simple patterns first. In our experiments, we expose qualitative differences in gradient-based optimization of deep neural networks (DNNs) on noise vs.~real data. We also demonstrate that for appropriately tuned explicit regularization (e.g.,~dropout) we can degrade DNN training performance on noise datasets without compromising generalization on real data. Our analysis suggests that the notions of effective capacity which are dataset independent are unlikely to explain the generalization performance of deep networks when trained with gradient based methods because training data itself plays an important role in determining the degree of memorization.},
+  eprint = {1706.05394},
+  archivePrefix = {arXiv}
+}
+
+@misc{zhang2017rethinking,
+  author = {Chiyuan Zhang and Samy Bengio and Moritz Hardt and Benjamin Recht and Oriol Vinyals},
+  title = {Understanding deep learning requires rethinking generalization},
+  year = {2016},
+  eprint = {1611.03530},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1611.03530}
+}
+
+@misc{northcutt2021pervasive,
+  author = {Curtis G. Northcutt and Anish Athalye and Jonas Mueller},
+  title = {Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks},
+  year = {2021},
+  eprint = {2103.14749},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2103.14749}
+}
+
+@article{song2022survey, title={Learning From Noisy Labels With Deep Neural Networks: A Survey}, volume={34}, ISSN={2162-2388}, url={http://dx.doi.org/10.1109/TNNLS.2022.3152527}, DOI={10.1109/tnnls.2022.3152527}, number={11}, journal={IEEE Transactions on Neural Networks and Learning Systems}, publisher={Institute of Electrical and Electronics Engineers (IEEE)}, author={Song, Hwanjun and Kim, Minseok and Park, Dongmin and Shin, Yooju and Lee, Jae-Gil}, year={2023}, month=Nov, pages={8135–8153},
+  eprint = {2007.08199},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{dodge2019showyourwork,
+    title = "Show Your Work: Improved Reporting of Experimental Results",
+    author = "Dodge, Jesse  and
+      Gururangan, Suchin  and
+      Card, Dallas  and
+      Schwartz, Roy  and
+      Smith, Noah A.",
+    editor = "Inui, Kentaro  and
+      Jiang, Jing  and
+      Ng, Vincent  and
+      Wan, Xiaojun",
+    booktitle = "Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing ({EMNLP}-{IJCNLP})",
+    month = nov,
+    year = "2019",
+    address = "Hong Kong, China",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/D19-1224/",
+    doi = "10.18653/v1/D19-1224",
+    pages = "2185--2194",
+  eprint = {1909.03004},
+  archivePrefix = {arXiv}
+}
+
+@misc{mosbach2021stability,
+  author = {Marius Mosbach and Maksym Andriushchenko and Dietrich Klakow},
+  title = {On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines},
+  year = {2020},
+  eprint = {2006.04884},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2006.04884}
+}
+
+@misc{loshchilov2019adamw,
+  author = {Ilya Loshchilov and Frank Hutter},
+  title = {Decoupled Weight Decay Regularization},
+  year = {2017},
+  eprint = {1711.05101},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/1711.05101}
+}
+
+@inproceedings{wolf2020transformers,
+    title = "Transformers: State-of-the-Art Natural Language Processing",
+    author = "Wolf, Thomas  and
+      Debut, Lysandre  and
+      Sanh, Victor  and
+      Chaumond, Julien  and
+      Delangue, Clement  and
+      Moi, Anthony  and
+      Cistac, Pierric  and
+      Rault, Tim  and
+      Louf, Remi  and
+      Funtowicz, Morgan  and
+      Davison, Joe  and
+      Shleifer, Sam  and
+      von Platen, Patrick  and
+      Ma, Clara  and
+      Jernite, Yacine  and
+      Plu, Julien  and
+      Xu, Canwen  and
+      Le Scao, Teven  and
+      Gugger, Sylvain  and
+      Drame, Mariama  and
+      Lhoest, Quentin  and
+      Rush, Alexander",
+    editor = "Liu, Qun  and
+      Schlangen, David",
+    booktitle = "Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = oct,
+    year = "2020",
+    address = "Online",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2020.emnlp-demos.6/",
+    doi = "10.18653/v1/2020.emnlp-demos.6",
+    pages = "38--45"
+}

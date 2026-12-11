@@ -1,0 +1,443 @@
+{
+  "1906.02629": {
+    "id": "1906.02629",
+    "title": "When Does Label Smoothing Help?",
+    "authors": [
+      "Rafael M\u00fcller",
+      "Simon Kornblith",
+      "Geoffrey Hinton"
+    ],
+    "published": "2019-06-06",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1906.02629"
+  },
+  "1910.01108": {
+    "id": "1910.01108",
+    "title": "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter",
+    "authors": [
+      "Victor Sanh",
+      "Lysandre Debut",
+      "Julien Chaumond",
+      "Thomas Wolf"
+    ],
+    "published": "2019-10-02",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1910.01108"
+  },
+  "1609.03683": {
+    "id": "1609.03683",
+    "title": "Making Deep Neural Networks Robust to Label Noise: a Loss Correction Approach",
+    "authors": [
+      "Giorgio Patrini",
+      "Alessandro Rozza",
+      "Aditya Menon",
+      "Richard Nock",
+      "Lizhen Qu"
+    ],
+    "published": "2016-09-13",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1609.03683"
+  },
+  "1706.04599": {
+    "id": "1706.04599",
+    "title": "On Calibration of Modern Neural Networks",
+    "authors": [
+      "Chuan Guo",
+      "Geoff Pleiss",
+      "Yu Sun",
+      "Kilian Q. Weinberger"
+    ],
+    "published": "2017-06-14",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1706.04599"
+  },
+  "2003.02819": {
+    "id": "2003.02819",
+    "title": "Does label smoothing mitigate label noise?",
+    "authors": [
+      "Michal Lukasik",
+      "Srinadh Bhojanapalli",
+      "Aditya Krishna Menon",
+      "Sanjiv Kumar"
+    ],
+    "published": "2020-03-05",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2003.02819"
+  },
+  "2111.09543": {
+    "id": "2111.09543",
+    "title": "DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing",
+    "authors": [
+      "Pengcheng He",
+      "Jianfeng Gao",
+      "Weizhu Chen"
+    ],
+    "published": "2021-11-18",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2111.09543"
+  },
+  "1810.04805": {
+    "id": "1810.04805",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "authors": [
+      "Jacob Devlin",
+      "Ming-Wei Chang",
+      "Kenton Lee",
+      "Kristina Toutanova"
+    ],
+    "published": "2018-10-11",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1810.04805"
+  },
+  "2310.00035": {
+    "id": "2310.00035",
+    "title": "LoRA ensembles for large language model fine-tuning",
+    "authors": [
+      "Xi Wang",
+      "Laurence Aitchison",
+      "Maja Rudolph"
+    ],
+    "published": "2023-09-29",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2310.00035"
+  },
+  "2003.07892": {
+    "id": "2003.07892",
+    "title": "Calibration of Pre-trained Transformers",
+    "authors": [
+      "Shrey Desai",
+      "Greg Durrett"
+    ],
+    "published": "2020-03-17",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2003.07892"
+  },
+  "2010.11506": {
+    "id": "2010.11506",
+    "title": "Calibrated Language Model Fine-Tuning for In- and Out-of-Distribution Data",
+    "authors": [
+      "Lingkai Kong",
+      "Haoming Jiang",
+      "Yuchen Zhuang",
+      "Jie Lyu",
+      "Tuo Zhao",
+      "Chao Zhang"
+    ],
+    "published": "2020-10-22",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2010.11506"
+  },
+  "1907.11692": {
+    "id": "1907.11692",
+    "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "authors": [
+      "Yinhan Liu",
+      "Myle Ott",
+      "Naman Goyal",
+      "Jingfei Du",
+      "Mandar Joshi",
+      "Danqi Chen",
+      "Omer Levy",
+      "Mike Lewis",
+      "Luke Zettlemoyer",
+      "Veselin Stoyanov"
+    ],
+    "published": "2019-07-26",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1907.11692"
+  },
+  "2204.09371": {
+    "id": "2204.09371",
+    "title": "Is BERT Robust to Label Noise? A Study on Learning with Noisy Labels in Text Classification",
+    "authors": [
+      "Dawei Zhu",
+      "Michael A. Hedderich",
+      "Fangzhou Zhai",
+      "David Ifeoluwa Adelani",
+      "Dietrich Klakow"
+    ],
+    "published": "2022-04-20",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2204.09371"
+  },
+  "1805.07836": {
+    "id": "1805.07836",
+    "title": "Generalized Cross Entropy Loss for Training Deep Neural Networks with Noisy Labels",
+    "authors": [
+      "Zhilu Zhang",
+      "Mert R. Sabuncu"
+    ],
+    "published": "2018-05-20",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1805.07836"
+  },
+  "1509.01626": {
+    "id": "1509.01626",
+    "title": "Character-level Convolutional Networks for Text Classification",
+    "authors": [
+      "Xiang Zhang",
+      "Junbo Zhao",
+      "Yann LeCun"
+    ],
+    "published": "2015-09-04",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1509.01626"
+  },
+  "2602.00084": {
+    "id": "2602.00084",
+    "title": "Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning",
+    "authors": [
+      "Brady Steele"
+    ],
+    "published": "2026-01-22",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2602.00084"
+  },
+  "2308.13111": {
+    "id": "2308.13111",
+    "title": "Bayesian Low-rank Adaptation for Large Language Models",
+    "authors": [
+      "Adam X. Yang",
+      "Maxime Robeyns",
+      "Xi Wang",
+      "Laurence Aitchison"
+    ],
+    "published": "2023-08-24",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2308.13111"
+  },
+  "2106.09685": {
+    "id": "2106.09685",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "authors": [
+      "Edward J. Hu",
+      "Yelong Shen",
+      "Phillip Wallis",
+      "Zeyuan Allen-Zhu",
+      "Yuanzhi Li",
+      "Shean Wang",
+      "Lu Wang",
+      "Weizhu Chen"
+    ],
+    "published": "2021-06-17",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2106.09685"
+  },
+  "1512.00567": {
+    "id": "1512.00567",
+    "title": "Rethinking the Inception Architecture for Computer Vision",
+    "authors": [
+      "Christian Szegedy",
+      "Vincent Vanhoucke",
+      "Sergey Ioffe",
+      "Jonathon Shlens",
+      "Zbigniew Wojna"
+    ],
+    "published": "2015-12-02",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1512.00567"
+  },
+  "2411.00873": {
+    "id": "2411.00873",
+    "title": "CleaR: Towards Robust and Generalized Parameter-Efficient Fine-Tuning for Noisy Label Learning",
+    "authors": [
+      "Yeachan Kim",
+      "Junho Kim",
+      "SangKeun Lee"
+    ],
+    "published": "2024-10-31",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2411.00873"
+  },
+  "2405.09673": {
+    "id": "2405.09673",
+    "title": "LoRA Learns Less and Forgets Less",
+    "authors": [
+      "Dan Biderman",
+      "Jacob Portes",
+      "Jose Javier Gonzalez Ortiz",
+      "Mansheej Paul",
+      "Philip Greengard",
+      "Connor Jennings",
+      "Daniel King",
+      "Sam Havens",
+      "Vitaliy Chiley",
+      "Jonathan Frankle",
+      "Cody Blakeney",
+      "John P. Cunningham"
+    ],
+    "published": "2024-05-15",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2405.09673"
+  },
+  "1711.05101": {
+    "id": "1711.05101",
+    "title": "Decoupled Weight Decay Regularization",
+    "authors": [
+      "Ilya Loshchilov",
+      "Frank Hutter"
+    ],
+    "published": "2017-11-14",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1711.05101"
+  },
+  "1611.03530": {
+    "id": "1611.03530",
+    "title": "Understanding deep learning requires rethinking generalization",
+    "authors": [
+      "Chiyuan Zhang",
+      "Samy Bengio",
+      "Moritz Hardt",
+      "Benjamin Recht",
+      "Oriol Vinyals"
+    ],
+    "published": "2016-11-10",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1611.03530"
+  },
+  "1909.03004": {
+    "id": "1909.03004",
+    "title": "Show Your Work: Improved Reporting of Experimental Results",
+    "authors": [
+      "Jesse Dodge",
+      "Suchin Gururangan",
+      "Dallas Card",
+      "Roy Schwartz",
+      "Noah A. Smith"
+    ],
+    "published": "2019-09-06",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1909.03004"
+  },
+  "2007.08199": {
+    "id": "2007.08199",
+    "title": "Learning from Noisy Labels with Deep Neural Networks: A Survey",
+    "authors": [
+      "Hwanjun Song",
+      "Minseok Kim",
+      "Dongmin Park",
+      "Yooju Shin",
+      "Jae-Gil Lee"
+    ],
+    "published": "2020-07-16",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2007.08199"
+  },
+  "1909.10155": {
+    "id": "1909.10155",
+    "title": "Verified Uncertainty Calibration",
+    "authors": [
+      "Ananya Kumar",
+      "Percy Liang",
+      "Tengyu Ma"
+    ],
+    "published": "2019-09-23",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1909.10155"
+  },
+  "2004.06100": {
+    "id": "2004.06100",
+    "title": "Pretrained Transformers Improve Out-of-Distribution Robustness",
+    "authors": [
+      "Dan Hendrycks",
+      "Xiaoyuan Liu",
+      "Eric Wallace",
+      "Adam Dziedzic",
+      "Rishabh Krishnan",
+      "Dawn Song"
+    ],
+    "published": "2020-04-13",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2004.06100"
+  },
+  "2103.14749": {
+    "id": "2103.14749",
+    "title": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks",
+    "authors": [
+      "Curtis G. Northcutt",
+      "Anish Athalye",
+      "Jonas Mueller"
+    ],
+    "published": "2021-03-26",
+    "journal_ref": "35th Conference on Neural Information Processing Systems (NeurIPS 2021) Track on Datasets and Benchmarks",
+    "doi": null,
+    "url": "https://arxiv.org/abs/2103.14749"
+  },
+  "1706.05394": {
+    "id": "1706.05394",
+    "title": "A Closer Look at Memorization in Deep Networks",
+    "authors": [
+      "Devansh Arpit",
+      "Stanis\u0142aw Jastrz\u0119bski",
+      "Nicolas Ballas",
+      "David Krueger",
+      "Emmanuel Bengio",
+      "Maxinder S. Kanwal",
+      "Tegan Maharaj",
+      "Asja Fischer",
+      "Aaron Courville",
+      "Yoshua Bengio",
+      "Simon Lacoste-Julien"
+    ],
+    "published": "2017-06-16",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1706.05394"
+  },
+  "1904.01685": {
+    "id": "1904.01685",
+    "title": "Measuring Calibration in Deep Learning",
+    "authors": [
+      "Jeremy Nixon",
+      "Mike Dusenberry",
+      "Ghassen Jerfel",
+      "Timothy Nguyen",
+      "Jeremiah Liu",
+      "Linchuan Zhang",
+      "Dustin Tran"
+    ],
+    "published": "2019-04-02",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1904.01685"
+  },
+  "2006.04884": {
+    "id": "2006.04884",
+    "title": "On the Stability of Fine-tuning BERT: Misconceptions, Explanations, and Strong Baselines",
+    "authors": [
+      "Marius Mosbach",
+      "Maksym Andriushchenko",
+      "Dietrich Klakow"
+    ],
+    "published": "2020-06-08",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2006.04884"
+  }
+}
