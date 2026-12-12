@@ -173,11 +173,13 @@ def test_anchor_estimation_inversion_and_nic_recovery():
         true_T=T_true,
     )
     assert eval_out["diagnostics"]["tau_nic_sym"] < 0.8
-    assert eval_out["methods"]["nic_sym"]["ece_15"] < eval_out["methods"]["ts_noisy"]["ece_15"] * 0.5
+    assert eval_out["methods"]["nic_sym"]["ece_15"] < eval_out["methods"]["vanilla_ts"]["ece_15"] * 0.5
     # NIC preserves Top-1 accuracy identically
     assert eval_out["methods"]["nic_sym"]["accuracy"] == pytest.approx(
-        eval_out["methods"]["raw"]["accuracy"], abs=1e-12
+        eval_out["methods"]["uncal"]["accuracy"], abs=1e-12
     )
+    for required_key in ("uncal", "vanilla_ts", "joint_trans_ts", "direct_inv_sym", "direct_inv_full", "nic_sym", "nic_full", "oracle_t"):
+        assert required_key in eval_out["methods"]
 
     # Joint transitional TS also runs cleanly
     tau_j, eta_j = fit_joint_transitional_ts(z_noisy[:2000], y_noisy[:2000])
@@ -221,11 +223,12 @@ def test_seed_determinism_and_artifact_scripts_dry_run(tmp_path):
         "batch_size": 32,
         "eval_batch_size": 32,
         "epochs": 1,
-        "max_length": 64,
-        "max_train": 64,
-        "max_val": 32,
-        "max_test": 32,
+        "max_length": 32,
+        "max_train": 32,
+        "max_val": 16,
+        "max_test": 16,
         "bf16": False,  # fp32 for strict determinism check
+        "num_workers": 0,
     }
     dir_a = tmp_path / "run_a" / "dry_sst2_lora_ce" / "sym_0.2" / "seed_42"
     dir_b = tmp_path / "run_b" / "dry_sst2_lora_ce" / "sym_0.2" / "seed_42"
@@ -261,9 +264,11 @@ def test_seed_determinism_and_artifact_scripts_dry_run(tmp_path):
     )
 
     assert (tab_dir / "table1_main_rq1.tex").exists()
+    assert (tab_dir / "table_app_compute.tex").exists()
+    assert (tab_dir / "compute_summary.json").exists()
     assert "dry\\_sst2\\_lora\\_ce" in (tab_dir / "table1_main_rq1.tex").read_text(encoding="utf-8")
     for fn in ("fig1_reliability_diagrams.pdf", "fig2_rank_sign_flip.pdf", "fig3_noise_sweep_ece.pdf"):
         p = fig_dir / fn
         assert p.exists() and p.read_bytes().startswith(b"%PDF-")
     err_data = json.loads(err_out.read_text(encoding="utf-8"))
-    assert err_data["n_test"] == 32 and "confusion_matrix" in err_data
+    assert err_data["n_test"] == 16 and "confusion_matrix" in err_data

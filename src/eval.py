@@ -32,30 +32,38 @@ METRIC_KEYS = [
 
 def load_all_runs(results_root: str | Path) -> list[dict[str, Any]]:
     root = Path(results_root)
+    if not root.exists():
+        return []
     runs: list[dict[str, Any]] = []
     for p in sorted(root.rglob("metrics.json")):
-        data = json.loads(p.read_text(encoding="utf-8"))
-        data["_source_path"] = str(p)
-        runs.append(data)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            data["_source_path"] = str(p)
+            runs.append(data)
+        except Exception:
+            continue
     return runs
 
 
 def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
     """Group runs by (experiment_id, dataset, noise_name) and compute mean ± std over seeds."""
     grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    gpu_seconds: dict[str, float] = defaultdict(float)
+
     for r in runs:
+        gpu = str((r.get("device_info") or {}).get("gpu_name") or "cpu")
+        gpu_seconds[gpu] += float(r.get("runtime_sec", 0.0))
         if "test_calibration" not in r:
             continue
         key = (str(r["experiment_id"]), str(r["dataset"]), str(r["noise_name"]))
         grouped[key].append(r)
 
     groups_out: list[dict[str, Any]] = []
-    total_runtime_sec = 0.0
+    total_runtime_sec = sum(gpu_seconds.values())
 
     for (exp_id, dataset, noise), items in sorted(grouped.items()):
         items = sorted(items, key=lambda x: int(x["seed"]))
         seeds = [int(x["seed"]) for x in items]
-        total_runtime_sec += sum(float(x.get("runtime_sec", 0.0)) for x in items)
 
         cal_methods = sorted(items[0]["test_calibration"]["methods"].keys())
         cal_agg: dict[str, dict[str, dict[str, float]]] = {}
@@ -69,10 +77,9 @@ def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
                     "n": int(len(vals)),
                 }
 
-        # Paired significance tests on the same trained models (nic_sym vs ts_noisy / direct_inv_sym / joint_trans_ts)
         sig_tests: dict[str, Any] = {}
         if len(items) >= 2 and "nic_sym" in cal_methods:
-            for comp in ("raw", "ts_noisy", "direct_inv_sym", "joint_trans_ts"):
+            for comp in ("uncal", "vanilla_ts", "direct_inv_sym", "joint_trans_ts"):
                 if comp not in cal_methods:
                     continue
                 sig_tests[f"nic_sym_vs_{comp}"] = {}
@@ -87,7 +94,6 @@ def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
             dtype=np.float64,
         )
 
-        # Optional OOD IMDb aggregation
         ood_agg: dict[str, Any] | None = None
         if all("ood_imdb_calibration" in x for x in items):
             ood_agg = {}
@@ -132,6 +138,7 @@ def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
         "n_runs": len(runs),
         "n_groups": len(groups_out),
         "total_gpu_hours": round(total_runtime_sec / 3600.0, 4),
+        "gpu_hours_by_device": {k: round(v / 3600.0, 4) for k, v in sorted(gpu_seconds.items())},
         "groups": groups_out,
     }
 

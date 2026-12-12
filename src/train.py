@@ -1,10 +1,11 @@
 """Unified deterministic training, validation-checkpoint selection, and evaluation pipeline.
 
-Guardrails enforced:
-  - Test split is NEVER accessed when `allow_test=False` (used during all tuning).
-  - Checkpoint selection uses ONLY noisy-validation accuracy (Proposition 1).
-  - Logs exact wall-clock runtime, peak GPU VRAM, trainable parameter counts, noise
-    memorization rate, and all post-hoc calibration comparators into structured JSON/CSV.
+Hardware optimizations & guardrails:
+  - Enables Blackwell/Ampere TF32 matmuls (`allow_tf32=True`, `set_float32_matmul_precision("high")`).
+  - Auto-selects `bf16` when supported (G4/A100/L4), with automatic `fp16` + GradScaler fallback.
+  - Uses `DataLoader(num_workers=2, pin_memory=True, persistent_workers=True)` on Linux/Colab.
+  - NEVER saves large model checkpoints; writes only compact JSON metrics and `.npz` logits atomically.
+  - Test split is NEVER accessed when `allow_test=False` (used during all tuning and pilot runs).
 
 Usage:
   python -m src.train --config configs/sst2_lora_ce.yaml --noise sym_0.2 --seed 42
@@ -35,7 +36,26 @@ from src.data import (
 )
 from src.methods import compute_training_loss, transition_tensor
 from src.models import build_classifier
-from src.utils import append_csv_row, get_device_info, load_yaml, save_json, seed_everything
+from src.utils import (
+    append_csv_row,
+    default_num_workers,
+    enable_gpu_speedups,
+    get_device_info,
+    load_yaml,
+    save_json,
+    seed_everything,
+    select_amp_dtype,
+)
+
+
+def _save_npz_atomic(path: Path, arrays: dict[str, np.ndarray]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.stem + f".{os.getpid()}.tmp.npz")
+    with open(tmp, "wb") as f:
+        np.savez_compressed(f, **arrays)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 @torch.no_grad()
@@ -43,14 +63,15 @@ def predict_logits(
     model: torch.nn.Module,
     loader: DataLoader,
     device: torch.device,
-    use_bf16: bool = True,
+    amp_dtype: torch.dtype | None = None,
 ) -> np.ndarray:
     model.eval()
     chunks: list[np.ndarray] = []
+    use_amp = device.type == "cuda" and amp_dtype is not None
     for ids, mask, _ in loader:
         ids = ids.to(device, non_blocking=True)
         mask = mask.to(device, non_blocking=True)
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda" and use_bf16)):
+        with torch.autocast("cuda", dtype=amp_dtype or torch.bfloat16, enabled=use_amp):
             logits = model(input_ids=ids, attention_mask=mask).logits
         chunks.append(logits.float().cpu().numpy())
     return np.concatenate(chunks, axis=0)
@@ -67,6 +88,27 @@ def _restore_trainable(model: torch.nn.Module, snap: dict[str, torch.Tensor]) ->
                 v.copy_(snap[k].to(v.device))
 
 
+def _make_loader(
+    dataset,
+    batch_size: int,
+    shuffle: bool,
+    device: torch.device,
+    num_workers: int,
+    seed: int | None = None,
+) -> DataLoader:
+    kwargs: dict[str, Any] = {
+        "batch_size": batch_size,
+        "shuffle": shuffle,
+        "num_workers": num_workers,
+        "pin_memory": (device.type == "cuda"),
+    }
+    if num_workers > 0:
+        kwargs["persistent_workers"] = True
+    if shuffle and seed is not None:
+        kwargs["generator"] = torch.Generator().manual_seed(seed)
+    return DataLoader(dataset, **kwargs)
+
+
 def run_training(
     cfg: dict[str, Any],
     noise_name: str | None = None,
@@ -75,9 +117,11 @@ def run_training(
     out_dir: str | Path | None = None,
     splits_dir: str | Path = "data/splits",
     save_logits: bool = True,
+    include_val_pilot_eval: bool = False,
 ) -> dict[str, Any]:
     """Execute one training run with fixed seed, returning structured results dictionary."""
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    enable_gpu_speedups()
     seed_everything(seed, deterministic_cudnn=True)
 
     dataset_name = str(cfg["dataset"])
@@ -97,7 +141,8 @@ def run_training(
     lr = float(cfg.get("lr", 3e-4 if adapter_mode == "lora" else 2e-5))
     weight_decay = float(cfg.get("weight_decay", 0.01))
     warmup_ratio = float(cfg.get("warmup_ratio", 0.1))
-    use_bf16 = bool(cfg.get("bf16", True))
+    prefer_amp = bool(cfg.get("bf16", True))
+    num_workers = int(cfg.get("num_workers", default_num_workers()))
     eval_ood_imdb = bool(cfg.get("eval_ood_imdb", False)) and allow_test and dataset_name == "sst2"
     noise = noise_name or str(cfg.get("noise_name", "sym_0.2"))
 
@@ -116,14 +161,15 @@ def run_training(
     train_ds = tokenize_to_tensor_dataset(splits.train_texts, splits.train_noisy, tokenizer, max_length)
     val_ds = tokenize_to_tensor_dataset(splits.val_texts, splits.val_noisy, tokenizer, max_length)
 
-    gen = torch.Generator().manual_seed(seed)
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, generator=gen)
-    train_eval_loader = DataLoader(train_ds, batch_size=eval_batch_size, shuffle=False)
-    val_loader = DataLoader(val_ds, batch_size=eval_batch_size, shuffle=False)
-
     dev_info = get_device_info()
     device = torch.device(dev_info["device"])
-    use_bf16 = use_bf16 and bool(dev_info["bf16_supported"])
+    amp_dtype = select_amp_dtype(prefer_amp=prefer_amp)
+    use_amp = device.type == "cuda" and amp_dtype is not None
+    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
+
+    train_loader = _make_loader(train_ds, batch_size, True, device, num_workers, seed=seed)
+    train_eval_loader = _make_loader(train_ds, eval_batch_size, False, device, num_workers)
+    val_loader = _make_loader(val_ds, eval_batch_size, False, device, num_workers)
 
     model, param_stats = build_classifier(
         model_name=model_name,
@@ -160,8 +206,6 @@ def run_training(
         model.train()
         running_loss = 0.0
         n_batches = 0
-        # For two-stage forward correction without clean labels: epoch 1 warmup with CE,
-        # then estimate T_hat from noisy val anchors before epoch 2+.
         step_loss_name = "ce" if (loss_name == "forward" and train_T_tensor is None) else loss_name
 
         for ids, mask, y in train_loader:
@@ -169,7 +213,7 @@ def run_training(
             mask = mask.to(device, non_blocking=True)
             y = y.to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
-            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(device.type == "cuda" and use_bf16)):
+            with torch.autocast("cuda", dtype=amp_dtype or torch.bfloat16, enabled=use_amp):
                 logits = model(input_ids=ids, attention_mask=mask).logits
                 loss = compute_training_loss(
                     logits,
@@ -180,14 +224,21 @@ def run_training(
                     transition_matrix=train_T_tensor,
                     lora_r=lora_r,
                 )
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=1.0)
-            optimizer.step()
+            if scaler.is_enabled():
+                scaler.scale(loss).backward()
+                scaler.unscale_(optimizer)
+                torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=1.0)
+                scaler.step(optimizer)
+                scaler.update()
+            else:
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=1.0)
+                optimizer.step()
             scheduler.step()
             running_loss += float(loss.item())
             n_batches += 1
 
-        val_logits_ep = predict_logits(model, val_loader, device, use_bf16=use_bf16)
+        val_logits_ep = predict_logits(model, val_loader, device, amp_dtype=amp_dtype)
         val_preds_ep = val_logits_ep.argmax(axis=1)
         val_noisy_acc = float((val_preds_ep == splits.val_noisy).mean())
         epoch_history.append({
@@ -210,8 +261,8 @@ def run_training(
     if best_snap is not None:
         _restore_trainable(model, best_snap)
 
-    val_logits = predict_logits(model, val_loader, device, use_bf16=use_bf16)
-    train_logits = predict_logits(model, train_eval_loader, device, use_bf16=use_bf16)
+    val_logits = predict_logits(model, val_loader, device, amp_dtype=amp_dtype)
+    train_logits = predict_logits(model, train_eval_loader, device, amp_dtype=amp_dtype)
     mem_stats = compute_memorization_rate(softmax_np(train_logits), splits.train_noisy, splits.train_clean)
 
     result: dict[str, Any] = {
@@ -219,6 +270,8 @@ def run_training(
         "dataset": dataset_name,
         "noise_name": noise,
         "seed": int(seed),
+        "test_set_accessed": bool(allow_test),
+        "amp_dtype": str(amp_dtype) if amp_dtype is not None else "fp32",
         "config": cfg,
         "model_stats": param_stats,
         "device_info": dev_info,
@@ -227,6 +280,21 @@ def run_training(
         "epoch_history": epoch_history,
         "memorization": mem_stats,
     }
+
+    if include_val_pilot_eval:
+        # Validation-only pilot diagnostic (fits calibrators on first half of val_noisy,
+        # evaluates on second half's val_clean — ZERO test-set access).
+        half = len(val_logits) // 2
+        result["val_pilot_calibration"] = evaluate_all_calibrators(
+            val_logits=val_logits[:half],
+            val_noisy_labels=splits.val_noisy[:half],
+            test_logits=val_logits[half:],
+            test_clean_labels=splits.val_clean[half:],
+            true_T=splits.true_T,
+            val_clean_labels=splits.val_clean[:half],
+            anchor_quantile=anchor_quantile,
+            include_bins=False,
+        )
 
     saved_arrays: dict[str, np.ndarray] = {
         "val_logits": val_logits.astype(np.float32),
@@ -237,8 +305,8 @@ def run_training(
     if allow_test:
         assert splits.test_texts is not None and splits.test_clean is not None
         test_ds = tokenize_to_tensor_dataset(splits.test_texts, splits.test_clean, tokenizer, max_length)
-        test_loader = DataLoader(test_ds, batch_size=eval_batch_size, shuffle=False)
-        test_logits = predict_logits(model, test_loader, device, use_bf16=use_bf16)
+        test_loader = _make_loader(test_ds, eval_batch_size, False, device, num_workers)
+        test_logits = predict_logits(model, test_loader, device, amp_dtype=amp_dtype)
         result["test_calibration"] = evaluate_all_calibrators(
             val_logits=val_logits,
             val_noisy_labels=splits.val_noisy,
@@ -257,8 +325,8 @@ def run_training(
                 splits_dir=splits_dir, allow_test=True, max_test=cfg.get("max_ood_test")
             )
             ood_ds = tokenize_to_tensor_dataset(ood_texts, ood_clean, tokenizer, max_length)
-            ood_loader = DataLoader(ood_ds, batch_size=eval_batch_size, shuffle=False)
-            ood_logits = predict_logits(model, ood_loader, device, use_bf16=use_bf16)
+            ood_loader = _make_loader(ood_ds, eval_batch_size, False, device, num_workers)
+            ood_logits = predict_logits(model, ood_loader, device, amp_dtype=amp_dtype)
             result["ood_imdb_calibration"] = evaluate_all_calibrators(
                 val_logits=val_logits,
                 val_noisy_labels=splits.val_noisy,
@@ -284,7 +352,7 @@ def run_training(
         out_path.mkdir(parents=True, exist_ok=True)
         save_json(result, out_path / "metrics.json")
         if save_logits:
-            np.savez_compressed(out_path / "logits.npz", **saved_arrays)
+            _save_npz_atomic(out_path / "logits.npz", saved_arrays)
         if allow_test and "test_calibration" in result:
             cal = result["test_calibration"]["methods"]
             append_csv_row(
@@ -296,14 +364,15 @@ def run_training(
                     "adapter_mode": adapter_mode,
                     "lora_r": lora_r if lora_r is not None else -1,
                     "loss_name": loss_name,
-                    "acc": round(cal["raw"]["accuracy"], 4),
-                    "ece_raw": round(cal["raw"]["ece_15"], 4),
-                    "ece_ts": round(cal["ts_noisy"]["ece_15"], 4),
-                    "ece_direct_inv": round(cal["direct_inv_sym"]["ece_15"], 4),
-                    "ece_joint_trans": round(cal["joint_trans_ts"]["ece_15"], 4),
+                    "gpu_name": dev_info.get("gpu_name") or "cpu",
+                    "acc": round(cal["uncal"]["accuracy"], 4),
+                    "ece_uncal": round(cal["uncal"]["ece_15"], 4),
+                    "ece_vanilla_ts": round(cal["vanilla_ts"]["ece_15"], 4),
+                    "ece_joint_trans_ts": round(cal["joint_trans_ts"]["ece_15"], 4),
+                    "ece_direct_inv_sym": round(cal["direct_inv_sym"]["ece_15"], 4),
                     "ece_nic_sym": round(cal["nic_sym"]["ece_15"], 4),
                     "ece_nic_full": round(cal["nic_full"]["ece_15"], 4),
-                    "gap_raw": round(cal["raw"]["signed_gap"], 4),
+                    "gap_uncal": round(cal["uncal"]["signed_gap"], 4),
                     "gap_nic_sym": round(cal["nic_sym"]["signed_gap"], 4),
                     "mem_rate": round(mem_stats["noise_memorization_rate"], 4),
                     "runtime_sec": result["runtime_sec"],
@@ -326,6 +395,7 @@ def main() -> None:
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--splits-dir", default="data/splits")
     ap.add_argument("--no-test", action="store_true", help="Disable test evaluation (validation only)")
+    ap.add_argument("--val-pilot", action="store_true", help="Include validation-only 2-fold pilot eval")
     args = ap.parse_args()
 
     cfg = load_yaml(args.config)
@@ -339,6 +409,7 @@ def main() -> None:
         allow_test=not args.no_test,
         out_dir=out_dir,
         splits_dir=args.splits_dir,
+        include_val_pilot_eval=args.val_pilot,
     )
     print(
         f"[DONE] {exp_id} noise={noise} seed={args.seed} "

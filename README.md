@@ -1,6 +1,13 @@
 # Under-Confident Adapters, Over-Confident Full Models: Noise-Inverted Calibration for LoRA (NIC-LoRA)
 
-> Status: **Phase 2 (Full reproducible engineering pipeline & verification suite) complete — awaiting approval before Phase 3 GPU runs.**
+> Status: **Phase 2 complete + G4/Colab 1-tab bundle ready — Phase 3 executes on Google Colab (G4 / A100 / L4).**
+
+## Google Colab 1-Tab Execution (Phase 3)
+
+All Phase 3 tuning, 5-seed runs, and RQ3 studies run in **one single Colab browser tab** using [`notebooks/run_colab.ipynb`](notebooks/run_colab.ipynb) and [`docs/COLAB_RUNBOOK.md`](docs/COLAB_RUNBOOK.md):
+- Pack lightweight upload bundle (`dist/colab_bundle.zip`, < 1 MB): `.\.venv\Scripts\python.exe scripts/pack_colab_bundle.py`
+- Colab dependencies (preserves pre-installed CUDA PyTorch): `requirements-colab.txt`
+- Local laptop stays strictly CPU-only for verification, Phase 4 tables/figures, and LaTeX compilation.
 
 ## Repository Layout
 
@@ -48,7 +55,9 @@ python -m venv .venv
 | Phase 2 RoBERTa-base 1-epoch timings | `.\.venv\Scripts\python.exe scripts/benchmark_phase2_timings.py` |
 | Verify all 36 citations & rebuild `paper/references.bib` | `.\.venv\Scripts\python.exe scripts/verify_citations.py` |
 | Freeze zero-overlap splits & noisy labels (`data/splits/`) | `.\.venv\Scripts\python.exe -m src.data` |
-| Run full automated verification suite (`pytest`) | `.\.venv\Scripts\python.exe -m pytest -v` |
+| Run full automated verification suite (`pytest`, CPU-only) | `$env:CUDA_VISIBLE_DEVICES=""; .\.venv\Scripts\python.exe -m pytest -v` |
+| Pack Colab upload bundle (`dist/colab_bundle.zip`) | `.\.venv\Scripts\python.exe scripts/pack_colab_bundle.py` |
+| Run Colab Phase 3 (pilot / full_run in 1 tab) | `python scripts/run_phase3.py --stage full_run --local-workers auto --results-dir /content/drive/MyDrive/NIC_LoRA_Project/results` |
 | Tune one method (validation-only, 12 Optuna trials) | `.\.venv\Scripts\python.exe -m src.tune --config configs/sst2_lora_ce.yaml --n-trials 12` |
 | Train & evaluate one frozen-HP run | `.\.venv\Scripts\python.exe -m src.train --config configs/sst2_lora_ce.yaml --noise sym_0.2 --seed 42` |
 | Aggregate multi-seed results & significance tests | `.\.venv\Scripts\python.exe -m src.eval --results-root results/final --out results/final/aggregated_summary.json` |

@@ -22,7 +22,7 @@ import optuna
 
 from src.data import TUNING_SEED
 from src.train import run_training
-from src.utils import load_yaml, save_json
+from src.utils import get_device_info, load_yaml, save_json
 
 SEARCH_SPACES: dict[str, dict[str, Any]] = {
     "full_ft": {
@@ -122,7 +122,9 @@ def tune_method(
         "test_set_accessed": False,
         "best_val_noisy_acc": float(study.best_value),
         "best_params": dict(study.best_params),
+        "device_info": get_device_info(),
         "total_tuning_runtime_sec": round(sum(t["runtime_sec"] for t in trial_records), 2),
+        "max_peak_vram_gb": round(max((t["peak_vram_gb"] for t in trial_records), default=0.0), 3),
         "search_space": {
             **SEARCH_SPACES[adapter_mode],
             **SEARCH_SPACES["loss_specific"].get(loss_name, {}),

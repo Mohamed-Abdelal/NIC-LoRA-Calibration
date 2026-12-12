@@ -1,15 +1,15 @@
 """Post-hoc calibration comparators, exact calibration metrics, and paired significance tests.
 
 Comparators evaluated on identical trained model logits (zero extra training cost):
-  1. raw             : Uncalibrated softmax(z)
-  2. ts_noisy        : Vanilla temperature scaling fitted on noisy validation labels (Guo et al., 2017)
-  3. direct_inv_sym  : Clipped, simplex-renormalized (T_hat_sym^T)^{-1} q(x) inversion baseline
-  4. direct_inv_full : Clipped, simplex-renormalized (T_hat_full^T)^{-1} q(x) inversion baseline
-  5. joint_trans_ts  : Jointly optimizes (tau, eta) on noisy validation NLL (transitional TS comparator)
+  1. uncal           : Uncalibrated softmax(z)
+  2. vanilla_ts      : Vanilla temperature scaling fitted on noisy validation labels (Guo et al., 2017)
+  3. joint_trans_ts  : Jointly optimizes (tau, eta) on noisy validation NLL (transitional TS comparator)
+  4. direct_inv_sym  : Clipped, simplex-renormalized (T_hat_sym^T)^{-1} q(x) inversion baseline
+  5. direct_inv_full : Clipped, simplex-renormalized (T_hat_full^T)^{-1} q(x) inversion baseline
   6. nic_sym         : NIC-LoRA (anchor-estimated symmetric T_hat + forward-corrected NLL for tau*)
   7. nic_full        : NIC-LoRA-Full (anchor-estimated KxK T_hat + forward-corrected NLL for tau*)
-  8. nic_oracle_T    : Oracle-T NIC ablation (ground-truth T in Eq. 1; isolates T_hat estimation error)
-  9. ts_oracle_clean : Clean-validation TS reference only (NOT a deployable baseline; upper-bound ref)
+  8. oracle_t        : Oracle-T NIC ablation (ground-truth T in Eq. 1; isolates T_hat estimation error)
+  9. oracle_clean_ts : Clean-validation TS reference only (NOT a deployable baseline; upper-bound ref)
 """
 from __future__ import annotations
 
@@ -145,10 +145,14 @@ def compute_memorization_rate(
     corrupted_correct_clean = (
         float((preds[noisy_mask] == train_clean[noisy_mask]).mean()) if noisy_mask.any() else 0.0
     )
+    overall_noisy_acc = float((preds == train_noisy).mean())
+    overall_clean_acc = float((preds == train_clean).mean())
     return {
         "noise_memorization_rate": mem_rate,
         "corrupted_clean_acc": corrupted_correct_clean,
         "clean_train_acc": clean_fit,
+        "train_noisy_acc": overall_noisy_acc,
+        "train_clean_acc": overall_clean_acc,
         "n_corrupted": int(noisy_mask.sum()),
     }
 
@@ -241,8 +245,7 @@ def direct_invert_probabilities(
 ) -> np.ndarray:
     """Direct inversion baseline: clip and simplex-renormalize (T^T)^{-1} q(x).
 
-    Since q = p @ T (row-vector convention), solving q = p @ T for p gives p = q @ T^{-1}.
-    Notice that for row vectors, q @ T^{-1} is algebraically identical to ((T^T)^{-1} q^T)^T.
+    In row-vector form q = p @ T, solving for p yields p = q @ T^{-1}.
     """
     q = np.asarray(probs, dtype=np.float64)
     T = np.asarray(transition_matrix, dtype=np.float64)
@@ -265,7 +268,7 @@ def evaluate_all_calibrators(
     anchor_quantile: float = 0.95,
     include_bins: bool = True,
 ) -> dict[str, Any]:
-    """Fit all post-hoc calibrators on val_logits and evaluate on clean test_logits."""
+    """Fit all post-hoc calibrators on val_logits and evaluate on clean target logits."""
     val_probs = softmax_np(val_logits)
     test_probs_raw = softmax_np(test_logits)
 
@@ -281,25 +284,25 @@ def evaluate_all_calibrators(
             "eta_hat_anchor": float(eta_hat),
             "T_hat_sym": T_sym.tolist(),
             "T_hat_full": T_full.tolist(),
-            "tau_ts_noisy": float(tau_ts),
+            "tau_vanilla_ts": float(tau_ts),
             "tau_nic_sym": float(tau_nic_sym),
             "tau_nic_full": float(tau_nic_full),
             "tau_joint_trans_ts": float(tau_joint),
             "eta_hat_joint_trans_ts": float(eta_joint),
         },
         "methods": {
-            "raw": compute_calibration_metrics(test_probs_raw, test_clean_labels, include_bins=include_bins),
-            "ts_noisy": compute_calibration_metrics(
+            "uncal": compute_calibration_metrics(test_probs_raw, test_clean_labels, include_bins=include_bins),
+            "vanilla_ts": compute_calibration_metrics(
                 softmax_np(test_logits / tau_ts), test_clean_labels, include_bins=include_bins
+            ),
+            "joint_trans_ts": compute_calibration_metrics(
+                softmax_np(test_logits / tau_joint), test_clean_labels, include_bins=include_bins
             ),
             "direct_inv_sym": compute_calibration_metrics(
                 direct_invert_probabilities(test_probs_raw, T_sym), test_clean_labels, include_bins=include_bins
             ),
             "direct_inv_full": compute_calibration_metrics(
                 direct_invert_probabilities(test_probs_raw, T_full), test_clean_labels, include_bins=include_bins
-            ),
-            "joint_trans_ts": compute_calibration_metrics(
-                softmax_np(test_logits / tau_joint), test_clean_labels, include_bins=include_bins
             ),
             "nic_sym": compute_calibration_metrics(
                 softmax_np(test_logits / tau_nic_sym), test_clean_labels, include_bins=include_bins
@@ -318,15 +321,15 @@ def evaluate_all_calibrators(
         results["diagnostics"]["T_frobenius_error_sym"] = float(np.linalg.norm(T_sym - true_T, ord="fro"))
         results["diagnostics"]["T_frobenius_error_full"] = float(np.linalg.norm(T_full - true_T, ord="fro"))
         tau_oracle_T = fit_forward_temperature(val_logits, val_noisy_labels, transition_matrix=true_T)
-        results["diagnostics"]["tau_nic_oracle_T"] = float(tau_oracle_T)
-        results["methods"]["nic_oracle_T"] = compute_calibration_metrics(
+        results["diagnostics"]["tau_oracle_t"] = float(tau_oracle_T)
+        results["methods"]["oracle_t"] = compute_calibration_metrics(
             softmax_np(test_logits / tau_oracle_T), test_clean_labels, include_bins=include_bins
         )
 
     if val_clean_labels is not None:
         tau_clean = fit_forward_temperature(val_logits, val_clean_labels, transition_matrix=None)
-        results["diagnostics"]["tau_ts_oracle_clean"] = float(tau_clean)
-        results["methods"]["ts_oracle_clean"] = compute_calibration_metrics(
+        results["diagnostics"]["tau_oracle_clean_ts"] = float(tau_clean)
+        results["methods"]["oracle_clean_ts"] = compute_calibration_metrics(
             softmax_np(test_logits / tau_clean), test_clean_labels, include_bins=include_bins
         )
 
@@ -358,7 +361,6 @@ def paired_significance_test(
     idx = rng.integers(0, len(diff), size=(n_bootstrap, len(diff)))
     boot_means = diff[idx].mean(axis=1)
     ci_lo, ci_hi = float(np.quantile(boot_means, 0.025)), float(np.quantile(boot_means, 0.975))
-    # Two-sided paired sign-flip / centered bootstrap p-value
     centered = boot_means - mean_diff
     boot_p = float((np.abs(centered) >= abs(mean_diff)).mean())
 

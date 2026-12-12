@@ -41,7 +41,7 @@ def plot_reliability_diagrams(runs: list[dict[str, Any]], out_path: Path) -> Non
         cand = [r for r in runs if "test_calibration" in r]
 
     fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.2), sharey=True)
-    panels = [("raw", "Uncalibrated"), ("ts_noisy", "Vanilla TS (noisy val)"), ("nic_sym", "NIC-LoRA (Ours)")]
+    panels = [("uncal", "Uncalibrated"), ("vanilla_ts", "Vanilla TS (noisy val)"), ("nic_sym", "NIC-LoRA (Ours)")]
 
     if not cand:
         for ax, (_, title) in zip(axes, panels):
@@ -94,8 +94,8 @@ def plot_rank_sign_flip(agg: dict[str, Any], out_path: Path) -> None:
         labels = ["Full FT" if g["adapter_mode"] == "full_ft" else f"r={g['lora_r']}" for g in groups]
         x = np.arange(len(labels))
 
-        raw_gap = [100.0 * g["test_metrics"]["raw"]["signed_gap"]["mean"] for g in groups]
-        raw_gap_sd = [100.0 * g["test_metrics"]["raw"]["signed_gap"]["std"] for g in groups]
+        raw_gap = [100.0 * g["test_metrics"]["uncal"]["signed_gap"]["mean"] for g in groups]
+        raw_gap_sd = [100.0 * g["test_metrics"]["uncal"]["signed_gap"]["std"] for g in groups]
         nic_gap = [100.0 * g["test_metrics"]["nic_sym"]["signed_gap"]["mean"] for g in groups]
         nic_gap_sd = [100.0 * g["test_metrics"]["nic_sym"]["signed_gap"]["std"] for g in groups]
         mem = [100.0 * g["memorization_rate"]["mean"] for g in groups]
@@ -136,7 +136,7 @@ def plot_noise_sweep_ece(agg: dict[str, Any], out_path: Path) -> None:
             sub = sorted([g for g in sym_groups if g["experiment_id"] == exp_id],
                          key=lambda g: eta_map[g["noise_name"]])
             xs = [100.0 * eta_map[g["noise_name"]] for g in sub]
-            for cm, ls, mk in [("ts_noisy", "--", "o"), ("nic_sym", "-", "s")]:
+            for cm, ls, mk in [("vanilla_ts", "--", "o"), ("nic_sym", "-", "s")]:
                 if cm in sub[0]["test_metrics"]:
                     ys = [100.0 * g["test_metrics"][cm]["ece_15"]["mean"] for g in sub]
                     es = [100.0 * g["test_metrics"][cm]["ece_15"]["std"] for g in sub]
