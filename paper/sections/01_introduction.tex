@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+
+Fine-tuned pretrained language models (PLMs) such as RoBERTa \citep{liu2019roberta} and DeBERTaV3 \citep{he2023debertav3} achieve strong accuracy on text classification benchmarks, yet real-world datasets frequently contain annotation errors \citep{northcutt2021pervasive,song2022survey}, and downstream deployment demands calibrated probabilities \citep{guo2017calibration,desai2020calibration}. Low-Rank Adaptation (LoRA; \citealp{hu2022lora}) has become the standard alternative to full fine-tuning (FFT), and recent work shows that LoRA's restricted rank confers inherent accuracy resistance to label noise \citep{kim2024clear,steele2026loranoise,ma2026seconddescent}. However, whether LoRA and FFT differ in \emph{clean-label probability calibration} when trained and validated strictly on noisy labels remains open.
+
+We demonstrate that the capacity gap between LoRA and FFT reverses the direction of miscalibration: low-rank adapters resist memorisation and approximate the noisy posterior $\tilde{p}(x)=T^\top p(x)$, causing systematic \emph{under-confidence} on clean inputs, whereas FFT memorises corrupted labels \citep{zhang2017rethinking} and becomes \emph{over-confident}. Crucially, post-hoc temperature scaling (TS; \citealp{guo2017calibration}) fitted on a noisy validation set cannot correct LoRA's under-confidence. We propose \textbf{NIC-LoRA}, a lightweight post-hoc method that estimates $\hat{T}$ from noisy validation anchor points \citep{patrini2017losscorrection} and optimises scalar temperature $\tau^\star$ under forward-corrected NLL, requiring zero clean labels.
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{Theoretical \& empirical characterisation of the calibration sign flip} between non-memorising LoRA and memorising FFT under label noise (Sections~\ref{sec:method} and~\ref{sec:results}).
+  \item \textbf{NIC-LoRA}, a zero-clean-label, Top-1-preserving post-hoc calibrator exploiting LoRA's anchor-point identifiability, contrasted against direct $\hat{T}^{-1}$ inversion and joint transitional scaling (Section~\ref{sec:method}).
+  \item \textbf{Rigorous multi-seed evaluation and failure analysis} across SST-2 ($K=2$), AG News ($K=4$), rank sweeps, asymmetric noise, and SST-2$\to$IMDb shift under equal tuning budgets (Sections~\ref{sec:setup} and~\ref{sec:results}; full numbers \textsc{PENDING} Phase~3).
+\end{itemize}

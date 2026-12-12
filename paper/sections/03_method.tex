@@ -1,0 +1,40 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Problem Formulation and Calibration Sign Flip}
+Let $\mathcal{D}_{\text{tr}} = \{(x_i, \tilde{y}_i)\}_{i=1}^{N}$ and $\mathcal{D}_{\text{val}} = \{(x_i, \tilde{y}_i)\}_{i=1}^{n}$ be noisily-labelled training and validation splits over $K$ classes with unknown class-conditional noise transition matrix $T \in [0,1]^{K \times K}$, $T_{ij} = P(\tilde{y}=j \mid y=i)$. Clean labels $y$ are available only on a held-out test set $\mathcal{D}_{\text{te}}$ used strictly for final evaluation. Denoting clean posterior $p(x)$ and noisy posterior $\tilde{p}(x) = T^\top p(x)$, symmetric noise of rate $\eta < \frac{K-1}{K}$ yields $\tilde{p}_k(x) = \alpha p_k(x) + \beta$ with $\alpha = 1 - \frac{\eta K}{K-1} > 0$ and $\beta = \frac{\eta}{K-1}$.
+
+\begin{proposition}[Order-Preserving Noisy Model Selection]
+\label{prop:selection}
+Under symmetric noise ($\eta < \frac{K-1}{K}$), any classifier $h$ satisfies $\mathbb{E}[\mathrm{Acc}_{\text{noisy}}(h)] = \alpha\,\mathrm{Acc}_{\text{clean}}(h) + \beta$ with $\alpha > 0$.
+\end{proposition}
+
+\begin{proposition}[Pointwise Under-Confidence of Non-Memorising Learners]
+\label{prop:underconf}
+If a model converges to $q(x) = \tilde{p}(x)$ under symmetric noise ($\eta < \frac{K-1}{K}$), then $\arg\max_k q_k(x) = \arg\max_k p_k(x)$ and $\max_k q_k(x) \le \max_k p_k(x)$ for every $x$, with strict inequality whenever $\max_k p_k(x) > 1/K$.
+\end{proposition}
+Proofs of Propositions~\ref{prop:selection}--\ref{prop:underconf} are given in Appendix~\ref{app:proofs}.
+
+\subsection{NIC-LoRA: Noise-Inverted Calibration for LoRA}
+NIC-LoRA (Algorithm~\ref{alg:niclora}) combines low-rank fine-tuning with zero-clean-label anchor estimation and forward-corrected temperature scaling:
+\begin{equation}
+  \tau^\star = \arg\min_{\tau > 0} \; -\frac{1}{n}\sum_{i=1}^{n} \log \left[ \hat{T}^\top \mathrm{softmax}\!\left(\frac{z(x_i)}{\tau}\right) \right]_{\tilde{y}_i},
+  \label{eq:nic}
+\end{equation}
+where $z(x_i)\in\mathbb{R}^K$ are validation logits and $\hat{T}$ is estimated from the $\rho$-quantile highest-confidence validation anchor points per class \citep{patrini2017losscorrection}. At inference, NIC-LoRA outputs $\hat{p}(x)=\mathrm{softmax}(z(x)/\tau^\star)$, strictly preserving Top-1 accuracy and avoiding the conditioning instability of direct $(\hat{T}^\top)^{-1}\tilde{p}(x)$ inversion.
+
+\begin{algorithm}[t]
+\caption{NIC-LoRA}
+\label{alg:niclora}
+\begin{algorithmic}[1]
+\REQUIRE Noisy $\mathcal{D}_{\text{tr}}, \mathcal{D}_{\text{val}}$; rank $r$; anchor quantile $\rho \in (0,1)$
+\STATE Fine-tune PLM with rank-$r$ LoRA on $\mathcal{D}_{\text{tr}}$, early-stopping by noisy-val accuracy (Prop.~\ref{prop:selection}).
+\STATE Compute validation logits $z_i$ and probabilities $q_i = \mathrm{softmax}(z_i)$ on $\mathcal{D}_{\text{val}}$.
+\FOR{each class $c \in \{1,\dots,K\}$}
+  \STATE $A_c \leftarrow \{i : q_{i,c} \ge \mathrm{Quantile}_\rho(\{q_{j,c}\}_{j=1}^n)\}$
+  \STATE $\hat{T}_{c,:} \leftarrow \frac{1}{|A_c|}\sum_{i \in A_c} q_i$ (pooled to symmetric $\hat{\eta}$ in NIC-Sym)
+\ENDFOR
+\STATE Solve Eq.~\eqref{eq:nic} for $\tau^\star$ on $\mathcal{D}_{\text{val}}$ via bounded 1-D optimisation.
+\RETURN Calibrated predictor $\hat{p}(x) = \mathrm{softmax}(z(x)/\tau^\star)$.
+\end{algorithmic}
+\end{algorithm}

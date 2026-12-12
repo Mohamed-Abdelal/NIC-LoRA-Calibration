@@ -184,19 +184,6 @@
     "doi": null,
     "url": "https://arxiv.org/abs/1805.07836"
   },
-  "1509.01626": {
-    "id": "1509.01626",
-    "title": "Character-level Convolutional Networks for Text Classification",
-    "authors": [
-      "Xiang Zhang",
-      "Junbo Zhao",
-      "Yann LeCun"
-    ],
-    "published": "2015-09-04",
-    "journal_ref": null,
-    "doi": null,
-    "url": "https://arxiv.org/abs/1509.01626"
-  },
   "2602.00084": {
     "id": "2602.00084",
     "title": "Why LoRA Resists Label Noise: A Theoretical Framework for Noise-Robust Parameter-Efficient Fine-Tuning",
@@ -207,6 +194,17 @@
     "journal_ref": null,
     "doi": null,
     "url": "https://arxiv.org/abs/2602.00084"
+  },
+  "2610.04507": {
+    "id": "2610.04507",
+    "title": "LoRA's Second Descent Extends Beyond Parameter Parity",
+    "authors": [
+      "Yueran Ma"
+    ],
+    "published": "2026-10-03",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/2610.04507"
   },
   "2308.13111": {
     "id": "2308.13111",
@@ -388,6 +386,19 @@
     "journal_ref": "35th Conference on Neural Information Processing Systems (NeurIPS 2021) Track on Datasets and Benchmarks",
     "doi": null,
     "url": "https://arxiv.org/abs/2103.14749"
+  },
+  "1509.01626": {
+    "id": "1509.01626",
+    "title": "Character-level Convolutional Networks for Text Classification",
+    "authors": [
+      "Xiang Zhang",
+      "Junbo Zhao",
+      "Yann LeCun"
+    ],
+    "published": "2015-09-04",
+    "journal_ref": null,
+    "doi": null,
+    "url": "https://arxiv.org/abs/1509.01626"
   },
   "1706.05394": {
     "id": "1706.05394",

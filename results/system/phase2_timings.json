@@ -1,0 +1,45 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "timings": [
+    {
+      "tag": "sst2_roberta_lora_1ep",
+      "dataset": "sst2",
+      "adapter_mode": "lora",
+      "epochs_measured": 1,
+      "sec_for_1_epoch": 47.06,
+      "projected_4_epochs_sec": 178.8,
+      "peak_vram_gb": 2.032,
+      "trainable_params": 887042
+    },
+    {
+      "tag": "sst2_roberta_fft_1ep",
+      "dataset": "sst2",
+      "adapter_mode": "full_ft",
+      "epochs_measured": 1,
+      "sec_for_1_epoch": 34.77,
+      "projected_4_epochs_sec": 132.1,
+      "peak_vram_gb": 3.422,
+      "trainable_params": 124647170
+    },
+    {
+      "tag": "agnews_roberta_lora_1ep",
+      "dataset": "ag_news",
+      "adapter_mode": "lora",
+      "epochs_measured": 1,
+      "sec_for_1_epoch": 80.04,
+      "projected_4_epochs_sec": 304.2,
+      "peak_vram_gb": 2.042,
+      "trainable_params": 888580
+    },
+    {
+      "tag": "agnews_roberta_fft_1ep",
+      "dataset": "ag_news",
+      "adapter_mode": "full_ft",
+      "epochs_measured": 1,
+      "sec_for_1_epoch": 95.94,
+      "projected_4_epochs_sec": 364.6,
+      "peak_vram_gb": 3.424,
+      "trainable_params": 124648708
+    }
+  ]
+}

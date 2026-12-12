@@ -1,0 +1,286 @@
+{
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    100
+  ],
+  "noise_specs": {
+    "clean": {
+      "noise_type": "symmetric",
+      "eta": 0.0,
+      "T_k2": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "T_k4": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "sym_0.1": {
+      "noise_type": "symmetric",
+      "eta": 0.1,
+      "T_k2": [
+        [
+          0.9,
+          0.1
+        ],
+        [
+          0.1,
+          0.9
+        ]
+      ],
+      "T_k4": [
+        [
+          0.9,
+          0.03333333333333333,
+          0.03333333333333333,
+          0.03333333333333333
+        ],
+        [
+          0.03333333333333333,
+          0.9,
+          0.03333333333333333,
+          0.03333333333333333
+        ],
+        [
+          0.03333333333333333,
+          0.03333333333333333,
+          0.9,
+          0.03333333333333333
+        ],
+        [
+          0.03333333333333333,
+          0.03333333333333333,
+          0.03333333333333333,
+          0.9
+        ]
+      ]
+    },
+    "sym_0.2": {
+      "noise_type": "symmetric",
+      "eta": 0.2,
+      "T_k2": [
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.2,
+          0.8
+        ]
+      ],
+      "T_k4": [
+        [
+          0.8,
+          0.06666666666666667,
+          0.06666666666666667,
+          0.06666666666666667
+        ],
+        [
+          0.06666666666666667,
+          0.8,
+          0.06666666666666667,
+          0.06666666666666667
+        ],
+        [
+          0.06666666666666667,
+          0.06666666666666667,
+          0.8,
+          0.06666666666666667
+        ],
+        [
+          0.06666666666666667,
+          0.06666666666666667,
+          0.06666666666666667,
+          0.8
+        ]
+      ]
+    },
+    "sym_0.3": {
+      "noise_type": "symmetric",
+      "eta": 0.3,
+      "T_k2": [
+        [
+          0.7,
+          0.3
+        ],
+        [
+          0.3,
+          0.7
+        ]
+      ],
+      "T_k4": [
+        [
+          0.7,
+          0.09999999999999999,
+          0.09999999999999999,
+          0.09999999999999999
+        ],
+        [
+          0.09999999999999999,
+          0.7,
+          0.09999999999999999,
+          0.09999999999999999
+        ],
+        [
+          0.09999999999999999,
+          0.09999999999999999,
+          0.7,
+          0.09999999999999999
+        ],
+        [
+          0.09999999999999999,
+          0.09999999999999999,
+          0.09999999999999999,
+          0.7
+        ]
+      ]
+    },
+    "asym_0.3": {
+      "noise_type": "asymmetric",
+      "eta": 0.3,
+      "T_k2": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.3,
+          0.7
+        ]
+      ],
+      "T_k4": [
+        [
+          0.7,
+          0.0,
+          0.3,
+          0.0
+        ],
+        [
+          0.3,
+          0.7,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.7,
+          0.3
+        ],
+        [
+          0.0,
+          0.0,
+          0.3,
+          0.7
+        ]
+      ]
+    }
+  },
+  "datasets": {
+    "sst2": {
+      "hf_id": "SetFit/sst2",
+      "num_classes": 2,
+      "text_col": "text",
+      "label_col": "label",
+      "class_names": [
+        "negative",
+        "positive"
+      ],
+      "license": "Unknown/Research (Stanford Sentiment Treebank, Socher et al., EMNLP 2013; CC0/academic redistribution via SetFit)",
+      "citation_key": "socher2013sst",
+      "raw_sizes": {
+        "train": 6920,
+        "validation": 872,
+        "test": 1821
+      },
+      "frozen_sizes": {
+        "train": 6909,
+        "validation": 872,
+        "test": 1821
+      },
+      "dedup_removed": {
+        "train": 11,
+        "validation": 0
+      },
+      "hf_card_license": "unspecified-in-card"
+    },
+    "ag_news": {
+      "hf_id": "fancyzhx/ag_news",
+      "num_classes": 4,
+      "text_col": "text",
+      "label_col": "label",
+      "class_names": [
+        "World",
+        "Sports",
+        "Business",
+        "Sci/Tech"
+      ],
+      "license": "Non-commercial research use (AG's Corpus of News Articles, Zhang et al., NeurIPS 2015)",
+      "citation_key": "zhang2015charcnn",
+      "raw_sizes": {
+        "train": 120000,
+        "test": 7600
+      },
+      "frozen_sizes": {
+        "train": 20000,
+        "validation": 2000,
+        "test": 7600
+      },
+      "dedup_pool_size": 119839,
+      "hf_card_license": "unspecified-in-card"
+    },
+    "imdb": {
+      "hf_id": "stanfordnlp/imdb",
+      "num_classes": 2,
+      "text_col": "text",
+      "label_col": "label",
+      "class_names": [
+        "negative",
+        "positive"
+      ],
+      "license": "Non-commercial research use (Large Movie Review Dataset, Maas et al., ACL 2011)",
+      "citation_key": "maas2011imdb",
+      "raw_sizes": {
+        "test": 25000
+      },
+      "frozen_sizes": {
+        "test": 2000
+      },
+      "role": "OOD shift test only (RQ3, SST-2 -> IMDb); never used for training or tuning",
+      "hf_card_license": "unspecified-in-card"
+    }
+  }
+}

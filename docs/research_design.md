@@ -1,89 +1,39 @@
-# Research Design (Phase 1)
+# Research Design (Phase 1–2 Locked Specification)
 
-Status: **DRAFT for approval.** No results exist yet; nothing below is a result.
+Status: **APPROVED & LOCKED (Phase 2).** No paper results exist yet; every metric will come exclusively from Phase 3 logs in `results/`.
 
-## 1. One-sentence idea
-When a pretrained encoder is fine-tuned on noisily-labelled data, **whether it memorises the noise decides the *sign* of its
-clean-label miscalibration**: a low-rank (LoRA) adapter that cannot memorise learns the *noisy* posterior and is provably
-**under**-confident on clean data, while full fine-tuning memorises and becomes **over**-confident. Standard temperature
-scaling fitted on the (equally noisy) validation set cannot fix the former. We exploit the non-memorisation of LoRA to
-estimate the noise transition matrix from the model itself and **invert** it at calibration time
-(**NIC-LoRA: Noise-Inverted Calibration for LoRA**), using no clean labels at all.
+## 1. Core Thesis
+When a pretrained encoder is fine-tuned on noisily-labelled text classification data with **no clean validation set**, adapter capacity determines the **sign** of clean-label miscalibration:
+- Low-rank LoRA ($r \ll d$) resists noise memorization and converges toward the noisy posterior $\tilde{p}(x)=T^\top p(x)$, making it provably **under-confident** on clean test data ($\overline{\mathrm{conf}} - \mathrm{Acc} < 0$) while preserving Bayes-optimal argmax accuracy.
+- Full fine-tuning (FFT) memorizes noisy labels and becomes **over-confident** ($\overline{\mathrm{conf}} - \mathrm{Acc} > 0$).
+- Standard temperature scaling (TS) fitted on the noisy validation set targets $\tilde{p}(x)$ and therefore cannot cure LoRA's under-confidence.
+- **NIC-LoRA (Noise-Inverted Calibration for LoRA)** exploits LoRA's non-memorization to self-estimate the noise transition matrix $\hat{T}$ via anchor points on the noisy validation set (zero clean labels) and fits a single scalar temperature $\tau^\star$ by minimizing forward-corrected noisy-validation NLL, outputting $\hat{p}(x)=\mathrm{softmax}(z(x)/\tau^\star)$.
 
-## 2. Setting and formal claims
-- $K$ classes; clean label $y$, observed noisy label $\tilde y$; class-conditional transition $T_{ij}=P(\tilde y=j\mid y=i)$,
-  independent of $x$. Clean posterior $p(x)\in\Delta^{K-1}$; noisy posterior $\tilde p(x)=T^\top p(x)$.
-- Symmetric noise of rate $\eta$: $T=(1-\eta)I+\frac{\eta}{K-1}(\mathbf 1\mathbf 1^\top-I)$, so
-  $\tilde p_k=\alpha p_k+\beta$ with $\alpha=1-\frac{\eta K}{K-1}$, $\beta=\frac{\eta}{K-1}$ (we assume $\eta<\frac{K-1}{K}$, i.e. $\alpha>0$).
-- Train, validation: noisy labels (realistic: no clean data is available). Test: clean labels, **used only for final evaluation**.
+## 2. Formal Setting & Propositions (Proofs in Appendix C)
+Let $y \in \{1,\dots,K\}$ be the clean label, $\tilde{y}$ the observed noisy label, and $T_{ij}=P(\tilde{y}=j\mid y=i)$ the class-conditional noise transition matrix. Under symmetric noise of rate $\eta < \frac{K-1}{K}$, $T=(1-\eta)I + \frac{\eta}{K-1}(\mathbf{1}\mathbf{1}^\top - I)$, so $\tilde{p}_k(x) = \alpha p_k(x) + \beta$ with $\alpha = 1 - \frac{\eta K}{K-1} > 0$ and $\beta = \frac{\eta}{K-1}$.
 
-**Proposition 1 (noisy-validation model selection is order-preserving).** Under symmetric, instance-independent noise,
-for any classifier $h$: $\mathrm{Acc}_{\text{noisy}}(h)=\alpha\,\mathrm{Acc}_{\text{clean}}(h)+\beta$.
-Since $\alpha>0$, ranking models/hyperparameters by noisy-validation accuracy equals ranking by clean accuracy (in
-expectation). *Proof:* $P(h=\tilde y)=\mathrm{Acc}(1-\eta)+(1-\mathrm{Acc})\frac{\eta}{K-1}$. ∎
-→ Justifies tuning **all** methods on noisy validation with no clean labels (protocol fairness).
+- **Proposition 1 (Noisy-validation model selection preserves clean accuracy ranking).** For any classifier $h$, $\mathbb{E}[\mathrm{Acc}_{\text{noisy}}(h)] = \alpha\,\mathrm{Acc}_{\text{clean}}(h) + \beta$. Since $\alpha > 0$, selecting hyperparameters and early-stopping checkpoints by noisy-validation accuracy maximizes clean accuracy in expectation without clean labels.
+- **Proposition 2 (Non-memorizing models are pointwise under-confident on clean labels).** If $q(x)=\tilde{p}(x)$, then $\max_k q_k(x) = \alpha\max_k p_k(x) + \beta \le \max_k p_k(x)$ pointwise (strict whenever $\max_k p_k(x) > 1/K$), while $\arg\max_k q_k(x) = \arg\max_k p_k(x)$.
+- **Proposition 3 (Anchor-point collapse under memorization).** Anchor-point estimation $\hat{T}_{ij} = \frac{1}{|A_i|}\sum_{x\in A_i} q_j(x)$ is consistent when $q(x)\approx\tilde{p}(x)$ and class-$i$ anchor points ($p_i(x)=1$) exist. When a high-capacity model memorizes noisy labels, its softmax saturates ($\max_k q_k(x)\to 1$ even on corrupted regions), driving $\hat{T}\to I$ and collapsing forward-corrected calibration to vanilla TS.
 
-**Proposition 2 (non-memorising learners are pointwise under-confident on clean labels).** If a model outputs
-$q(x)=\tilde p(x)$, then $\max_k q_k(x)=\alpha\max_k p_k(x)+\beta\le\max_k p_k(x)$ for every $x$, with equality iff
-$\max_k p_k(x)=1/K$; moreover $\arg\max q=\arg\max p$. *Proof:* the inequality is $\beta\le(1-\alpha)\max_k p_k$, i.e.
-$\frac{\eta}{K-1}\le\frac{\eta K}{K-1}\max_k p_k \iff \max_k p_k\ge 1/K$. ∎
-→ Predicts a **negative** signed calibration gap (confidence − accuracy) for LoRA under noise, and that temperature
-scaling fitted to noisy labels (which targets $\tilde p$) **preserves** this under-confidence.
+## 3. Method Positioning (T1 & T2)
+- **vs. PEFT + label-noise accuracy studies (`kim2024clear`, `steele2026loranoise`, `ma2026seconddescent`):** Those works analyze test accuracy/risk, routing, or double descent across rank under label noise; none study clean-label probability calibration, the signed under-/over-confidence flip across rank, or noise-inverted post-hoc calibration.
+- **vs. Clean-label LoRA calibration (`yang2024laplacelora`, `wang2023loraensembles`):** Assume clean labels and target over-confidence.
+- **vs. Post-hoc calibration under label noise (`wu2026transts`, TransTS):** Wu et al. (2026) propose adaptive transitional temperature scaling for full-parameter vision classifiers; their paper is paywalled without a public code release. Crucially, they do not investigate PEFT/LoRA or the capacity-governed trade-off where non-memorizing LoRA preserves anchor-point identifiability of $\hat{T}$ while memorizing FFT suffers anchor collapse. We include both a **Joint Transitional TS (`joint_trans_ts`)** comparator (jointly optimizing $(\tau, \eta)$ on noisy validation NLL) and a **Direct $\hat{T}^{-1}$ Inversion (`direct_inv`)** baseline.
+- **Why scalar $\tau^\star$ via forward-corrected NLL instead of direct $(\hat{T}^\top)^{-1}\tilde{p}(x)$ inversion?** Direct inversion computes $p_{\text{inv}}(x) = \Pi_{\Delta}((\hat{T}^\top)^{-1} q(x))$ (clipping negative entries and renormalizing onto the simplex). Under asymmetric or noisy $\hat{T}$, matrix inversion can distort class rankings (harming Top-1 accuracy / Macro-F1) and amplify $\hat{T}$ estimation error by $\kappa(\hat{T}) \approx (1-\frac{\eta K}{K-1})^{-1}$, whereas scalar temperature $\tau^\star$ strictly preserves Top-1 predictions ($\arg\max_k \mathrm{softmax}(z/\tau^\star) = \arg\max_k z$) and has a single well-conditioned degree of freedom. We test this directly as an explicit ablation/baseline!
 
-## 3. Method: NIC-LoRA (Algorithm 1 in the paper)
-1. **Low-rank fine-tuning.** LoRA (rank $r$) on query/value projections + classification head, cross-entropy on noisy
-   labels, early stopping on noisy-validation accuracy (Prop. 1). Role: avoid memorisation so that $q\approx\tilde p$.
-2. **Transition estimation from the model itself (anchor points, Patrini et al. 2017).** On the noisy validation set,
-   for each class $i$ take the $\rho$-quantile most-confident examples for class $i$ and set $\hat T_{ij}=\overline{q_j}$.
-   Symmetric variant: pool to a single $\hat\eta$.
-3. **Forward-corrected temperature scaling.** Fit $\tau^\*=\arg\min_\tau-\frac1n\sum_i\log\big[\hat T^\top\mathrm{softmax}(z_i/\tau)\big]_{\tilde y_i}$
-   on the noisy validation set; predict with $\hat p(x)=\mathrm{softmax}(z(x)/\tau^\*)$ (clean-label posterior estimate).
-   Argmax (accuracy) is unchanged; cost is one 1-D optimisation per model (negligible).
+## 4. Research Questions & Falsifiable Hypotheses
+- **RQ1 (Main Performance):** Across `SetFit/sst2` ($K=2$) and `AG News` ($K=4$) under clean ($\eta=0$) and symmetric noise ($\eta\in\{0.1, 0.2, 0.3\}$), does NIC-LoRA achieve lower clean-test ECE, Adaptive ECE, NLL, and Brier score than equally tuned FFT and LoRA baselines (CE, LS, GCE, Forward Correction; raw, TS, Direct $\hat{T}^{-1}$, Joint-TransTS) without losing accuracy?
+- **RQ2 (Component Ablations):** How much does each component—low rank $r$, anchor-estimated $\hat{T}$ (vs. identity = TS, vs. Direct $\hat{T}^{-1}$, vs. Oracle-$T$ upper bound), and rank-scaled label smoothing—contribute?
+- **RQ3 (Capacity Sign Flip & Failure Modes):** Does the signed confidence gap ($\overline{\mathrm{conf}}-\mathrm{Acc}$) flip from negative to positive across $r\in\{1, 4, 16, 64, \text{full}\}$, and how does NIC-LoRA fail under memorization (anchor collapse), asymmetric noise ($\eta=0.3$), and domain shift (SST-2 $\to$ IMDb)?
 
-**Predicted failure mode (RQ3):** for memorising models (full FT, very high rank, long training) anchors saturate,
-$\hat T\to I$, and NIC collapses to ordinary temperature scaling. Asymmetric/instance-dependent noise breaks the
-anchor assumptions.
+## 5. Frozen Data Protocol (Zero Leakage)
+- **`SetFit/sst2`** ($K=2$, sentence-level): official 6,920 train / 872 val / 1,821 test; zero exact/normalized text overlap verified by `tests/test_data.py`.
+- **`fancyzhx/ag_news`** ($K=4$): fixed stratified 20,000 train / 2,000 val from official 120k train (deduplicated against official 7,600 test); zero text overlap verified.
+- **`stanfordnlp/imdb`** ($K=2$, OOD shift test only for RQ3): fixed stratified 2,000 subset from official test split; never accessed during training or tuning.
+- **Noise conditions (frozen in `data/splits/`):** clean ($\eta=0.0$), symmetric $\eta \in \{0.1, 0.2, 0.3\}$, asymmetric $\eta=0.3$ (SST-2: class $1\to 0$ with prob 0.3; AG News: cyclic pairwise flips World$\to$Business, Sports$\to$Sci/Tech, Business$\to$World, Sci/Tech$\to$Sports with prob 0.3). Injected into train **and** validation only; test is strictly clean.
 
-## 4. Research questions and hypotheses (falsifiable)
-| RQ | Question | Hypothesis | Falsified if |
-|---|---|---|---|
-| RQ1 | Does NIC-LoRA give better clean-test calibration (ECE, NLL, Brier) at equal accuracy than equally tuned baselines? | H1: lower ECE than every baseline+TS at η ∈ {0.2, 0.4} on both datasets | ECE not lower, or difference not significant (paired test over seeds + bootstrap) |
-| RQ2 | Which component is responsible? | H2: removing either low rank (→ full FT) or $\hat T$ (→ identity = plain TS) removes most of the gain; oracle $T$ ≈ estimated $\hat T$ | gains persist without the component |
-| RQ3 | When/why does it fail? | H3: signed gap flips from − (low rank) to + (full FT); NIC fails under memorisation, asymmetric noise and domain shift (SST-2 → IMDb) | no sign flip across rank sweep $r\in\{1,4,16,64\}$ ∪ {full} |
-
-## 5. Data (fixed splits saved before any training; seeds fixed)
-| Dataset | Use | Split (ours) | Notes |
-|---|---|---|---|
-| SST-2, sentence-level (Socher et al. 2013), HF `SetFit/sst2` | main, K=2 | official 6,920 / 872 / 1,821 | sentence-level avoids the phrase-overlap leakage of GLUE's 67k phrase train set; licence: confirm from dataset card in smoke test |
-| AG News (Zhang et al. 2015), HF `fancyzhx/ag_news` | main, K=4 | stratified 20k train / 2k val from official train; official 7,600 test | subsample keeps 5 seeds within budget |
-| IMDb (Maas et al. 2011) | shift test only (RQ3) | fixed stratified 2,000 from official test | never used for training/tuning |
-
-Noise: symmetric η ∈ {0, 0.2, 0.4}; asymmetric 0.3 (SST-2: pos→neg; AG News: class-pair flips). Injected into train
-**and** val with a fixed noise seed per run seed; test always clean.
-
-## 6. Baselines (all tuned with the identical budget; all also receive TS on noisy val)
-Training configurations: Full-FT {CE, label smoothing (Lukasik et al. 2020), GCE (Zhang & Sabuncu 2018), forward
-correction with anchor $\hat T$ (Patrini et al. 2017)}; LoRA {CE, label smoothing, forward correction}.
-Post-hoc calibrators applied to every trained model: none, TS (noisy val), NIC. Reference only (not a fair baseline,
-uses clean labels): TS on a clean validation set ("oracle TS").
-Stretch baseline: CleaR (Kim et al. 2024; official code available).
-
-**Equal budget:** 12 random-search trials per training configuration per dataset, tuned at η = 0.2 (symmetric), selected
-by noisy-validation accuracy; the same hyperparameters are then used for all noise conditions. Trial count, search
-spaces and selected values are logged to `results/tuning/` and rendered into Appendix B.
-
-## 7. Metrics
-Clean-test accuracy; ECE (15 equal-width bins, top-label) and adaptive/equal-mass ECE (Nixon et al. 2019); NLL; Brier;
-**signed gap** = mean confidence − accuracy (direction of miscalibration); memorisation rate = fraction of
-noisily-labelled training examples predicted as their noisy label; $|\hat\eta-\eta|$.
-Statistics: mean ± std over **5 seeds**; paired t-test and Wilcoxon over seeds (TS vs NIC are paired on the same trained
-model), plus per-seed bootstrap 95% CIs over test examples.
-
-## 8. Compute plan (projection from measured throughput in `results/system/throughput.json`)
-Primary backbone RoBERTa-base (~125M); generality check DeBERTa-v3-small; DistilBERT for the smoke test only.
-≈ 7 training configs × 2 datasets × 4 noise conditions × 5 seeds = 280 runs + 168 tuning runs + ~60 ablation/rank-sweep
-runs, ≈ 1.5–5 min each on the RTX 5070 Laptop → **≈ 25–40 GPU-hours** (projection; replaced by measured times).
-Post-hoc calibrators reuse the same trained models (no extra training).
-
-## 9. Venues (verified in Phase 1; see `docs/venues.md`)
-Main track: ACL 2027 via ARR (January 2027 cycle, short paper). Fallback: an official ICLR 2027 workshop.
+## 6. Equal Validation Tuning Budget & Evaluation
+- **Backbone:** `roberta-base` (primary); `microsoft/deberta-v3-small` (generality check on SST-2).
+- **Equal budget:** Every training baseline (FFT-CE, FFT-LS, FFT-GCE, FFT-Fwd, LoRA-CE, LoRA-LS, LoRA-RankLS, LoRA-GCE, LoRA-Fwd) receives **12 Optuna TPE trials** maximizing noisy-validation accuracy at symmetric $\eta=0.2$ (zero test-set access). Best hyperparameters are frozen and logged to `results/tuning/` for Appendix B.
+- **Final evaluation:** 5 fixed random seeds (`42, 43, 44, 45, 46`), reporting `mean ± std` + paired t-test & paired bootstrap $p$-values on clean test metrics: Accuracy, Macro-F1, ECE (15 equal-width bins), Adaptive ECE (15 equal-mass bins), NLL, Brier score, Signed Confidence Gap, Noise Memorization Rate, and $|\hat{\eta}-\eta|$.

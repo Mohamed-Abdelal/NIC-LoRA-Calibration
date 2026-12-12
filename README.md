@@ -1,26 +1,35 @@
-# Calibration Under Label Noise in LoRA vs. Full Fine-Tuning (NIC-LoRA)
+# Under-Confident Adapters, Over-Confident Full Models: Noise-Inverted Calibration for LoRA (NIC-LoRA)
 
-> Status: **Phase 1 (Research design, citation verification, 1-page proposal, and Baseline 1 smoke test) complete — awaiting approval for Phase 2.**
+> Status: **Phase 2 (Full reproducible engineering pipeline & verification suite) complete — awaiting approval before Phase 3 GPU runs.**
 
-## Repository layout
+## Repository Layout
 
 ```
 .
-├── configs/            # YAML configs: one per baseline, our method, each ablation, tuning spaces
-├── src/                # data.py, models.py, methods.py, train.py, eval.py, tune.py (Phase 2)
-├── scripts/            # diagnostics, citation verification, smoke_test.py, tables/figures
-├── tests/              # leakage / determinism / metric-math unit tests (Phase 2)
-├── data/splits/        # frozen train/val/test index files (committed); raw data is git-ignored
-├── results/            # every number in the paper comes from JSON/CSV here
-│   ├── system/         # hardware diagnostic + measured throughput
-│   ├── smoke/          # Phase 1 minimal end-to-end smoke test (not a paper result)
-│   ├── tuning/         # validation-only HP search logs (identical budget per method)
-│   ├── final/          # frozen-HP multi-seed test runs
-│   └── tables/, figures/  # auto-generated .tex tables and vector .pdf figures
-├── proposal/           # 1-page proposal (LaTeX + compiled PDF)
-├── paper/              # final paper (course LaTeX template, unmodified layout) + verified references.bib
-├── slides/             # Beamer presentation (Phase 6)
-└── docs/               # research_design.md, venues.md, citation_verification.md, LLM_USE_LOG.md
+├── configs/                # 28 YAML configs: main baselines, NIC-LoRA, ablations, RQ3 rank sweep, secondary backbone
+├── src/
+│   ├── data.py             # Deterministic zero-overlap splits & frozen noisy labels (allow_test guard)
+│   ├── models.py           # Full FT & LoRA (r in {1,4,8,16,64}) for RoBERTa, DeBERTa-v3, DistilBERT
+│   ├── methods.py          # Training objectives: CE, LS, Rank-LS, GCE, Forward Loss Correction
+│   ├── calibration.py      # Post-hoc comparators (Raw, TS, Direct T^-1, Joint-TransTS, NIC-Sym/Full, Oracle-T) + metrics + significance tests
+│   ├── train.py            # Unified bf16 training, noisy-val checkpointing, JSON/CSV/logits logging
+│   ├── tune.py             # Validation-only Optuna TPE tuning (equal 12-trial budget, zero test access)
+│   ├── eval.py             # Multi-seed aggregation (mean ± std) & paired t-test / bootstrap
+│   └── utils.py            # Seeding, YAML/JSON/CSV helpers, GPU stats
+├── scripts/
+│   ├── system_diagnostic.py / benchmark_throughput.py / benchmark_phase2_timings.py
+│   ├── verify_citations.py # Programmatic official-API citation verifier (36/36 verified)
+│   ├── generate_configs.py # Emits all 28 YAML configs under configs/
+│   ├── make_tables.py      # Auto-generates LaTeX tables directly from results/ JSON logs
+│   ├── make_figures.py     # Auto-generates vector PDF figures directly from results/ JSON logs
+│   └── error_analysis.py   # Extracts RQ3 qualitative failure cases & confusion matrices
+├── tests/
+│   └── test_pipeline.py    # Pytest suite: zero leakage, exact metric math, determinism, artifact dry run
+├── data/splits/            # Frozen zero-overlap split & noise indices + dataset_manifest.json (committed)
+├── results/                # Executed JSON/CSV logs, auto-generated tables/, and vector figures/
+├── proposal/               # Tightened 1-page research proposal (proposal_preview.tex / .pdf)
+├── paper/                  # Official unmodified ACL/ARR style (acl.sty, acl_natbib.bst), main.tex (\anonymousfalse/\anonymoustrue), modular sections/, verified references.bib
+└── docs/                   # research_design.md, venues.md, citation_verification.md, LLM_USE_LOG.md
 ```
 
 ## Setup (Windows / Python 3.14 + CUDA 12.8)
@@ -31,12 +40,20 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Reproduce
+## One-Command Reproducibility
 
-| Artefact | Command |
+| Artefact / Stage | Exact Command |
 |---|---|
 | Hardware diagnostic | `.\.venv\Scripts\python.exe scripts/system_diagnostic.py` |
-| GPU throughput benchmark | `.\.venv\Scripts\python.exe scripts/benchmark_throughput.py` |
-| Citation verification + BibTeX | `.\.venv\Scripts\python.exe scripts/verify_citations.py` |
-| Phase 1 smoke test (tiny subset) | `.\.venv\Scripts\python.exe scripts/smoke_test.py` |
-| Main tables & figures | PENDING (Phase 2–3) |
+| Phase 2 RoBERTa-base 1-epoch timings | `.\.venv\Scripts\python.exe scripts/benchmark_phase2_timings.py` |
+| Verify all 36 citations & rebuild `paper/references.bib` | `.\.venv\Scripts\python.exe scripts/verify_citations.py` |
+| Freeze zero-overlap splits & noisy labels (`data/splits/`) | `.\.venv\Scripts\python.exe -m src.data` |
+| Run full automated verification suite (`pytest`) | `.\.venv\Scripts\python.exe -m pytest -v` |
+| Tune one method (validation-only, 12 Optuna trials) | `.\.venv\Scripts\python.exe -m src.tune --config configs/sst2_lora_ce.yaml --n-trials 12` |
+| Train & evaluate one frozen-HP run | `.\.venv\Scripts\python.exe -m src.train --config configs/sst2_lora_ce.yaml --noise sym_0.2 --seed 42` |
+| Aggregate multi-seed results & significance tests | `.\.venv\Scripts\python.exe -m src.eval --results-root results/final --out results/final/aggregated_summary.json` |
+| Regenerate all LaTeX tables (`Table 1`, `Table 2`, `Appendix B`) | `.\.venv\Scripts\python.exe scripts/make_tables.py --results-root results/final --tuning-root results/tuning --out-dir results/tables` |
+| Regenerate all vector PDF figures (`Fig 1–3`) | `.\.venv\Scripts\python.exe scripts/make_figures.py --results-root results/final --out-dir results/figures` |
+| Extract RQ3 qualitative failure cases | `.\.venv\Scripts\python.exe scripts/error_analysis.py --run-dir results/final/sst2_lora_ce/sym_0.2/seed_42 --out results/error_analysis/sst2_lora_ce.json` |
+| Compile named course paper (`paper/main.pdf`) | `Push-Location paper; pdflatex main; bibtex main; pdflatex main; pdflatex main; Pop-Location` |
+| Compile anonymous ARR paper (`paper/main_anon.pdf`) | `Push-Location paper; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; bibtex main_anon; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; Pop-Location` |

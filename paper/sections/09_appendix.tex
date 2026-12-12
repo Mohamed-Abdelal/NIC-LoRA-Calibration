@@ -1,0 +1,23 @@
+\section{Reproducibility Checklist}
+\label{app:repro}
+All 10 items (Claims, Limitations, Theory, Experimental details, Statistical reporting, Compute, Code and data, Licences, Broader impact, LLM use) will be completed with exact justifications in Phase~4.
+
+\section{Hyperparameters and Search Spaces}
+\label{app:hparams}
+Auto-generated from \texttt{results/tuning/} after Phase~3 validation tuning.
+
+\section{Proofs}
+\label{app:proofs}
+\begin{proof}[Proof of Proposition~\ref{prop:selection}]
+Under symmetric noise of rate $\eta$ over $K$ classes, $P(\tilde{y}=y)=1-\eta$ and $P(\tilde{y}=c \mid y \ne c)=\frac{\eta}{K-1}$. Conditioning on whether $h(x)=y$ yields
+$P(h(x)=\tilde{y}) = (1-\eta)\,\mathrm{Acc}_{\text{clean}}(h) + \frac{\eta}{K-1}\big(1-\mathrm{Acc}_{\text{clean}}(h)\big) = \alpha\,\mathrm{Acc}_{\text{clean}}(h) + \beta$,
+where $\alpha = 1 - \frac{\eta K}{K-1} > 0$ for $\eta < \frac{K-1}{K}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:underconf}]
+Since $\alpha > 0$, $\tilde{p}_k(x) = \alpha p_k(x) + \beta$ is strictly increasing in $p_k(x)$, so $\arg\max_k \tilde{p}_k(x) = \arg\max_k p_k(x)$. Moreover, $\max_k p_k(x) - \max_k \tilde{p}_k(x) = (1-\alpha)\max_k p_k(x) - \beta = \frac{\eta K}{K-1}\!\left(\max_k p_k(x) - \frac{1}{K}\right) \ge 0$, with strict inequality whenever $\max_k p_k(x) > \frac{1}{K}$.
+\end{proof}
+
+\section{Additional Results}
+\label{app:extra}
+\textsc{PENDING} Phase~3 supplementary tables, reliability diagrams, and qualitative error examples.

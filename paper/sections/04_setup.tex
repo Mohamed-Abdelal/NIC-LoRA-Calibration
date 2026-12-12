@@ -1,0 +1,16 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Research Questions.}
+\textbf{RQ1:} Does NIC-LoRA improve clean-test calibration (ECE, Adaptive ECE, NLL, Brier) over equally tuned FFT and LoRA baselines without accuracy loss?
+\textbf{RQ2:} What is the contribution of each component (low rank, anchor $\hat{T}$ vs.\ direct $\hat{T}^{-1}$ vs.\ oracle $T$, rank-scaled LS)?
+\textbf{RQ3:} Does the signed confidence gap flip across rank $r\in\{1,4,16,64,\text{full}\}$, and how does NIC-LoRA behave under anchor collapse, asymmetric noise, and SST-2$\to$IMDb shift?
+
+\paragraph{Datasets, Splits, and Noise.}
+We evaluate on sentence-level \textbf{SST-2} ($K=2$; \citealp{socher2013sst}) and \textbf{AG News} ($K=4$; \citealp{zhang2015charcnn}), plus \textbf{IMDb} \citep{maas2011imdb} solely as an OOD test set for RQ3 \citep{hendrycks2020pretrained}. Fixed split and noise indices ($\eta\in\{0.0,0.1,0.2,0.3\}$ symmetric; $\eta=0.3$ asymmetric) with verified zero text overlap are frozen in \texttt{data/splits/}; test labels remain strictly clean.
+
+\paragraph{Baselines and Equal Tuning Budget.}
+We compare FFT and LoRA trained with CE, label smoothing \citep{lukasik2020labelsmoothing}, GCE \citep{zhang2018gce}, and forward correction \citep{patrini2017losscorrection}, each paired with Raw, noisy-val TS, Direct $\hat{T}^{-1}$ Inversion, Joint Transitional TS, NIC, and Oracle-$T$ NIC. Every training method receives an identical 12-trial Optuna validation-only tuning budget \citep{dodge2019showyourwork} at $\eta=0.2$; full ranges are logged in Appendix~\ref{app:hparams}.
+
+\paragraph{Metrics and Statistical Rigor.}
+We report Accuracy, Macro-F1, 15-bin ECE \citep{naeini2015ece}, 15-bin Adaptive ECE \citep{nixon2019measuring}, NLL, Brier score, and Signed Confidence Gap ($\overline{\mathrm{conf}}-\mathrm{Acc}$) as mean $\pm$ std over 5 fixed seeds with paired significance tests. Compute and implementation details will be populated from Phase~3 logs.

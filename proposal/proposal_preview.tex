@@ -1,50 +1,49 @@
-% Phase 1: 1-Page Research Proposal (standalone preview; body copies into report_template/ once extracted).
+% Phase 1: Tightened 1-Page Research Proposal (8 core citations, compact 1-page content).
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=0.72in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[round]{natbib}
 \usepackage[colorlinks=true,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\setlength{\parskip}{2.5pt}
+\setlength{\parskip}{2.8pt}
 \setlength{\parindent}{0pt}
 \setlist[itemize]{nosep,leftmargin=1.2em}
 
 \title{\vspace{-2.4em}\large\textbf{Research Proposal: Calibration Under Label Noise in LoRA vs.\ Full Fine-Tuning}\vspace{-0.6em}}
-\author{\small Mohamed Abdelal \quad (\texttt{mohamedabdelaal2517@outlook.co})}
-\date{\small November 21, 2026 \quad|\quad Target: ACL 2027 Short Paper (ARR Jan 4, 2027) \quad|\quad Fallback: ICLR 2027 Workshop}
+\author{\small Mohamed Abdelal \quad (\texttt{mohamedabdelaal2517@outlook.com})}
+\date{\small Day 1: Nov 20, 2026 \quad|\quad Target: ACL 2027 Short Paper (ARR Jan 4, 2027) \quad|\quad Fallback: ICLR 2027 Workshop}
 
 \begin{document}
 \maketitle
 \vspace{-1.6em}
 
 \textbf{1. Problem and Motivation.}
-Pretrained language models (PLMs) fine-tuned for text classification are routinely deployed on datasets with annotation noise \citep{northcutt2021pervasive,song2022survey} and require well-calibrated probabilities for selective prediction and risk-aware decisions \citep{guo2017calibration,desai2020calibration}. Low-Rank Adaptation (LoRA; \citealp{hu2022lora}) is now the default alternative to full fine-tuning (FFT), yet how LoRA and FFT differ in \emph{clean-label probability calibration} when both training and validation data carry label noise remains poorly understood.
+Fine-tuned pretrained language models (PLMs) are frequently trained on datasets containing label noise yet must output calibrated probabilities for risk-sensitive decisions \citep{guo2017calibration}. Low-Rank Adaptation (LoRA; \citealp{hu2022lora}) is widely used instead of full fine-tuning (FFT), but how LoRA and FFT differ in \emph{clean-label probability calibration} when both training and validation splits are noisy remains poorly understood.
 
 \textbf{2. Hypothesis and Proposed Method (NIC-LoRA).}
-Under class-conditional noise $T_{ij}=P(\tilde{y}=j\mid y=i)$ and clean posterior $p(x)$, the noisy posterior is $\tilde{p}(x)=T^\top p(x)$. Under symmetric noise of rate $\eta < (K-1)/K$, any non-memorising learner converging to $\tilde{p}(x)$ satisfies $\max_k \tilde{p}_k(x) \le \max_k p_k(x)$ pointwise (strictly whenever $\max_k p_k(x)>1/K$), making it systematically \emph{under-confident} on clean test data while preserving Bayes-optimal argmax accuracy. Conversely, high-capacity FFT memorises noisy labels \citep{zhang2017rethinking,arpit2017memorization} and becomes \emph{over-confident}. Crucially, standard temperature scaling (TS; \citealp{guo2017calibration}) fitted on a realistically \emph{noisy} validation set targets $\tilde{p}(x)$ and therefore cannot remove LoRA's under-confidence. We propose \textbf{Noise-Inverted Calibration for LoRA (NIC-LoRA)}: (i) exploit LoRA's non-memorisation to estimate $\hat{T}$ directly from high-confidence anchor points on the noisy validation set \citep{patrini2017losscorrection} with zero clean labels, and (ii) fit scalar temperature $\tau^\star = \arg\min_\tau -\frac{1}{n}\sum_i \log[\hat{T}^\top \mathrm{softmax}(z_i/\tau)]_{\tilde{y}_i}$, predicting $\hat{p}(x)=\mathrm{softmax}(z(x)/\tau^\star)$ at test time (zero accuracy loss, negligible post-hoc cost). We test three falsifiable research questions:
+Under class-conditional noise $T_{ij}=P(\tilde{y}=j\mid y=i)$ and clean posterior $p(x)$, the noisy posterior is $\tilde{p}(x)=T^\top p(x)$. Under symmetric noise of rate $\eta < (K-1)/K$, any non-memorising learner converging to $\tilde{p}(x)$ satisfies $\max_k \tilde{p}_k(x) \le \max_k p_k(x)$ pointwise, making it systematically \emph{under-confident} on clean test data while preserving Bayes-optimal argmax accuracy. High-capacity FFT instead memorises noisy labels and becomes \emph{over-confident}. Standard temperature scaling (TS; \citealp{guo2017calibration}) fitted on a realistically \emph{noisy} validation set targets $\tilde{p}(x)$ and cannot remove LoRA's under-confidence. We propose \textbf{Noise-Inverted Calibration for LoRA (NIC-LoRA)}: (i) exploit LoRA's non-memorisation to self-estimate $\hat{T}$ from high-confidence anchor points on the noisy validation set \citep{patrini2017losscorrection} with zero clean labels, and (ii) fit scalar temperature $\tau^\star = \arg\min_\tau -\frac{1}{n}\sum_i \log[\hat{T}^\top \mathrm{softmax}(z_i/\tau)]_{\tilde{y}_i}$, deploying $\hat{p}(x)=\mathrm{softmax}(z(x)/\tau^\star)$ at test time (preserving Top-1 accuracy with negligible post-hoc cost). We test three falsifiable research questions:
 \begin{itemize}
-  \item \textbf{RQ1 (Main performance):} Under symmetric noise ($\eta\in\{0,0.2,0.4\}$), does NIC-LoRA achieve lower clean-test ECE, adaptive ECE, NLL, and Brier score than equally tuned FFT and LoRA baselines (with/without TS)?
-  \item \textbf{RQ2 (Ablations):} What does each component—low rank $r$, anchor-estimated $\hat{T}$, and optional rank-scaled label smoothing—contribute, and how close is $\hat{T}$ to an oracle-$T$ upper bound?
-  \item \textbf{RQ3 (Failure modes \& analysis):} Does the signed confidence gap ($\overline{\mathrm{conf}}-\mathrm{acc}$) flip sign across rank $r\in\{1,4,16,64,\text{full}\}$, and how does NIC-LoRA fail under memorisation (anchor collapse $\hat{T}\to I$), asymmetric noise ($\eta=0.3$), and domain shift (SST-2$\to$IMDb; \citealp{hendrycks2020pretrained})?
+  \item \textbf{RQ1 (Main performance):} Under clean and symmetric noise ($\eta\in\{0,0.1,0.2,0.3\}$), does NIC-LoRA achieve lower clean-test ECE, adaptive ECE, NLL, and Brier score than equally tuned FFT and LoRA baselines?
+  \item \textbf{RQ2 (Ablations):} What does each component—low rank $r$, anchor-estimated $\hat{T}$ vs.\ direct $(\hat{T}^\top)^{-1}$ inversion vs.\ oracle $T$, and rank-scaled label smoothing—contribute?
+  \item \textbf{RQ3 (Failure modes \& analysis):} Does the signed confidence gap ($\overline{\mathrm{conf}}-\mathrm{Acc}$) flip sign across rank $r\in\{1,4,16,64,\text{full}\}$, and how does NIC-LoRA fail under memorisation (anchor collapse $\hat{T}\to I$), asymmetric noise ($\eta=0.3$), and domain shift (SST-2$\to$IMDb)?
 \end{itemize}
 
 \textbf{3. Closest Prior Work and Positioning.}
-Prior PLM label-noise studies evaluate FFT accuracy \citep{zhu2022bertnoise} or PEFT accuracy/routing \citep{kim2024clear,steele2026loranoise} without analysing clean-label calibration. Prior LoRA calibration work \citep{yang2024laplacelora,wang2023loraensembles} assumes clean labels and targets over-confidence. \citet{wu2026transts} propose transition-matrix post-hoc calibration (TransTS) for vision DNNs, but do not examine PEFT/LoRA or the capacity-governed under-/over-confidence sign flip that dictates whether self-estimated anchor points succeed or collapse.
+Prior PLM label-noise studies examine FFT accuracy \citep{zhu2022bertnoise}, PEFT routing/noise resistance \citep{kim2024clear,steele2026loranoise}, or LoRA rank-sweep double descent \citep{ma2026seconddescent}, without analysing clean-label calibration. \citet{wu2026transts} introduce transitional temperature scaling (TransTS) for full-parameter vision classifiers, but do not study LoRA or the capacity-governed under-/over-confidence flip that determines whether anchor-point $\hat{T}$ estimation succeeds or collapses.
 
 \textbf{4. Datasets, Baselines, Protocol, and Metrics.}
-We evaluate RoBERTa-base \citep{liu2019roberta} (primary) and DeBERTa-v3-small \citep{he2023debertav3} (generality check) on sentence-level \textbf{SST-2} ($K=2$, 6,920/872/1,821; \citealp{socher2013sst}) and \textbf{AG News} ($K=4$, fixed stratified 20k/2k train/val, official 7,600 test; \citealp{zhang2015charcnn}), plus \textbf{IMDb} (2,000 fixed test split; \citealp{maas2011imdb}) for RQ3 shift evaluation. Fixed split indices are saved before any run; noise is injected into train and validation only, never test. Baselines span FFT and LoRA with CE, label smoothing \citep{muller2019labelsmoothing,lukasik2020labelsmoothing}, GCE \citep{zhang2018gce}, and forward correction \citep{patrini2017losscorrection}, each evaluated raw, with noisy-val TS, and with NIC (plus clean-val oracle TS as an upper-bound reference only). Every training configuration receives an \textbf{identical 12-trial random-search tuning budget} on noisy validation accuracy at $\eta=0.2$ \citep{dodge2019showyourwork}; final evaluation uses 5 fixed seeds reporting mean $\pm$ std and paired significance tests. Metrics: Accuracy, 15-bin ECE \citep{naeini2015ece}, adaptive ECE \citep{nixon2019measuring}, NLL, Brier, signed confidence gap, noise-memorisation rate, and $|\hat{\eta}-\eta|$.
+We evaluate RoBERTa-base (primary) and DeBERTa-v3-small on sentence-level \textbf{SST-2} ($K=2$, 6,920/872/1,821) and \textbf{AG News} ($K=4$, fixed stratified 20k/2k train/val, 7,600 test), plus \textbf{IMDb} (2,000 test) for RQ3 OOD shift. Fixed splits with verified zero text overlap are frozen before any run; noise is injected into train and validation only. Training baselines span FFT and LoRA with CE, Label Smoothing, GCE, and Forward Correction; post-hoc comparators span Raw, noisy-val TS, Direct $\hat{T}^{-1}$ Inversion, Joint Transitional TS, NIC-LoRA, and Oracle-$T$ NIC. All training methods share an \textbf{identical 12-trial Optuna validation-only tuning budget} at $\eta=0.2$; final test evaluation uses 5 fixed seeds (mean $\pm$ std, paired significance tests) on Accuracy, Macro-F1, ECE-15, Adaptive ECE, NLL, Brier, and Signed Confidence Gap.
 
 \textbf{5. Compute Plan and Target Venues.}
-All runs execute locally on an NVIDIA RTX 5070 Laptop GPU (8.5\,GB VRAM, bf16; measured 310--585 seq/s at length 128). Projected total compute for tuning, 5-seed runs, rank sweeps, and ablations is $\sim$25--40 GPU-hours, fitting cleanly within the 4-week timeline (Day~1 = Nov~20, 2026; Day~19 mock review; Day~26 final). \textbf{Main target:} ACL 2027 Short Paper via ARR (Jan~4, 2027 cycle; 4 content pages + unlimited Limitations/Refs/Appendices). \textbf{Fallback:} an official ICLR 2027 Workshop (suggested deadline Feb~1, 2027; notification Feb~26, 2027).
+All runs execute locally on an NVIDIA RTX 5070 Laptop GPU (8.5\,GB VRAM, bf16; measured 310--585 seq/s at length 128; projected $\sim$25--40 GPU-hours within our 4-week schedule). \textbf{Main target:} ACL 2027 Short Paper via ARR (Jan~4, 2027 cycle; 4 content pages + unlimited Limitations/Refs/Appendices). \textbf{Fallback:} an official ICLR 2027 Workshop (suggested deadline Feb~1, 2027; notification Feb~26, 2027).
 
-\newpage
+\vspace{0.3em}
 \renewcommand{\refname}{\normalsize References}
 \bibliographystyle{plainnat}
-{\footnotesize\bibliography{../paper/references}}
+{\scriptsize\bibliography{../paper/references}}
 \end{document}

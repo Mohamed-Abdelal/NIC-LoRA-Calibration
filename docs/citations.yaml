@@ -73,6 +73,11 @@
   arxiv: "2602.00084"
   why: Recent theory on LoRA label-noise resistance; accuracy-focused.
 
+- key: ma2026seconddescent
+  title: "LoRA's Second Descent Extends Beyond Parameter Parity"
+  arxiv: "2610.04507"
+  why: Rank-sweep double descent and noise-memorisation cliff for LoRA vs dense fine-tuning.
+
 - key: wu2026transts
   title: "TransTS: an adaptive post-hoc method for probability calibration under label noise"
   doi: "10.1007/s11432-025-4576-9"

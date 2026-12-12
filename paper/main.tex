@@ -1,0 +1,55 @@
+% Official unmodified ACL/ARR style (acl.sty + acl_natbib.bst) with course-template
+% \anonymousfalse / \anonymoustrue switch. Modular sections in paper/sections/ copy
+% unchanged into report_template/ if provided later.
+\newif\ifanonymous
+\anonymousfalse % Set to \anonymoustrue for anonymous ARR/venue submission
+\ifdefined\BUILDANON\anonymoustrue\fi
+
+\documentclass[11pt]{article}
+\ifanonymous
+  \usepackage[review]{acl}
+\else
+  \usepackage[final]{acl}
+\fi
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+
+\newtheorem{proposition}{Proposition}
+
+\title{Under-Confident Adapters, Over-Confident Full Models: Noise-Inverted Calibration for LoRA Under Label Noise}
+
+\author{
+  Mohamed Abdelal \\
+  Deep Learning Course Project \\
+  \texttt{mohamedabdelaal2517@outlook.com}
+}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_setup}
+\input{sections/05_results}
+\input{sections/06_conclusion}
+\input{sections/07_limitations}
+\input{sections/08_statements}
+
+\bibliography{references}
+
+\appendix
+\input{sections/09_appendix}
+
+\end{document}
