@@ -87,6 +87,8 @@ def tune_method(
         sampled = sample_hparams(trial, adapter_mode=adapter_mode, loss_name=loss_name)
         trial_cfg = deepcopy(cfg)
         trial_cfg.update(sampled)
+        if "deberta" in str(trial_cfg.get("model_name", "")).lower():
+            trial_cfg["bf16"] = False
         # HARDCODED GUARDRAIL: allow_test=False — tuning can NEVER inspect test data
         res = run_training(
             trial_cfg,
@@ -120,6 +122,7 @@ def tune_method(
         "tune_seed": tune_seed,
         "n_trials": n_trials,
         "test_set_accessed": False,
+        "amp_dtype": "fp32" if ("deberta" in str(cfg.get("model_name", "")).lower() or not cfg.get("bf16", True)) else "auto",
         "best_val_noisy_acc": float(study.best_value),
         "best_params": dict(study.best_params),
         "device_info": get_device_info(),

@@ -44,11 +44,18 @@ def enable_gpu_speedups() -> None:
         torch.set_float32_matmul_precision("high")
 
 
-def select_amp_dtype(prefer_amp: bool = True):
-    """Auto-select bf16 on Blackwell/Ampere/Ada (G4/A100/L4), fp16 fallback on older GPUs (T4)."""
+def select_amp_dtype(prefer_amp: bool = True, model_name: str | None = None):
+    """Auto-select bf16 on Blackwell/Ampere/Ada (G4/A100/L4), fp16 fallback on older GPUs (T4).
+
+    Forces pure fp32 (None) for DeBERTa-v3 backbones whose disentangled attention overflows in bf16/fp16.
+    """
+    if model_name and "deberta" in model_name.lower():
+        return None
+    if not prefer_amp:
+        return None
     import torch
 
-    if not prefer_amp or not torch.cuda.is_available():
+    if not torch.cuda.is_available():
         return None
     if torch.cuda.is_bf16_supported():
         return torch.bfloat16

@@ -163,7 +163,7 @@ def run_training(
 
     dev_info = get_device_info()
     device = torch.device(dev_info["device"])
-    amp_dtype = select_amp_dtype(prefer_amp=prefer_amp)
+    amp_dtype = select_amp_dtype(prefer_amp=prefer_amp, model_name=model_name)
     use_amp = device.type == "cuda" and amp_dtype is not None
     scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_dtype == torch.float16))
 

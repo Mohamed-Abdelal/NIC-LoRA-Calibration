@@ -13,16 +13,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.pack_colab_bundle import pack_bundle
 from scripts.run_phase3 import (
+    DEBERTA_CONFIGS,
     JobSpec,
+    build_deberta_jobs,
     build_rq3_jobs,
     build_train_jobs,
     build_tune_jobs,
     filter_pending_jobs,
+    purge_stale_deberta_bf16_outputs,
     select_local_workers,
     sort_jobs_lpt,
 )
 from src.data import DEFAULT_SEEDS
-from src.utils import is_valid_json_file, save_json
+from src.utils import is_valid_json_file, save_json, select_amp_dtype
 
 
 def test_select_local_workers_tiers():
@@ -53,8 +56,10 @@ def test_lpt_job_ordering_and_symmetric_matrix_counts(tmp_path):
     assert sum(j.n_trials for j in tune_jobs if j.dataset == "ag_news") == 9 * 8
     # (9 methods * 4 core noises + 2 CE methods * 1 sym_0.1) * 2 datasets * 5 seeds = 380
     assert len(train_jobs) == 380
-    # 8 rank-sweep configs * 5 seeds + 2 DeBERTa configs * 3 noises * 5 seeds = 70
-    assert len(rq3_jobs) == 70
+    # 8 rank-sweep configs * 5 seeds + 3 DeBERTa configs * 3 noises * 5 seeds = 85
+    assert len(rq3_jobs) == 85
+    assert len(build_deberta_jobs(tmp_path / "final", DEFAULT_SEEDS)) == 45
+    assert len(DEBERTA_CONFIGS) == 3
 
     # Verify strict LPT (non-increasing estimated_cost) on all queues
     for queue in (tune_jobs, train_jobs, rq3_jobs):
@@ -101,6 +106,38 @@ def test_atomic_json_write_and_resume_skip_recovery(tmp_path):
     assert [j.job_id for j in pending] == ["j_corrupt", "j_missing"]
 
 
+def test_deberta_forces_fp32_and_selective_cleanup(tmp_path):
+    # DeBERTa-v3 must ALWAYS resolve to fp32 (None), even when prefer_amp=True
+    assert select_amp_dtype(prefer_amp=True, model_name="microsoft/deberta-v3-small") is None
+    assert select_amp_dtype(prefer_amp=True, model_name="Microsoft/DeBERTa-v3-base") is None
+
+    # Selective purge must remove old bf16/NaN DeBERTa files, keep clean fp32 DeBERTa & all RoBERTa files
+    tuning_root = tmp_path / "tuning"
+    final_root = tmp_path / "final"
+
+    rob_tune = tuning_root / "sst2" / "sst2_lora_ce" / "best_hparams.json"
+    deb_old_tune = tuning_root / "sst2" / "sst2_deberta_lora_ce" / "best_hparams.json"
+    deb_fp32_tune = tuning_root / "sst2" / "sst2_deberta_lora_ls" / "best_hparams.json"
+
+    rob_final = final_root / "sst2_lora_ce" / "sym_0.2" / "seed_42" / "metrics.json"
+    deb_nan_final = final_root / "sst2_deberta_fft_ce" / "sym_0.2" / "seed_42" / "metrics.json"
+    deb_fp32_final = final_root / "sst2_deberta_lora_ls" / "sym_0.2" / "seed_42" / "metrics.json"
+
+    save_json({"experiment_id": "sst2_lora_ce", "best_val_noisy_acc": 0.78}, rob_tune)
+    save_json({"experiment_id": "sst2_deberta_lora_ce", "best_val_noisy_acc": 0.486}, deb_old_tune)
+    save_json({"experiment_id": "sst2_deberta_lora_ls", "amp_dtype": "fp32", "best_val_noisy_acc": 0.77}, deb_fp32_tune)
+
+    save_json({"experiment_id": "sst2_lora_ce", "amp_dtype": "torch.bfloat16", "runtime_sec": 12.0}, rob_final)
+    save_json({"experiment_id": "sst2_deberta_fft_ce", "amp_dtype": "torch.bfloat16", "loss": float("nan")}, deb_nan_final)
+    save_json({"experiment_id": "sst2_deberta_lora_ls", "amp_dtype": "fp32", "runtime_sec": 15.0}, deb_fp32_final)
+
+    res = purge_stale_deberta_bf16_outputs(tuning_root, final_root)
+    assert res == {"purged_tune": 1, "purged_final": 1}
+    assert rob_tune.exists() and rob_final.exists()
+    assert deb_fp32_tune.exists() and deb_fp32_final.exists()
+    assert not deb_old_tune.exists() and not deb_nan_final.exists()
+
+
 def test_colab_notebook_valid_json_and_required_cells():
     nb_path = Path("notebooks/run_colab.ipynb")
     assert nb_path.exists()
@@ -110,10 +147,11 @@ def test_colab_notebook_valid_json_and_required_cells():
 
     all_src = "\n".join("".join(c["source"]) for c in nb["cells"])
     for token in (
-        'STAGE = "pilot"',
+        'STAGE = "rq3_deberta_fp32"',
         'LOCAL_WORKERS = "auto"',
         'DRIVE_ROOT = "/content/drive/MyDrive/NIC_LoRA_Project"',
         "AUTO_UNASSIGN = None",
+        "t0 = time.time()",
         "torch.bfloat16",
         "requirements-colab.txt",
         "scripts/run_phase3.py",

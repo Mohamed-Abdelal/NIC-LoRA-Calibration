@@ -41,6 +41,7 @@ RANK_SWEEP_CONFIGS = [
 DEBERTA_CONFIGS = [
     "configs/backbones/sst2_deberta_fft_ce.yaml",
     "configs/backbones/sst2_deberta_lora_ce.yaml",
+    "configs/backbones/sst2_deberta_lora_ls.yaml",
 ]
 CORE_NOISES = ["clean", "sym_0.2", "sym_0.3", "asym_0.3"]
 EXTRA_SYM01 = {"sst2_fft_ce", "sst2_lora_ce", "agnews_fft_ce", "agnews_lora_ce"}

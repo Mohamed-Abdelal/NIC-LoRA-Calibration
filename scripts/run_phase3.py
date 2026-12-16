@@ -79,6 +79,7 @@ RANK_SWEEP_CONFIGS = [
 DEBERTA_CONFIGS = [
     "configs/backbones/sst2_deberta_fft_ce.yaml",
     "configs/backbones/sst2_deberta_lora_ce.yaml",
+    "configs/backbones/sst2_deberta_lora_ls.yaml",
 ]
 
 CORE_NOISES = ["clean", "sym_0.2", "sym_0.3", "asym_0.3"]
@@ -208,6 +209,79 @@ def build_train_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
     return sort_jobs_lpt(jobs)
 
 
+def build_deberta_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
+    """Build only the DeBERTa-v3-small RQ3 train jobs (fft_ce, lora_ce, lora_ls)."""
+    jobs: list[JobSpec] = []
+    for cp in DEBERTA_CONFIGS:
+        cfg = load_yaml(cp)
+        ds = str(cfg["dataset"])
+        exp_id = str(cfg["experiment_id"])
+        adapter = str(cfg["adapter_mode"])
+        for noise in DEBERTA_NOISES:
+            for seed in seeds:
+                out_file = results_root / exp_id / noise / f"seed_{seed}" / "metrics.json"
+                jobs.append(JobSpec(
+                    job_id=f"rq3:{exp_id}:{noise}:s{seed}",
+                    kind="train",
+                    config_path=cp,
+                    dataset=ds,
+                    adapter_mode=adapter,
+                    estimated_cost=estimate_job_cost(ds, adapter, "train") * 0.9,
+                    expected_output=str(out_file),
+                    noise=noise,
+                    seed=seed,
+                    tuned_ref_exp=exp_id,
+                ))
+    return sort_jobs_lpt(jobs)
+
+
+def purge_stale_deberta_bf16_outputs(tuning_root: Path, final_root: Path) -> dict[str, int]:
+    """Remove ONLY previous bf16/NaN DeBERTa files; NEVER touches RoBERTa or valid fp32 DeBERTa runs."""
+    import math
+
+    def _has_non_finite(obj: Any) -> bool:
+        if isinstance(obj, float):
+            return math.isnan(obj) or math.isinf(obj)
+        if isinstance(obj, dict):
+            return any(_has_non_finite(v) for v in obj.values())
+        if isinstance(obj, list):
+            return any(_has_non_finite(v) for v in obj)
+        return False
+
+    purged_tune = 0
+    purged_final = 0
+
+    sst2_tune = tuning_root / "sst2"
+    if sst2_tune.exists():
+        for d in sorted(sst2_tune.glob("sst2_deberta_*")):
+            hp = d / "best_hparams.json"
+            if not hp.exists():
+                continue
+            try:
+                data = json.loads(hp.read_text(encoding="utf-8"))
+                is_stale = (data.get("amp_dtype") != "fp32") or _has_non_finite(data)
+            except Exception:
+                is_stale = True
+            if is_stale:
+                hp.unlink(missing_ok=True)
+                purged_tune += 1
+
+    if final_root.exists():
+        for d in sorted(final_root.glob("sst2_deberta_*")):
+            for mf in sorted(d.rglob("metrics.json")):
+                try:
+                    data = json.loads(mf.read_text(encoding="utf-8"))
+                    is_stale = (data.get("amp_dtype") != "fp32") or _has_non_finite(data)
+                except Exception:
+                    is_stale = True
+                if is_stale:
+                    mf.unlink(missing_ok=True)
+                    (mf.parent / "logits.npz").unlink(missing_ok=True)
+                    purged_final += 1
+
+    return {"purged_tune": purged_tune, "purged_final": purged_final}
+
+
 def build_rq3_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
     jobs: list[JobSpec] = []
     # Rank sweep r in {1, 4, 16, 64} at sym_0.2 (r=8 & full_ft already in train stage)
@@ -231,27 +305,7 @@ def build_rq3_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
                 tuned_ref_exp=f"{ds_tag}_lora_ce",
             ))
 
-    # Secondary backbone check: DeBERTa-v3-small on SST-2
-    for cp in DEBERTA_CONFIGS:
-        cfg = load_yaml(cp)
-        ds = str(cfg["dataset"])
-        exp_id = str(cfg["experiment_id"])
-        adapter = str(cfg["adapter_mode"])
-        for noise in DEBERTA_NOISES:
-            for seed in seeds:
-                out_file = results_root / exp_id / noise / f"seed_{seed}" / "metrics.json"
-                jobs.append(JobSpec(
-                    job_id=f"rq3:{exp_id}:{noise}:s{seed}",
-                    kind="train",
-                    config_path=cp,
-                    dataset=ds,
-                    adapter_mode=adapter,
-                    estimated_cost=estimate_job_cost(ds, adapter, "train") * 0.9,
-                    expected_output=str(out_file),
-                    noise=noise,
-                    seed=seed,
-                    tuned_ref_exp=exp_id,
-                ))
+    jobs.extend(build_deberta_jobs(results_root, seeds))
     return sort_jobs_lpt(jobs)
 
 
@@ -504,7 +558,11 @@ def run_pilot_stage(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="G4-optimized single-tab Phase 3 runner.")
-    ap.add_argument("--stage", required=True, choices=["pilot", "tune", "train", "rq3", "full_run"])
+    ap.add_argument(
+        "--stage",
+        required=True,
+        choices=["pilot", "tune", "train", "rq3", "rq3_deberta_fp32", "full_run"],
+    )
     ap.add_argument("--local-workers", default="auto", help="'auto' or integer concurrency")
     ap.add_argument("--results-dir", default="results", help="Persistent results root (e.g. Google Drive)")
     ap.add_argument("--splits-dir", default="data/splits")
@@ -532,10 +590,51 @@ def main() -> None:
         return
 
     if not args.skip_precache:
-        models = ["roberta-base", "microsoft/deberta-v3-small"] if args.stage in ("rq3", "full_run") else ["roberta-base"]
+        if args.stage == "rq3_deberta_fp32":
+            models = ["microsoft/deberta-v3-small"]
+        elif args.stage in ("rq3", "full_run"):
+            models = ["roberta-base", "microsoft/deberta-v3-small"]
+        else:
+            models = ["roberta-base"]
         precache_huggingface_assets(models)
 
     summaries = []
+    if args.stage == "rq3_deberta_fp32":
+        purged = purge_stale_deberta_bf16_outputs(tuning_root, final_root)
+        print(
+            f"[DEBERTA FP32 CLEANUP] Purged stale bf16/NaN DeBERTa files "
+            f"(tune={purged['purged_tune']}, final={purged['purged_final']}); all RoBERTa runs untouched.",
+            flush=True,
+        )
+        summaries.append(
+            execute_job_pool(
+                "rq3_tune_deberta_fp32",
+                build_tune_jobs(tuning_root, DEBERTA_CONFIGS),
+                min(n_workers, len(DEBERTA_CONFIGS)),
+                gpu_name,
+                tuning_root,
+                final_root,
+                splits_dir,
+            )
+        )
+        summaries.append(
+            execute_job_pool(
+                "rq3_deberta_fp32",
+                build_deberta_jobs(final_root, args.seeds),
+                n_workers,
+                gpu_name,
+                tuning_root,
+                final_root,
+                splits_dir,
+            )
+        )
+        save_json(
+            {"stage": args.stage, "device_info": dev_info, "workers": n_workers, "purged": purged, "summaries": summaries},
+            results_dir / f"phase3_{args.stage}_manifest.json",
+        )
+        print(f"\n[COMPLETE] Stage '{args.stage}' finished cleanly.", flush=True)
+        return
+
     if args.stage in ("tune", "full_run"):
         summaries.append(
             execute_job_pool(

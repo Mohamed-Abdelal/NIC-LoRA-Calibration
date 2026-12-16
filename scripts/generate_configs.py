@@ -80,10 +80,11 @@ def main() -> None:
             write_cfg(root / "rank_sweep" / f"{exp_id}.yaml", cfg)
             count += 1
 
-    # 3. Secondary backbone generality check (DeBERTa-v3-small on SST-2)
-    for mtag, adapter, extra in [
-        ("deberta_fft_ce", "full_ft", {"lr": 2e-5}),
-        ("deberta_lora_ce", "lora", {"lr": 3e-4, "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05}),
+    # 3. Secondary backbone generality check (DeBERTa-v3-small on SST-2, pure fp32 for disentangled attention stability)
+    for mtag, adapter, loss_name, extra in [
+        ("deberta_fft_ce", "full_ft", "ce", {"lr": 2e-5}),
+        ("deberta_lora_ce", "lora", "ce", {"lr": 3e-4, "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05}),
+        ("deberta_lora_ls", "lora", "ls", {"lr": 3e-4, "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "label_smoothing": 0.1}),
     ]:
         exp_id = f"sst2_{mtag}"
         cfg = {
@@ -91,8 +92,9 @@ def main() -> None:
             "dataset": "sst2",
             **base,
             "model_name": "microsoft/deberta-v3-small",
+            "bf16": False,
             "adapter_mode": adapter,
-            "loss_name": "ce",
+            "loss_name": loss_name,
             "eval_ood_imdb": True,
             **extra,
         }
