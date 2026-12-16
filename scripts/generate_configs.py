@@ -101,6 +101,27 @@ def main() -> None:
         write_cfg(root / "backbones" / f"{exp_id}.yaml", cfg)
         count += 1
 
+    # 4. Clean secondary backbone generality check (BERT-base-uncased on SST-2 + IMDb OOD, standard bf16)
+    for mtag, adapter, loss_name, extra in [
+        ("bert_fft_ce", "full_ft", "ce", {"lr": 2e-5}),
+        ("bert_lora_ce", "lora", "ce", {"lr": 3e-4, "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05}),
+        ("bert_lora_ls", "lora", "ls", {"lr": 3e-4, "lora_r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "label_smoothing": 0.1}),
+    ]:
+        exp_id = f"sst2_{mtag}"
+        cfg = {
+            "experiment_id": exp_id,
+            "dataset": "sst2",
+            **base,
+            "model_name": "bert-base-uncased",
+            "bf16": True,
+            "adapter_mode": adapter,
+            "loss_name": loss_name,
+            "eval_ood_imdb": True,
+            **extra,
+        }
+        write_cfg(root / "backbones" / f"{exp_id}.yaml", cfg)
+        count += 1
+
     print(f"Wrote {count} YAML config files under {root}/")
 
 

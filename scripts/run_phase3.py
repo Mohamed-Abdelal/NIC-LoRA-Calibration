@@ -82,9 +82,16 @@ DEBERTA_CONFIGS = [
     "configs/backbones/sst2_deberta_lora_ls.yaml",
 ]
 
+BERT_CONFIGS = [
+    "configs/backbones/sst2_bert_fft_ce.yaml",
+    "configs/backbones/sst2_bert_lora_ce.yaml",
+    "configs/backbones/sst2_bert_lora_ls.yaml",
+]
+
 CORE_NOISES = ["clean", "sym_0.2", "sym_0.3", "asym_0.3"]
 EXTRA_SYM01_METHODS = {"sst2_fft_ce", "sst2_lora_ce", "agnews_fft_ce", "agnews_lora_ce"}
 DEBERTA_NOISES = ["clean", "sym_0.2", "asym_0.3"]
+BERT_NOISES = ["clean", "sym_0.2", "asym_0.3"]
 TUNE_TRIALS_BY_DATASET = {"sst2": 12, "ag_news": 8}
 
 
@@ -142,13 +149,16 @@ def sort_jobs_lpt(jobs: list[JobSpec]) -> list[JobSpec]:
     return sorted(jobs, key=lambda j: (-j.estimated_cost, j.job_id))
 
 
-def precache_huggingface_assets(models: list[str] | None = None) -> None:
+def precache_huggingface_assets(
+    models: list[str] | None = None,
+    datasets: list[str] | None = None,
+) -> None:
     """Single-threaded pre-cache of models & datasets onto local SSD before spawning workers."""
     from datasets import load_dataset
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    model_list = models or ["roberta-base", "microsoft/deberta-v3-small"]
-    ds_list = ["SetFit/sst2", "fancyzhx/ag_news", "stanfordnlp/imdb"]
+    model_list = models or ["roberta-base", "bert-base-uncased"]
+    ds_list = datasets or ["SetFit/sst2", "fancyzhx/ag_news", "stanfordnlp/imdb"]
     print(f"[PRE-CACHE] Downloading/verifying {len(ds_list)} datasets and {len(model_list)} backbones...", flush=True)
     t0 = time.perf_counter()
     for ds_id in ds_list:
@@ -235,6 +245,32 @@ def build_deberta_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
     return sort_jobs_lpt(jobs)
 
 
+def build_bert_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
+    """Build only the BERT-base-uncased RQ3 train jobs (fft_ce, lora_ce, lora_ls)."""
+    jobs: list[JobSpec] = []
+    for cp in BERT_CONFIGS:
+        cfg = load_yaml(cp)
+        ds = str(cfg["dataset"])
+        exp_id = str(cfg["experiment_id"])
+        adapter = str(cfg["adapter_mode"])
+        for noise in BERT_NOISES:
+            for seed in seeds:
+                out_file = results_root / exp_id / noise / f"seed_{seed}" / "metrics.json"
+                jobs.append(JobSpec(
+                    job_id=f"rq3:{exp_id}:{noise}:s{seed}",
+                    kind="train",
+                    config_path=cp,
+                    dataset=ds,
+                    adapter_mode=adapter,
+                    estimated_cost=estimate_job_cost(ds, adapter, "train"),
+                    expected_output=str(out_file),
+                    noise=noise,
+                    seed=seed,
+                    tuned_ref_exp=exp_id,
+                ))
+    return sort_jobs_lpt(jobs)
+
+
 def purge_stale_deberta_bf16_outputs(tuning_root: Path, final_root: Path) -> dict[str, int]:
     """Remove ONLY previous bf16/NaN DeBERTa files; NEVER touches RoBERTa or valid fp32 DeBERTa runs."""
     import math
@@ -305,7 +341,7 @@ def build_rq3_jobs(results_root: Path, seeds: list[int]) -> list[JobSpec]:
                 tuned_ref_exp=f"{ds_tag}_lora_ce",
             ))
 
-    jobs.extend(build_deberta_jobs(results_root, seeds))
+    jobs.extend(build_bert_jobs(results_root, seeds))
     return sort_jobs_lpt(jobs)
 
 
@@ -561,7 +597,7 @@ def main() -> None:
     ap.add_argument(
         "--stage",
         required=True,
-        choices=["pilot", "tune", "train", "rq3", "rq3_deberta_fp32", "full_run"],
+        choices=["pilot", "tune", "train", "rq3", "rq3_deberta_fp32", "rq3_bert_backbone", "full_run"],
     )
     ap.add_argument("--local-workers", default="auto", help="'auto' or integer concurrency")
     ap.add_argument("--results-dir", default="results", help="Persistent results root (e.g. Google Drive)")
@@ -590,15 +626,49 @@ def main() -> None:
         return
 
     if not args.skip_precache:
-        if args.stage == "rq3_deberta_fp32":
+        datasets_to_cache: list[str] | None = None
+        if args.stage == "rq3_bert_backbone":
+            models = ["bert-base-uncased"]
+            datasets_to_cache = ["SetFit/sst2", "stanfordnlp/imdb"]
+        elif args.stage == "rq3_deberta_fp32":
             models = ["microsoft/deberta-v3-small"]
+            datasets_to_cache = ["SetFit/sst2", "stanfordnlp/imdb"]
         elif args.stage in ("rq3", "full_run"):
-            models = ["roberta-base", "microsoft/deberta-v3-small"]
+            models = ["roberta-base", "bert-base-uncased"]
         else:
             models = ["roberta-base"]
-        precache_huggingface_assets(models)
+        precache_huggingface_assets(models, datasets=datasets_to_cache)
 
     summaries = []
+    if args.stage == "rq3_bert_backbone":
+        summaries.append(
+            execute_job_pool(
+                "rq3_tune_bert",
+                build_tune_jobs(tuning_root, BERT_CONFIGS),
+                min(n_workers, len(BERT_CONFIGS)),
+                gpu_name,
+                tuning_root,
+                final_root,
+                splits_dir,
+            )
+        )
+        summaries.append(
+            execute_job_pool(
+                "rq3_bert_backbone",
+                build_bert_jobs(final_root, args.seeds),
+                n_workers,
+                gpu_name,
+                tuning_root,
+                final_root,
+                splits_dir,
+            )
+        )
+        save_json(
+            {"stage": args.stage, "device_info": dev_info, "workers": n_workers, "summaries": summaries},
+            results_dir / f"phase3_{args.stage}_manifest.json",
+        )
+        print(f"\n[COMPLETE] Stage '{args.stage}' finished cleanly.", flush=True)
+        return
     if args.stage == "rq3_deberta_fp32":
         purged = purge_stale_deberta_bf16_outputs(tuning_root, final_root)
         print(
@@ -662,12 +732,12 @@ def main() -> None:
         )
 
     if args.stage in ("rq3", "full_run"):
-        # Tune the 2 DeBERTa-v3-small configs first (validation-only, 12 trials each)
+        # Tune the 3 secondary-backbone (BERT-base-uncased) configs first (validation-only, 12 trials each)
         summaries.append(
             execute_job_pool(
-                "rq3_tune_deberta",
-                build_tune_jobs(tuning_root, DEBERTA_CONFIGS),
-                min(n_workers, 2),
+                "rq3_tune_bert",
+                build_tune_jobs(tuning_root, BERT_CONFIGS),
+                min(n_workers, len(BERT_CONFIGS)),
                 gpu_name,
                 tuning_root,
                 final_root,

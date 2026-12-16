@@ -43,14 +43,26 @@ DEBERTA_CONFIGS = [
     "configs/backbones/sst2_deberta_lora_ce.yaml",
     "configs/backbones/sst2_deberta_lora_ls.yaml",
 ]
+BERT_CONFIGS = [
+    "configs/backbones/sst2_bert_fft_ce.yaml",
+    "configs/backbones/sst2_bert_lora_ce.yaml",
+    "configs/backbones/sst2_bert_lora_ls.yaml",
+]
 CORE_NOISES = ["clean", "sym_0.2", "sym_0.3", "asym_0.3"]
 EXTRA_SYM01 = {"sst2_fft_ce", "sst2_lora_ce", "agnews_fft_ce", "agnews_lora_ce"}
-DEBERTA_NOISES = ["clean", "sym_0.2", "asym_0.3"]
+SECONDARY_NOISES = ["clean", "sym_0.2", "asym_0.3"]
 
 
-def _expected_paths(tuning_root: Path, final_root: Path):
+def _expected_paths(tuning_root: Path, final_root: Path, secondary_backbone: str = "bert"):
+    if secondary_backbone == "bert":
+        sec_configs = BERT_CONFIGS
+    elif secondary_backbone == "deberta":
+        sec_configs = DEBERTA_CONFIGS
+    else:
+        sec_configs = BERT_CONFIGS + DEBERTA_CONFIGS
+
     exp_tune, exp_train, exp_rq3 = set(), set(), set()
-    for cp in MAIN_CONFIGS + DEBERTA_CONFIGS:
+    for cp in MAIN_CONFIGS + sec_configs:
         cfg = load_yaml(cp)
         exp_tune.add((tuning_root / cfg["dataset"] / cfg["experiment_id"] / "best_hparams.json").resolve())
     for cp in MAIN_CONFIGS:
@@ -64,9 +76,9 @@ def _expected_paths(tuning_root: Path, final_root: Path):
         cfg = load_yaml(cp)
         for s in DEFAULT_SEEDS:
             exp_rq3.add((final_root / cfg["experiment_id"] / "sym_0.2" / f"seed_{s}" / "metrics.json").resolve())
-    for cp in DEBERTA_CONFIGS:
+    for cp in sec_configs:
         cfg = load_yaml(cp)
-        for n in DEBERTA_NOISES:
+        for n in SECONDARY_NOISES:
             for s in DEFAULT_SEEDS:
                 exp_rq3.add((final_root / cfg["experiment_id"] / n / f"seed_{s}" / "metrics.json").resolve())
     return exp_tune, exp_train, exp_rq3
@@ -90,13 +102,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", default="results")
     ap.add_argument("--out", default="results/audit_report.json")
+    ap.add_argument("--secondary-backbone", default="bert", choices=["bert", "deberta", "both"])
     args = ap.parse_args()
 
     rdir = Path(args.results_dir)
     tuning_root = rdir / "tuning"
     final_root = rdir / "final"
 
-    exp_tune_paths, exp_train_paths, exp_rq3_paths = _expected_paths(tuning_root, final_root)
+    exp_tune_paths, exp_train_paths, exp_rq3_paths = _expected_paths(
+        tuning_root, final_root, secondary_backbone=args.secondary_backbone
+    )
     exp_final_paths = exp_train_paths | exp_rq3_paths
 
     actual_tune_paths = {p.resolve() for p in tuning_root.rglob("best_hparams.json")} if tuning_root.exists() else set()
@@ -139,7 +154,13 @@ def main() -> None:
         gpu = str((d.get("device_info") or {}).get("gpu_name") or "unknown")
         sec = float(d.get("total_tuning_runtime_sec", 0.0))
         vram = float(d.get("max_peak_vram_gb", 0.0))
-        stage_tag = "tune_deberta" if "deberta" in str(d.get("experiment_id", "")) else "tune_main"
+        eid_str = str(d.get("experiment_id", ""))
+        if "bert" in eid_str and "deberta" not in eid_str:
+            stage_tag = "tune_bert"
+        elif "deberta" in eid_str:
+            stage_tag = "tune_deberta"
+        else:
+            stage_tag = "tune_main"
         gpu_counts_tune[gpu] += 1
         gpu_sec_by_stage[stage_tag][gpu] += sec
         max_vram_by_gpu[gpu] = max(max_vram_by_gpu[gpu], vram)
@@ -166,9 +187,12 @@ def main() -> None:
         gpu = str((d.get("device_info") or {}).get("gpu_name") or "unknown")
         sec = float(d.get("runtime_sec", 0.0))
         vram = float(d.get("peak_vram_gb", 0.0))
+        eid_str = str(d.get("experiment_id", ""))
         if p in exp_train_paths:
             stage_tag = "train_main"
-        elif "deberta" in str(d.get("experiment_id", "")):
+        elif "bert" in eid_str and "deberta" not in eid_str:
+            stage_tag = "rq3_bert"
+        elif "deberta" in eid_str:
             stage_tag = "rq3_deberta"
         else:
             stage_tag = "rq3_rank_sweep"

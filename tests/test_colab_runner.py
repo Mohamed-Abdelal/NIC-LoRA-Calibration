@@ -13,8 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.pack_colab_bundle import pack_bundle
 from scripts.run_phase3 import (
+    BERT_CONFIGS,
     DEBERTA_CONFIGS,
     JobSpec,
+    build_bert_jobs,
     build_deberta_jobs,
     build_rq3_jobs,
     build_train_jobs,
@@ -25,6 +27,8 @@ from scripts.run_phase3 import (
     sort_jobs_lpt,
 )
 from src.data import DEFAULT_SEEDS
+from src.methods import compute_training_loss
+from src.models import build_classifier
 from src.utils import is_valid_json_file, save_json, select_amp_dtype
 
 
@@ -56,8 +60,13 @@ def test_lpt_job_ordering_and_symmetric_matrix_counts(tmp_path):
     assert sum(j.n_trials for j in tune_jobs if j.dataset == "ag_news") == 9 * 8
     # (9 methods * 4 core noises + 2 CE methods * 1 sym_0.1) * 2 datasets * 5 seeds = 380
     assert len(train_jobs) == 380
-    # 8 rank-sweep configs * 5 seeds + 3 DeBERTa configs * 3 noises * 5 seeds = 85
+    # 8 rank-sweep configs * 5 seeds + 3 BERT configs * 3 noises * 5 seeds = 85
     assert len(rq3_jobs) == 85
+    assert len(build_bert_jobs(tmp_path / "final", DEFAULT_SEEDS)) == 45
+    assert len(BERT_CONFIGS) == 3
+    bert_tune_jobs = build_tune_jobs(tmp_path / "tuning", BERT_CONFIGS)
+    assert len(bert_tune_jobs) == 3
+    assert all(j.n_trials == 12 for j in bert_tune_jobs)
     assert len(build_deberta_jobs(tmp_path / "final", DEFAULT_SEEDS)) == 45
     assert len(DEBERTA_CONFIGS) == 3
 
@@ -147,7 +156,7 @@ def test_colab_notebook_valid_json_and_required_cells():
 
     all_src = "\n".join("".join(c["source"]) for c in nb["cells"])
     for token in (
-        'STAGE = "rq3_deberta_fp32"',
+        'STAGE = "rq3_bert_backbone"',
         'LOCAL_WORKERS = "auto"',
         'DRIVE_ROOT = "/content/drive/MyDrive/NIC_LoRA_Project"',
         "AUTO_UNASSIGN = None",
@@ -159,6 +168,66 @@ def test_colab_notebook_valid_json_and_required_cells():
         "results_export.zip",
     ):
         assert token in all_src, f"Missing expected notebook snippet: {token}"
+
+
+def test_bert_padded_batch_finite_loss_and_grads():
+    """Guard against masked-softmax NaN bugs: real 2-example variable-length padded batch on bert-base-uncased."""
+    import torch
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
+    # Deliberately stark length difference so example 0 has heavy zero-padding in attention_mask
+    texts = [
+        "great movie",
+        "a remarkably thoughtful, nuanced drama with standout performances across the entire cast",
+    ]
+    enc = tokenizer(
+        texts,
+        truncation=True,
+        padding="max_length",
+        max_length=32,
+        return_tensors="pt",
+    )
+    input_ids = enc["input_ids"]
+    attention_mask = enc["attention_mask"]
+    labels = torch.tensor([1, 0], dtype=torch.long)
+
+    # Confirm actual zero padding exists in the batch (triggers pad-mask attention code paths)
+    assert (attention_mask[0] == 0).sum().item() >= 15
+    assert (attention_mask[1] == 1).sum().item() > (attention_mask[0] == 1).sum().item()
+
+    for adapter_mode, loss_name, ls_eps in [
+        ("full_ft", "ce", 0.0),
+        ("lora", "ce", 0.0),
+        ("lora", "ls", 0.1),
+    ]:
+        model, stats = build_classifier(
+            model_name="bert-base-uncased",
+            num_classes=2,
+            adapter_mode=adapter_mode,
+            lora_r=8,
+            lora_alpha=16,
+            lora_dropout=0.05,
+        )
+        model.train()
+        model.zero_grad()
+
+        logits = model(input_ids=input_ids, attention_mask=attention_mask).logits
+        assert logits.shape == (2, 2)
+        assert torch.isfinite(logits).all().item(), f"Non-finite logits for BERT {adapter_mode}/{loss_name}"
+        assert not torch.isnan(logits).any().item()
+
+        loss = compute_training_loss(logits, labels, loss_name=loss_name, label_smoothing=ls_eps)
+        assert torch.isfinite(loss).item() and loss.item() > 0.0, f"Non-finite loss for BERT {adapter_mode}/{loss_name}"
+
+        loss.backward()
+        trainable_params = [p for p in model.parameters() if p.requires_grad]
+        assert len(trainable_params) > 0 and stats["trainable_params"] > 0
+        grads = [p.grad for p in trainable_params if p.grad is not None]
+        assert len(grads) > 0, f"No gradients populated for BERT {adapter_mode}/{loss_name}"
+        for g in grads:
+            assert torch.isfinite(g).all().item(), f"Non-finite gradient for BERT {adapter_mode}/{loss_name}"
+        assert any(g.abs().sum().item() > 0.0 for g in grads), f"All-zero gradients for BERT {adapter_mode}/{loss_name}"
 
 
 def test_pack_colab_bundle_clean_and_lightweight(tmp_path):
