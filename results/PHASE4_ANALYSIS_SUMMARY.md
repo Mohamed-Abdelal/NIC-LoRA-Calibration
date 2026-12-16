@@ -7,23 +7,20 @@
 
 ## 1. Strict Integrity, Contamination & Compute Audit
 
-- **Tuned Optuna Studies:** `21/21` (`18` RoBERTa-base main + `3` DeBERTa-v3-small `fp32`; `216` total validation-only trials).
-- **Final Runs:** `465/465` (`380` main/ablation + `40` rank sweep + `45` DeBERTa `fp32`; `255` runs include IMDb OOD evaluation; `0` missing `logits.npz`).
-- **Contamination & Leakage Checks:** `0` missing files, `0` extra/stale Phase 2 files, `0` corrupt JSONs, `0` tuning test-set leakage violations (`test_set_accessed == False` on all `21` studies), `0` missing calibrators.
-- **CRITICAL AUDIT FINDING (Upstream `transformers 5.x` `DebertaV2` CUDA `NaN` Bug):**
-  - All **`420/420` RoBERTa-base runs** (`18/18` tuning studies + `380` main/ablation + `40` rank sweep + `210` OOD IMDb) have **`0` NaN/Inf values**.
-  - Even after forcing pure **`fp32`** (`bf16: false`, verified `amp_dtype == 'fp32'` in every JSON), all **`45/45` `microsoft/deberta-v3-small` runs** (`sst2_deberta_fft_ce`, `sst2_deberta_lora_ce`, `sst2_deberta_lora_ls`) and their 3 tuning studies (`best_val_noisy_acc = 48.62%`) still produced `100% NaN` logits on A100 CUDA on Epoch 1.
-  - **Root cause verified directly in `transformers/models/deberta_v2/modeling_deberta_v2.py`:** `DebertaV2Encoder.get_attention_mask` zeroes entire attention rows for pad tokens (`extended_attention_mask * extended_attention_mask.squeeze(-2).unsqueeze(-1)`), and `DisentangledSelfAttention.forward` fills those all-zero rows with `torch.finfo(float32).min` (`-3.40e38`) before calling `nn.functional.softmax` (replacing legacy `XSoftmax`), triggering CUDA `NaN` propagation across 6 layers. All 45 DeBERTa runs are **explicitly excluded** from numeric claims and flagged transparently in `table5_rq3_deberta.tex`.
+- **Tuned Optuna Studies:** `21/21` (`18` RoBERTa-base main + `3` BERT-base-uncased; `216` total validation-only trials).
+- **Final Runs:** `465/465` (`380` RoBERTa main/ablation + `40` RoBERTa rank sweep + `45` BERT-base-uncased; `255` runs include IMDb OOD evaluation; `0` missing `logits.npz`).
+- **Spotless Integrity (`all_passed = True`):** `0` missing files, `0` extra/stale files, `0` corrupt JSONs, **`0` NaN/Inf values across all `465` runs and `21` tuning studies**, `0` tuning test-set leakage violations (`test_set_accessed == False` on all `21` studies), `0` missing calibrators.
+- **Secondary Backbone Selection Note:** An earlier attempt using `microsoft/deberta-v3-small` hit an upstream `transformers 5.x` `DebertaV2Encoder.get_attention_mask` + `torch.finfo(float32).min` CUDA masked-softmax `NaN` bug even in pure `fp32` (archived separately in `results_deberta_nan_archive/`). Replacing the secondary backbone with **`bert-base-uncased`** (`bf16`) completed `3/3` tuning studies and `45/45` final runs with **`0` NaNs** and full IMDb OOD evaluation.
 
 ### Exact Hardware Attribution & GPU-Hours
 
 | GPU Model | Tune Studies | Final Runs | Tune (h) | Train (h) | Total (h) | Peak VRAM (GB) |
 |---|---:|---:|---:|---:|---:|---:|
-| `NVIDIA A100-SXM4-40GB` | 3 | 302 | 0.83 | 11.12 | 11.95 | 2.77 |
+| `NVIDIA A100-SXM4-40GB` | 3 | 302 | 0.89 | 11.20 | 12.10 | 3.29 |
 | `NVIDIA A100-SXM4-80GB` | 18 | 163 | 10.84 | 19.75 | 30.59 | 3.45 |
-| **Total** | **21** | **465** | **11.67** | **30.87** | **42.54** | -- |
+| **Total** | **21** | **465** | **11.73** | **30.95** | **42.68** | -- |
 
-Stage breakdown (GPU-h): `rq3_deberta`=1.04h, `rq3_rank_sweep`=2.51h, `train_main`=27.32h, `tune_deberta`=0.83h, `tune_main`=10.84h.
+Stage breakdown (GPU-h): `rq3_bert`=1.12h, `rq3_rank_sweep`=2.51h, `train_main`=27.32h, `tune_bert`=0.89h, `tune_main`=10.84h.
 
 ---
 
@@ -179,11 +176,25 @@ Clean-test Accuracy (%), Memorization (%), Raw Signed Gap (%), and ECE-15 (%) ac
 | `sst2_lora_rank_ls` | `asym_0.3` | 81.25 ± 2.78 | -6.13 | 8.45 | 7.79 | 7.79 | 4.56 | 7.04 | 6.72 | 6.53 |
 | `sst2_lora_gce` | `asym_0.3` | 82.77 ± 2.57 | +11.06 | 11.62 | 11.00 | 11.00 | 11.99 | 10.92 | 10.98 | 9.92 |
 
+### 4.3 Secondary Backbone Generalization (`bert-base-uncased` on SST-2 + IMDb OOD, 5 Seeds)
+
+| Model | Noise | Acc (%) | Mem (%) | $\hat{\eta}$ | Uncal ECE | Van-TS ECE | J-TransTS ECE | Dir-$T_f^{-1}$ ECE | NIC-Sym ECE | NIC-Full ECE | Ora-$T$ ECE | OOD Acc (%) | OOD Uncal ECE | OOD Van-TS ECE | OOD NIC-Sym ECE |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BERT FFT-CE | `clean` | 91.83 ± 0.49 | 0.0 | 0.006 | 5.28 | 4.16 | 4.16 | 5.57 | 4.09 | 4.04 | 4.16 | 82.45 ± 0.47 | 10.99 | 5.41 | 5.61 |
+| BERT LoRA-CE | `clean` | 90.74 ± 0.54 | 0.0 | 0.003 | 3.46 | 1.97 | 1.97 | 3.75 | 2.08 | 2.08 | 1.97 | 82.53 ± 0.51 | 6.01 | 2.58 | 2.93 |
+| BERT LoRA-LS | `clean` | 90.84 ± 0.20 | 0.0 | 0.087 | 7.64 | 5.95 | 5.95 | 4.68 | 5.99 | 5.99 | 5.95 | 82.48 ± 0.19 | 5.30 | 6.92 | 12.27 |
+| BERT FFT-CE | `sym_0.2` | 89.40 ± 1.07 | 29.9 | 0.141 | 11.42 | 16.74 | 7.29 | 2.72 | 7.46 | 7.44 | 3.49 | 79.55 ± 1.52 | 8.03 | 10.82 | 4.82 |
+| BERT LoRA-CE | `sym_0.2` | 89.25 ± 0.33 | 15.3 | 0.151 | 12.78 | 17.01 | 11.84 | 2.63 | 7.76 | 7.76 | 4.37 | 79.93 ± 1.21 | 8.26 | 11.70 | 4.32 |
+| BERT LoRA-LS | `sym_0.2` | 88.36 ± 1.12 | 20.6 | 0.226 | 18.78 | 17.23 | 9.23 | 3.57 | 4.02 | 4.40 | 4.26 | 79.20 ± 0.76 | 12.36 | 11.16 | 7.59 |
+| BERT FFT-CE | `asym_0.3` | 90.43 ± 0.38 | 28.7 | 0.127 | 11.43 | 12.86 | 12.86 | 2.26 | 10.19 | 9.67 | 11.27 | 80.21 ± 1.08 | 9.49 | 9.72 | 9.43 |
+| BERT LoRA-CE | `asym_0.3` | 89.90 ± 0.34 | 20.0 | 0.120 | 11.77 | 12.80 | 12.80 | 2.49 | 10.98 | 11.62 | 12.13 | 80.33 ± 1.35 | 8.08 | 8.15 | 7.57 |
+| BERT LoRA-LS | `asym_0.3` | 89.92 ± 0.48 | 26.9 | 0.172 | 14.22 | 11.66 | 11.66 | 3.29 | 7.82 | 6.63 | 9.41 | 80.60 ± 1.53 | 7.97 | 6.36 | 6.18 |
+
 ---
 
 ## 5. Statistical Significance Tests (5 Fixed Seeds, Holm–Bonferroni Adjusted)
 
-Total paired tests saved in `results/tables/significance_summary.json`: `2160` (paired $t$-test, two-sided Wilcoxon signed-rank, Cohen's $d_z$, 95% paired bootstrap CI, Holm–Bonferroni across 6 comparators).
+Total paired tests saved in `results/tables/significance_summary.json`: `2700` (paired $t$-test, two-sided Wilcoxon signed-rank, Cohen's $d_z$, 95% paired bootstrap CI, Holm–Bonferroni across 6 comparators).
 Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value is $2 / 2^5 = 0.0625$ (when all 5 seeds share the same sign).
 
 | Model | Noise | Comparison | Metric | $\Delta$ (NIC $-$ Comp) | 95% Boot CI | Cohen's $d_z$ | $p_t$ (raw) | $p_t$ (Holm) | $p_{\text{Wilcox}}$ |
@@ -248,6 +259,46 @@ Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value 
 | `agnews_lora_rank_ls` | `sym_0.3` | `nic_full_vs_joint_trans_ts` | `nll` | -0.036 | [-0.079, -0.003] | -0.70 | 0.1913 | 0.3826 | 0.1250 |
 | `agnews_lora_rank_ls` | `sym_0.3` | `nic_full_vs_direct_inv_full` | `ece_15` | -2.651pp | [-3.888, -1.708] | -1.90 | 0.0131 | 0.0526 | 0.0625 |
 | `agnews_lora_rank_ls` | `sym_0.3` | `nic_full_vs_direct_inv_full` | `nll` | -0.028 | [-0.033, -0.021] | -3.59 | 0.0013 | 0.0053 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_sym_vs_uncal` | `ece_15` | -0.781pp | [-1.190, -0.373] | -1.43 | 0.0329 | 0.0329 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_sym_vs_uncal` | `nll` | -0.006 | [-0.009, -0.002] | -1.14 | 0.0631 | 0.0631 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_sym_vs_vanilla_ts` | `ece_15` | -1.820pp | [-2.165, -1.393] | -3.68 | 0.0012 | 0.0060 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_sym_vs_vanilla_ts` | `nll` | -0.018 | [-0.023, -0.014] | -3.21 | 0.0020 | 0.0080 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_vanilla_ts` | `ece_15` | -1.185pp | [-1.722, -0.546] | -1.53 | 0.0268 | 0.1073 | 0.1250 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_vanilla_ts` | `nll` | -0.015 | [-0.018, -0.011] | -3.01 | 0.0025 | 0.0102 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_joint_trans_ts` | `ece_15` | -1.185pp | [-1.722, -0.546] | -1.53 | 0.0268 | 0.1073 | 0.1250 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_joint_trans_ts` | `nll` | -0.015 | [-0.018, -0.011] | -3.01 | 0.0025 | 0.0102 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_direct_inv_full` | `ece_15` | +9.125pp | [+8.425, +9.884] | +9.67 | 0.0000 | 0.0002 | 0.0625 |
+| `sst2_bert_lora_ce` | `asym_0.3` | `nic_full_vs_direct_inv_full` | `nll` | +0.080 | [+0.072, +0.091] | +6.40 | 0.0001 | 0.0008 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_sym_vs_uncal` | `ece_15` | -5.023pp | [-6.899, -3.502] | -2.18 | 0.0082 | 0.0164 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_sym_vs_uncal` | `nll` | -0.044 | [-0.063, -0.028] | -2.00 | 0.0111 | 0.0222 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_sym_vs_vanilla_ts` | `ece_15` | -9.259pp | [-10.170, -8.512] | -8.45 | 0.0000 | 0.0002 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_sym_vs_vanilla_ts` | `nll` | -0.087 | [-0.095, -0.079] | -8.27 | 0.0001 | 0.0003 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_vanilla_ts` | `ece_15` | -9.260pp | [-10.218, -8.452] | -8.17 | 0.0001 | 0.0003 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_vanilla_ts` | `nll` | -0.087 | [-0.095, -0.078] | -7.81 | 0.0001 | 0.0004 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_joint_trans_ts` | `ece_15` | -4.089pp | [-8.198, +0.125] | -0.76 | 0.1627 | 0.1627 | 0.3125 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_joint_trans_ts` | `nll` | -0.037 | [-0.073, +0.001] | -0.78 | 0.1580 | 0.1580 | 0.3125 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_direct_inv_full` | `ece_15` | +5.123pp | [+3.829, +6.362] | +3.15 | 0.0021 | 0.0064 | 0.0625 |
+| `sst2_bert_lora_ce` | `sym_0.2` | `nic_full_vs_direct_inv_full` | `nll` | +0.036 | [+0.030, +0.041] | +4.87 | 0.0004 | 0.0018 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_sym_vs_uncal` | `ece_15` | -6.400pp | [-8.934, -3.865] | -1.93 | 0.0125 | 0.0180 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_sym_vs_uncal` | `nll` | -0.051 | [-0.076, -0.025] | -1.52 | 0.0272 | 0.0573 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_sym_vs_vanilla_ts` | `ece_15` | -3.838pp | [-4.912, -2.573] | -2.58 | 0.0045 | 0.0180 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_sym_vs_vanilla_ts` | `nll` | -0.027 | [-0.036, -0.016] | -2.14 | 0.0087 | 0.0436 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_vanilla_ts` | `ece_15` | -5.022pp | [-6.452, -3.591] | -2.69 | 0.0038 | 0.0230 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_vanilla_ts` | `nll` | -0.022 | [-0.033, -0.010] | -1.50 | 0.0284 | 0.1135 | 0.1250 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_joint_trans_ts` | `ece_15` | -5.022pp | [-6.452, -3.591] | -2.69 | 0.0038 | 0.0230 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_joint_trans_ts` | `nll` | -0.022 | [-0.033, -0.010] | -1.50 | 0.0284 | 0.1135 | 0.1250 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_direct_inv_full` | `ece_15` | +3.344pp | [+2.320, +4.285] | +2.69 | 0.0038 | 0.0230 | 0.0625 |
+| `sst2_bert_lora_ls` | `asym_0.3` | `nic_full_vs_direct_inv_full` | `nll` | +0.039 | [+0.021, +0.053] | +1.90 | 0.0132 | 0.0658 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_sym_vs_uncal` | `ece_15` | -14.767pp | [-16.731, -13.217] | -6.66 | 0.0001 | 0.0006 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_sym_vs_uncal` | `nll` | -0.114 | [-0.137, -0.094] | -4.07 | 0.0008 | 0.0049 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_sym_vs_vanilla_ts` | `ece_15` | -13.218pp | [-14.224, -12.273] | -11.26 | 0.0000 | 0.0001 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_sym_vs_vanilla_ts` | `nll` | -0.097 | [-0.113, -0.074] | -3.67 | 0.0012 | 0.0060 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_vanilla_ts` | `ece_15` | -12.834pp | [-13.931, -11.894] | -9.57 | 0.0000 | 0.0002 | 0.0625 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_vanilla_ts` | `nll` | -0.085 | [-0.113, -0.038] | -1.64 | 0.0214 | 0.1069 | 0.1250 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_joint_trans_ts` | `ece_15` | -4.832pp | [-9.792, -0.299] | -0.81 | 0.1446 | 0.5783 | 0.1875 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_joint_trans_ts` | `nll` | -0.014 | [-0.070, +0.051] | -0.17 | 0.7171 | 1.0000 | 0.6250 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_direct_inv_full` | `ece_15` | +0.825pp | [-0.795, +2.028] | +0.44 | 0.3821 | 1.0000 | 0.4375 |
+| `sst2_bert_lora_ls` | `sym_0.2` | `nic_full_vs_direct_inv_full` | `nll` | +0.023 | [-0.016, +0.090] | +0.31 | 0.5249 | 1.0000 | 0.8125 |
 | `sst2_lora_ce` | `asym_0.3` | `nic_sym_vs_uncal` | `ece_15` | -0.068pp | [-0.625, +0.610] | -0.09 | 0.8541 | 0.8541 | 0.8125 |
 | `sst2_lora_ce` | `asym_0.3` | `nic_sym_vs_uncal` | `nll` | -0.002 | [-0.007, +0.003] | -0.28 | 0.5700 | 0.5700 | 0.4375 |
 | `sst2_lora_ce` | `asym_0.3` | `nic_sym_vs_vanilla_ts` | `ece_15` | -2.983pp | [-3.531, -2.435] | -4.10 | 0.0008 | 0.0039 | 0.0625 |
@@ -348,12 +399,18 @@ Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value 
 - **`sst2_lora_ce_asym_0.3_ood_imdb_seed42`** (`direct_inv_full` flips: `78`, helped=`55`, hurt=`23`, net=`+32`):
   - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.9958`, TS=`0.9805`, NIC-Full=`0.9929`, Dir-$T_f^{-1}$=`negative:1.0`): "After watching Ingmar Bergman's Skammen, I had many feelings, but most notably, I felt unsatisfied. I have heard so much hype about this movie but I came to fin..."
   - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.9949`, TS=`0.9776`, NIC-Full=`0.9915`, Dir-$T_f^{-1}$=`negative:0.9989`): "I got this as a complete set of 9 episodes on 5 DVDs. I knew nothing about the history of the series. Season 1 of the series has the pilot episode as episode 1 ..."
+- **`sst2_bert_lora_ce_asym_0.3_seed42`** (`direct_inv_full` flips: `81`, helped=`44`, hurt=`37`, net=`+7`):
+  - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.9872`, TS=`0.9747`, NIC-Full=`0.9929`, Dir-$T_f^{-1}$=`negative:0.9992`): "roger michell , who did an appealing job directing persuasion and notting hill in england , gets too artsy in his american debut ...."
+  - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.9836`, TS=`0.969`, NIC-Full=`0.9906`, Dir-$T_f^{-1}$=`negative:0.9944`): "it 's a sly wink to the others without becoming a postmodern joke , made creepy by its `` men in a sardine can '' warped logic ...."
+- **`sst2_bert_lora_ls_asym_0.3_seed42`** (`direct_inv_full` flips: `68`, helped=`28`, hurt=`40`, net=`-12`):
+  - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.8745`, TS=`0.941`, NIC-Full=`0.9976`, Dir-$T_f^{-1}$=`negative:0.9572`): "roger michell , who did an appealing job directing persuasion and notting hill in england , gets too artsy in his american debut ...."
+  - True=`positive`, Pred(NIC-Full)=`negative` (conf raw=`0.8693`, TS=`0.9372`, NIC-Full=`0.9973`, Dir-$T_f^{-1}$=`negative:0.9486`): "the tug of war that ensues is as much a snapshot of modern china in microcosm as it is a crash course in movie mythology ...."
 
 ---
 
 ## 7. Generated Publication Figures & Tables Inventory
 
-- **LaTeX Tables (`results/tables/`):** `table1_main_rq1.tex`, `table2_ablations_rq2.tex`, `table3_rq3_rank_sweep.tex`, `table4_rq3_ood_imdb.tex`, `table5_rq3_deberta.tex`, `table_sig_tests.tex`, `table_app_hparams.tex`, `table_app_compute.tex` (+ `significance_summary.json`, `compute_summary.json`).
+- **LaTeX Tables (`results/tables/`):** `table1_main_rq1.tex`, `table2_ablations_rq2.tex`, `table3_rq3_rank_sweep.tex`, `table4_rq3_ood_imdb.tex`, `table5_rq3_bert.tex`, `table_sig_tests.tex`, `table_app_hparams.tex`, `table_app_compute.tex` (+ `significance_summary.json`, `compute_summary.json`).
 - **Vector PDF + 300-DPI PNG Figures (`results/figures/`):**
   1. `fig1_reliability_diagrams.{pdf,png}` — 2×4 reliability diagrams (AG News `sym_0.3`: LoRA-CE & LoRA-RankLS across Uncal, Van-TS, NIC-Sym, Oracle-$T$).
   2. `fig2_rank_sign_flip.{pdf,png}` — RQ3 monotonic memorization suppression & clean accuracy retention across adapter capacity ($r\in\{1,4,8,16,64,\text{Full}\}$).
@@ -365,9 +422,8 @@ Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value 
 
 ## 8. Honest Limitations Revealed Directly by the Data
 
-1. **Secondary backbone (`deberta-v3-small`) upstream `transformers 5.x` CUDA NaN bug:** All 45 DeBERTa-v3-small runs produced `NaN` logits on A100 CUDA even in pure `fp32` due to `DebertaV2Encoder.get_attention_mask` + `torch.finfo(float32).min` masked softmax in `transformers 5.x`. Adding a clean second backbone requires switching to a non-DeBERTa encoder (e.g., `bert-base-uncased` or `electra-small-discriminator`).
-2. **Anchor over-sharpening on raw CE models:** Without label smoothing, 95th-percentile anchor points underestimate $\eta$ by `0.05–0.09`, leaving a gap to `oracle_t` on CE models (closed when paired with LS / Rank-LS).
-3. **Incompatibility with noise-robust losses that already recover clean posteriors:** On GCE and Forward-corrected models, anchors saturate near `1.0` ($\hat{T}\to I$), so applying post-hoc noisy-validation scaling (both TS and NIC) hurts calibration.
-4. **Scalar temperature cannot invert asymmetric class-prior shift alone:** On raw CE under `asym_0.3`, full-matrix direct inversion (`direct_inv_full`) outperforms scalar `nic_full` (though `lora_rank_ls + nic_full` closes this gap on AG News to `2.37%` ECE).
-5. **Early stopping prevents FFT from crossing into over-confidence under noise:** The hypothesized negative-to-positive sign flip between LoRA and FFT did not occur under noisy-validation early stopping; both remain under-confident under noise, with capacity instead controlling memorization rate and clean accuracy retention.
-6. **Synthetic class-conditional noise & encoder scale:** Results cover synthetic symmetric/asymmetric noise on encoder-scale PLMs (`roberta-base`, `125M`); real human instance-dependent annotation noise and generative LLMs remain future work.
+1. **Anchor over-sharpening on raw CE models:** Without label smoothing, 95th-percentile anchor points underestimate $\eta$ by `0.05–0.09`, leaving a gap to `oracle_t` on CE models (closed when paired with LS / Rank-LS across both RoBERTa-base and BERT-base-uncased).
+2. **Incompatibility with noise-robust losses that already recover clean posteriors:** On GCE and Forward-corrected models, anchors saturate near `1.0` ($\hat{T}\to I$), so applying post-hoc noisy-validation scaling (both TS and NIC) hurts calibration.
+3. **Scalar temperature cannot invert asymmetric class-prior shift alone:** On raw CE under `asym_0.3`, full-matrix direct inversion (`direct_inv_full`) outperforms scalar `nic_full` (though `lora_rank_ls + nic_full` closes this gap on AG News to `2.37%` ECE).
+4. **Early stopping prevents FFT from crossing into over-confidence under noise:** The hypothesized negative-to-positive sign flip between LoRA and FFT did not occur under noisy-validation early stopping; both remain under-confident under noise, with capacity instead controlling memorization rate and clean accuracy retention.
+5. **Synthetic class-conditional noise & encoder scale:** Results cover synthetic symmetric/asymmetric noise on two encoder-scale PLMs (`roberta-base` 125M and `bert-base-uncased` 110M; `deberta-v3-small` was excluded due to an upstream `transformers 5.x` CUDA masked-softmax `NaN` bug); real human instance-dependent annotation noise and generative LLMs remain future work.

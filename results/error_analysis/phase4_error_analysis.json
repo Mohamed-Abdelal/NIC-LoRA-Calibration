@@ -307,6 +307,159 @@
       "brier_direct_inv_full": 0.1356
     },
     {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "acc_nic_full_pct": 90.43,
+      "acc_direct_inv_sym_pct": 90.43,
+      "acc_direct_inv_full_pct": 90.69,
+      "acc_delta_direct_full_pp": 0.25,
+      "ece_nic_sym_pct": 10.19,
+      "ece_nic_full_pct": 9.67,
+      "ece_direct_inv_full_pct": 2.26,
+      "nll_nic_sym": 0.326,
+      "nll_nic_full": 0.3348,
+      "nll_direct_inv_full": 0.2485,
+      "brier_nic_full": 0.1775,
+      "brier_direct_inv_full": 0.1413
+    },
+    {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "acc_nic_full_pct": 91.83,
+      "acc_direct_inv_sym_pct": 91.83,
+      "acc_direct_inv_full_pct": 91.81,
+      "acc_delta_direct_full_pp": -0.02,
+      "ece_nic_sym_pct": 4.09,
+      "ece_nic_full_pct": 4.04,
+      "ece_direct_inv_full_pct": 5.57,
+      "nll_nic_sym": 0.2252,
+      "nll_nic_full": 0.2252,
+      "nll_direct_inv_full": 0.2881,
+      "brier_nic_full": 0.1277,
+      "brier_direct_inv_full": 0.1393
+    },
+    {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "acc_nic_full_pct": 89.4,
+      "acc_direct_inv_sym_pct": 89.4,
+      "acc_direct_inv_full_pct": 89.26,
+      "acc_delta_direct_full_pp": -0.14,
+      "ece_nic_sym_pct": 7.46,
+      "ece_nic_full_pct": 7.44,
+      "ece_direct_inv_full_pct": 2.72,
+      "nll_nic_sym": 0.3096,
+      "nll_nic_full": 0.3097,
+      "nll_direct_inv_full": 0.2855,
+      "brier_nic_full": 0.1731,
+      "brier_direct_inv_full": 0.1628
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "acc_nic_full_pct": 89.9,
+      "acc_direct_inv_sym_pct": 89.9,
+      "acc_direct_inv_full_pct": 90.19,
+      "acc_delta_direct_full_pp": 0.3,
+      "ece_nic_sym_pct": 10.98,
+      "ece_nic_full_pct": 11.62,
+      "ece_direct_inv_full_pct": 2.49,
+      "nll_nic_sym": 0.3442,
+      "nll_nic_full": 0.348,
+      "nll_direct_inv_full": 0.2675,
+      "brier_nic_full": 0.2021,
+      "brier_direct_inv_full": 0.15
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "acc_nic_full_pct": 90.74,
+      "acc_direct_inv_sym_pct": 90.74,
+      "acc_direct_inv_full_pct": 90.71,
+      "acc_delta_direct_full_pp": -0.03,
+      "ece_nic_sym_pct": 2.08,
+      "ece_nic_full_pct": 2.08,
+      "ece_direct_inv_full_pct": 3.75,
+      "nll_nic_sym": 0.2277,
+      "nll_nic_full": 0.2277,
+      "nll_direct_inv_full": 0.2408,
+      "brier_nic_full": 0.1356,
+      "brier_direct_inv_full": 0.1402
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "acc_nic_full_pct": 89.25,
+      "acc_direct_inv_sym_pct": 89.25,
+      "acc_direct_inv_full_pct": 89.29,
+      "acc_delta_direct_full_pp": 0.04,
+      "ece_nic_sym_pct": 7.76,
+      "ece_nic_full_pct": 7.76,
+      "ece_direct_inv_full_pct": 2.63,
+      "nll_nic_sym": 0.2994,
+      "nll_nic_full": 0.2994,
+      "nll_direct_inv_full": 0.2637,
+      "brier_nic_full": 0.1665,
+      "brier_direct_inv_full": 0.1552
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "acc_nic_full_pct": 89.92,
+      "acc_direct_inv_sym_pct": 89.92,
+      "acc_direct_inv_full_pct": 89.73,
+      "acc_delta_direct_full_pp": -0.19,
+      "ece_nic_sym_pct": 7.82,
+      "ece_nic_full_pct": 6.63,
+      "ece_direct_inv_full_pct": 3.29,
+      "nll_nic_sym": 0.3257,
+      "nll_nic_full": 0.3299,
+      "nll_direct_inv_full": 0.2914,
+      "brier_nic_full": 0.1755,
+      "brier_direct_inv_full": 0.1587
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "acc_nic_full_pct": 90.84,
+      "acc_direct_inv_sym_pct": 90.84,
+      "acc_direct_inv_full_pct": 90.84,
+      "acc_delta_direct_full_pp": 0.0,
+      "ece_nic_sym_pct": 5.99,
+      "ece_nic_full_pct": 5.99,
+      "ece_direct_inv_full_pct": 4.68,
+      "nll_nic_sym": 0.29,
+      "nll_nic_full": 0.29,
+      "nll_direct_inv_full": 0.2563,
+      "brier_nic_full": 0.1541,
+      "brier_direct_inv_full": 0.143
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "acc_nic_full_pct": 88.36,
+      "acc_direct_inv_sym_pct": 88.36,
+      "acc_direct_inv_full_pct": 88.03,
+      "acc_delta_direct_full_pp": -0.33,
+      "ece_nic_sym_pct": 4.02,
+      "ece_nic_full_pct": 4.4,
+      "ece_direct_inv_full_pct": 3.57,
+      "nll_nic_sym": 0.3094,
+      "nll_nic_full": 0.322,
+      "nll_direct_inv_full": 0.299,
+      "brier_nic_full": 0.1785,
+      "brier_direct_inv_full": 0.176
+    },
+    {
       "experiment_id": "sst2_fft_ce",
       "dataset": "sst2",
       "noise_name": "asym_0.3",
@@ -1145,6 +1298,132 @@
       "ece_nic_full_pct": 2.67,
       "ece_oracle_t_pct": 2.09,
       "memorization_pct": 4.16
+    },
+    {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "true_avg_eta": 0.15,
+      "eta_hat_mean": 0.1268,
+      "eta_bias": -0.0232,
+      "T_frob_sym": 0.3069,
+      "T_frob_full": 0.0999,
+      "ece_nic_sym_pct": 10.19,
+      "ece_nic_full_pct": 9.67,
+      "ece_oracle_t_pct": 11.27,
+      "memorization_pct": 28.7
+    },
+    {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "true_avg_eta": 0.0,
+      "eta_hat_mean": 0.0062,
+      "eta_bias": 0.0062,
+      "T_frob_sym": 0.0123,
+      "T_frob_full": 0.013,
+      "ece_nic_sym_pct": 4.09,
+      "ece_nic_full_pct": 4.04,
+      "ece_oracle_t_pct": 4.16,
+      "memorization_pct": 0.0
+    },
+    {
+      "experiment_id": "sst2_bert_fft_ce",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "true_avg_eta": 0.2,
+      "eta_hat_mean": 0.1414,
+      "eta_bias": -0.0586,
+      "T_frob_sym": 0.1172,
+      "T_frob_full": 0.1262,
+      "ece_nic_sym_pct": 7.46,
+      "ece_nic_full_pct": 7.44,
+      "ece_oracle_t_pct": 3.49,
+      "memorization_pct": 29.88
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "true_avg_eta": 0.15,
+      "eta_hat_mean": 0.1202,
+      "eta_bias": -0.0298,
+      "T_frob_sym": 0.3065,
+      "T_frob_full": 0.0976,
+      "ece_nic_sym_pct": 10.98,
+      "ece_nic_full_pct": 11.62,
+      "ece_oracle_t_pct": 12.13,
+      "memorization_pct": 20.05
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "true_avg_eta": 0.0,
+      "eta_hat_mean": 0.0034,
+      "eta_bias": 0.0034,
+      "T_frob_sym": 0.0067,
+      "T_frob_full": 0.0077,
+      "ece_nic_sym_pct": 2.08,
+      "ece_nic_full_pct": 2.08,
+      "ece_oracle_t_pct": 1.97,
+      "memorization_pct": 0.0
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ce",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "true_avg_eta": 0.2,
+      "eta_hat_mean": 0.1505,
+      "eta_bias": -0.0495,
+      "T_frob_sym": 0.0989,
+      "T_frob_full": 0.1011,
+      "ece_nic_sym_pct": 7.76,
+      "ece_nic_full_pct": 7.76,
+      "ece_oracle_t_pct": 4.37,
+      "memorization_pct": 15.27
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "asym_0.3",
+      "true_avg_eta": 0.15,
+      "eta_hat_mean": 0.1721,
+      "eta_bias": 0.0221,
+      "T_frob_sym": 0.3062,
+      "T_frob_full": 0.1424,
+      "ece_nic_sym_pct": 7.82,
+      "ece_nic_full_pct": 6.63,
+      "ece_oracle_t_pct": 9.41,
+      "memorization_pct": 26.92
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "clean",
+      "true_avg_eta": 0.0,
+      "eta_hat_mean": 0.0868,
+      "eta_bias": 0.0868,
+      "T_frob_sym": 0.1737,
+      "T_frob_full": 0.1737,
+      "ece_nic_sym_pct": 5.99,
+      "ece_nic_full_pct": 5.99,
+      "ece_oracle_t_pct": 5.95,
+      "memorization_pct": 0.0
+    },
+    {
+      "experiment_id": "sst2_bert_lora_ls",
+      "dataset": "sst2",
+      "noise_name": "sym_0.2",
+      "true_avg_eta": 0.2,
+      "eta_hat_mean": 0.2258,
+      "eta_bias": 0.0258,
+      "T_frob_sym": 0.0515,
+      "T_frob_full": 0.0872,
+      "ece_nic_sym_pct": 4.02,
+      "ece_nic_full_pct": 4.4,
+      "ece_oracle_t_pct": 4.26,
+      "memorization_pct": 20.65
     },
     {
       "experiment_id": "sst2_fft_ce",
@@ -2257,6 +2536,57 @@
       "lora_ece_ts": 26.29,
       "lora_ece_nic_sym": 21.28,
       "lora_nic_gain_vs_ts": 5.01
+    },
+    {
+      "dataset": "sst2_bert",
+      "loss": "ce",
+      "noise": "clean",
+      "fft_acc": 91.83,
+      "lora_acc": 90.74,
+      "fft_mem_pct": 0.0,
+      "lora_mem_pct": 0.0,
+      "fft_gap_uncal": 4.81,
+      "lora_gap_uncal": 3.22,
+      "fft_ece_ts": 4.16,
+      "fft_ece_nic_sym": 4.09,
+      "fft_nic_gain_vs_ts": 0.07,
+      "lora_ece_ts": 1.97,
+      "lora_ece_nic_sym": 2.08,
+      "lora_nic_gain_vs_ts": -0.1
+    },
+    {
+      "dataset": "sst2_bert",
+      "loss": "ce",
+      "noise": "sym_0.2",
+      "fft_acc": 89.4,
+      "lora_acc": 89.25,
+      "fft_mem_pct": 29.88,
+      "lora_mem_pct": 15.27,
+      "fft_gap_uncal": -11.05,
+      "lora_gap_uncal": -12.16,
+      "fft_ece_ts": 16.74,
+      "fft_ece_nic_sym": 7.46,
+      "fft_nic_gain_vs_ts": 9.27,
+      "lora_ece_ts": 17.01,
+      "lora_ece_nic_sym": 7.76,
+      "lora_nic_gain_vs_ts": 9.26
+    },
+    {
+      "dataset": "sst2_bert",
+      "loss": "ce",
+      "noise": "asym_0.3",
+      "fft_acc": 90.43,
+      "lora_acc": 89.9,
+      "fft_mem_pct": 28.7,
+      "lora_mem_pct": 20.05,
+      "fft_gap_uncal": -9.0,
+      "lora_gap_uncal": -8.57,
+      "fft_ece_ts": 12.86,
+      "fft_ece_nic_sym": 10.19,
+      "fft_nic_gain_vs_ts": 2.67,
+      "lora_ece_ts": 12.8,
+      "lora_ece_nic_sym": 10.98,
+      "lora_nic_gain_vs_ts": 1.82
     }
   ],
   "qualitative_and_flip_analysis": [
@@ -3148,6 +3478,324 @@
           "pred_nic_full": "negative",
           "pred_direct_inv_full": "positive",
           "outcome": "hurt"
+        }
+      ]
+    },
+    {
+      "tag": "sst2_bert_lora_ce_asym_0.3_seed42",
+      "n_examples": 1821,
+      "T_hat_full": [
+        [
+          0.9878,
+          0.0122
+        ],
+        [
+          0.2301,
+          0.7699
+        ]
+      ],
+      "eta_hat_anchor": 0.1211,
+      "tau_vanilla_ts": 1.1895,
+      "tau_nic_full": 0.8792,
+      "n_direct_inv_flips": 81,
+      "flips_helped": 44,
+      "flips_hurt": 37,
+      "net_acc_gain_examples": 7,
+      "confusion_matrix_nic_full": [
+        [
+          865,
+          47
+        ],
+        [
+          141,
+          768
+        ]
+      ],
+      "confusion_matrix_direct_inv_full": [
+        [
+          828,
+          84
+        ],
+        [
+          97,
+          812
+        ]
+      ],
+      "top_overconfident_failures": [
+        {
+          "index": 637,
+          "text": "roger michell , who did an appealing job directing persuasion and notting hill in england , gets too artsy in his american debut .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9872,
+          "conf_ts": 0.9747,
+          "conf_nic_full": 0.9929,
+          "conf_direct_inv_full": 0.9992
+        },
+        {
+          "index": 251,
+          "text": "it 's a sly wink to the others without becoming a postmodern joke , made creepy by its `` men in a sardine can '' warped logic .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9836,
+          "conf_ts": 0.969,
+          "conf_nic_full": 0.9906,
+          "conf_direct_inv_full": 0.9944
+        },
+        {
+          "index": 760,
+          "text": "de niro and mcdormand give solid performances , but their screen time is sabotaged by the story 's inability to create interest .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9828,
+          "conf_ts": 0.9678,
+          "conf_nic_full": 0.9901,
+          "conf_direct_inv_full": 0.9934
+        },
+        {
+          "index": 909,
+          "text": "skip work to see it at the first opportunity .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9787,
+          "conf_ts": 0.9615,
+          "conf_nic_full": 0.9873,
+          "conf_direct_inv_full": 0.988
+        },
+        {
+          "index": 758,
+          "text": "it is not a mass-market entertainment but an uncompromising attempt by one artist to think about another .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9779,
+          "conf_ts": 0.9603,
+          "conf_nic_full": 0.9867,
+          "conf_direct_inv_full": 0.9869
+        },
+        {
+          "index": 338,
+          "text": "what you would end up with if you took orwell , bradbury , kafka , george lucas and the wachowski brothers and threw them into a blender .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.9775,
+          "conf_ts": 0.9598,
+          "conf_nic_full": 0.9865,
+          "conf_direct_inv_full": 0.9864
+        }
+      ],
+      "sample_direct_inv_flips": [
+        {
+          "index": 19,
+          "text": "those who managed to avoid the deconstructionist theorizing of french philosopher jacques derrida in college can now take an 85-minute brush-up course with the documentary derrida .",
+          "true_label": "negative",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "hurt"
+        },
+        {
+          "index": 22,
+          "text": "steve irwin 's method is ernest hemmingway at accelerated speed and volume .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 50,
+          "text": "with generic sets and b-grade special effects , jason is about as convincing on the sci-fi front as tv 's defunct cleopatra 2525 .",
+          "true_label": "negative",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "hurt"
+        },
+        {
+          "index": 52,
+          "text": "it represents better-than-average movie-making that does n't demand a dumb , distracted audience .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 57,
+          "text": "for all its failed connections , divine secrets of the ya-ya sisterhood is nurturing , in a gauzy , dithering way .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 58,
+          "text": "as are its star , its attitude and its obliviousness .",
+          "true_label": "negative",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "hurt"
+        }
+      ]
+    },
+    {
+      "tag": "sst2_bert_lora_ls_asym_0.3_seed42",
+      "n_examples": 1821,
+      "T_hat_full": [
+        [
+          0.9006,
+          0.0994
+        ],
+        [
+          0.2903,
+          0.7097
+        ]
+      ],
+      "eta_hat_anchor": 0.1948,
+      "tau_vanilla_ts": 0.7009,
+      "tau_nic_full": 0.3214,
+      "n_direct_inv_flips": 68,
+      "flips_helped": 28,
+      "flips_hurt": 40,
+      "net_acc_gain_examples": -12,
+      "confusion_matrix_nic_full": [
+        [
+          847,
+          65
+        ],
+        [
+          106,
+          803
+        ]
+      ],
+      "confusion_matrix_direct_inv_full": [
+        [
+          807,
+          105
+        ],
+        [
+          78,
+          831
+        ]
+      ],
+      "top_overconfident_failures": [
+        {
+          "index": 637,
+          "text": "roger michell , who did an appealing job directing persuasion and notting hill in england , gets too artsy in his american debut .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8745,
+          "conf_ts": 0.941,
+          "conf_nic_full": 0.9976,
+          "conf_direct_inv_full": 0.9572
+        },
+        {
+          "index": 377,
+          "text": "the tug of war that ensues is as much a snapshot of modern china in microcosm as it is a crash course in movie mythology .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8693,
+          "conf_ts": 0.9372,
+          "conf_nic_full": 0.9973,
+          "conf_direct_inv_full": 0.9486
+        },
+        {
+          "index": 760,
+          "text": "de niro and mcdormand give solid performances , but their screen time is sabotaged by the story 's inability to create interest .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8544,
+          "conf_ts": 0.9259,
+          "conf_nic_full": 0.996,
+          "conf_direct_inv_full": 0.9242
+        },
+        {
+          "index": 338,
+          "text": "what you would end up with if you took orwell , bradbury , kafka , george lucas and the wachowski brothers and threw them into a blender .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8534,
+          "conf_ts": 0.9251,
+          "conf_nic_full": 0.9959,
+          "conf_direct_inv_full": 0.9226
+        },
+        {
+          "index": 1334,
+          "text": "the bourne identity is what summer screen escapism used to be in the decades when it was geared more to grownups .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8495,
+          "conf_ts": 0.9219,
+          "conf_nic_full": 0.9954,
+          "conf_direct_inv_full": 0.9162
+        },
+        {
+          "index": 104,
+          "text": "sometimes , nothing satisfies like old-fashioned swashbuckling .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "negative",
+          "conf_raw": 0.8485,
+          "conf_ts": 0.9211,
+          "conf_nic_full": 0.9953,
+          "conf_direct_inv_full": 0.9145
+        }
+      ],
+      "sample_direct_inv_flips": [
+        {
+          "index": 10,
+          "text": "jason x has cheesy effects and a hoary plot , but its macabre , self-deprecating sense of humor makes up for a lot .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 19,
+          "text": "those who managed to avoid the deconstructionist theorizing of french philosopher jacques derrida in college can now take an 85-minute brush-up course with the documentary derrida .",
+          "true_label": "negative",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "hurt"
+        },
+        {
+          "index": 36,
+          "text": "an experience so engrossing it is like being buried in a new environment .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 61,
+          "text": "the plot is straight off the shelf , the performances are television - caliber and the message of providing solace through deception is a little creepy .",
+          "true_label": "negative",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "hurt"
+        },
+        {
+          "index": 69,
+          "text": "a sensual performance from abbass buoys the flimsy story , but her inner journey is largely unexplored and we 're left wondering about this exotic-looking woman whose emotional depths are only hinted ",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
+        },
+        {
+          "index": 84,
+          "text": "as lo-fi as the special effects are , the folks who cobbled nemesis together indulge the force of humanity over hardware in a way that george lucas has long forgotten .",
+          "true_label": "positive",
+          "pred_nic_full": "negative",
+          "pred_direct_inv_full": "positive",
+          "outcome": "helped"
         }
       ]
     }

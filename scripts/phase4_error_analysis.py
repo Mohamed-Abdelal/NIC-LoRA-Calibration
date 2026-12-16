@@ -46,6 +46,7 @@ def analyze_direct_inv_vs_nic(agg: dict[str, Any]) -> list[dict[str, Any]]:
         if g["experiment_id"] not in {
             "sst2_fft_ce", "sst2_lora_ce", "sst2_lora_ls", "sst2_lora_rank_ls",
             "agnews_fft_ce", "agnews_lora_ce", "agnews_lora_ls", "agnews_lora_rank_ls",
+            "sst2_bert_fft_ce", "sst2_bert_lora_ce", "sst2_bert_lora_ls",
         }:
             continue
         tm = g["test_metrics"]
@@ -107,7 +108,7 @@ def analyze_lora_vs_fft(agg: dict[str, Any]) -> list[dict[str, Any]]:
     """Direct side-by-side comparison of FFT vs LoRA on identical (dataset, loss, noise)."""
     by = {(g["experiment_id"], g["noise_name"]): g for g in agg["groups"] if "deberta" not in g["experiment_id"]}
     rows = []
-    for ds_tag in ("sst2", "agnews"):
+    for ds_tag in ("sst2", "agnews", "sst2_bert"):
         for loss in ("ce", "ls", "gce", "fwd"):
             for noise in ("clean", "sym_0.1", "sym_0.2", "sym_0.3", "asym_0.3"):
                 gf = by.get((f"{ds_tag}_fft_{loss}", noise))
@@ -252,6 +253,12 @@ def main() -> None:
         ),
         extract_prediction_flip_and_failures(
             Path("results/final/sst2_lora_ce/asym_0.3/seed_42"), "sst2", "asym_0.3", 42, ood=True
+        ),
+        extract_prediction_flip_and_failures(
+            Path("results/final/sst2_bert_lora_ce/asym_0.3/seed_42"), "sst2", "asym_0.3", 42, ood=False
+        ),
+        extract_prediction_flip_and_failures(
+            Path("results/final/sst2_bert_lora_ls/asym_0.3/seed_42"), "sst2", "asym_0.3", 42, ood=False
         ),
     ]
 

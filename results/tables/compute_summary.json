@@ -1,15 +1,15 @@
 {
   "n_final_runs": 465,
   "n_tuning_trials": 216,
-  "total_tuning_gpu_hours": 11.6666,
-  "total_train_gpu_hours": 30.8718,
-  "total_gpu_hours": 42.5385,
+  "total_tuning_gpu_hours": 11.7315,
+  "total_train_gpu_hours": 30.9516,
+  "total_gpu_hours": 42.6831,
   "by_gpu": {
     "NVIDIA A100-SXM4-40GB": {
-      "tuning_gpu_hours": 0.8259,
-      "train_gpu_hours": 11.1247,
-      "total_gpu_hours": 11.9506,
-      "max_peak_vram_gb": 2.771
+      "tuning_gpu_hours": 0.8907,
+      "train_gpu_hours": 11.2045,
+      "total_gpu_hours": 12.0953,
+      "max_peak_vram_gb": 3.285
     },
     "NVIDIA A100-SXM4-80GB": {
       "tuning_gpu_hours": 10.8407,

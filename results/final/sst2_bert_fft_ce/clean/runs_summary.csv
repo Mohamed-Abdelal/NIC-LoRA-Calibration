@@ -1,0 +1,6 @@
+experiment_id,dataset,noise,seed,adapter_mode,lora_r,loss_name,gpu_name,acc,ece_uncal,ece_vanilla_ts,ece_joint_trans_ts,ece_direct_inv_sym,ece_nic_sym,ece_nic_full,gap_uncal,gap_nic_sym,mem_rate,runtime_sec,peak_vram_gb
+sst2_bert_fft_ce,sst2,clean,42,full_ft,-1,ce,NVIDIA A100-SXM4-40GB,0.9138,0.0673,0.0478,0.0478,0.0696,0.0465,0.046,0.0668,0.0123,0.0,83.84,3.265
+sst2_bert_fft_ce,sst2,clean,43,full_ft,-1,ce,NVIDIA A100-SXM4-40GB,0.9121,0.0651,0.0401,0.0401,0.0676,0.0448,0.0432,0.0639,0.0047,0.0,82.46,3.265
+sst2_bert_fft_ce,sst2,clean,44,full_ft,-1,ce,NVIDIA A100-SXM4-40GB,0.9209,0.0223,0.0236,0.0236,0.0227,0.0207,0.0208,0.0036,0.0011,0.0,82.73,3.265
+sst2_bert_fft_ce,sst2,clean,45,full_ft,-1,ce,NVIDIA A100-SXM4-40GB,0.922,0.0583,0.0491,0.0491,0.0615,0.0514,0.051,0.0564,0.0011,0.0,82.81,3.265
+sst2_bert_fft_ce,sst2,clean,46,full_ft,-1,ce,NVIDIA A100-SXM4-40GB,0.9226,0.0509,0.0475,0.0475,0.0553,0.0411,0.0411,0.0498,0.0003,0.0,82.7,3.265

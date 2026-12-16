@@ -74,4 +74,6 @@ desktop.ini
 dist/
 results_phase2_backup/
 results_phase3_backup/
+results_bert/
+results_deberta_nan_archive/
 

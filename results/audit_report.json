@@ -15,57 +15,11 @@
     "missing_final": [],
     "extra_final": [],
     "corrupt_files": [],
-    "non_finite_hits": [
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\asym_0.3\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\asym_0.3\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\asym_0.3\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\asym_0.3\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\asym_0.3\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\clean\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\clean\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\clean\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\clean\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\clean\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\sym_0.2\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\sym_0.2\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\sym_0.2\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\sym_0.2\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_fft_ce\\sym_0.2\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\asym_0.3\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\asym_0.3\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\asym_0.3\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\asym_0.3\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\asym_0.3\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\clean\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\clean\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\clean\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\clean\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\clean\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\sym_0.2\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\sym_0.2\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\sym_0.2\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\sym_0.2\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ce\\sym_0.2\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\asym_0.3\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\asym_0.3\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\asym_0.3\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\asym_0.3\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\asym_0.3\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\clean\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\clean\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\clean\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\clean\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\clean\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\sym_0.2\\seed_42\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\sym_0.2\\seed_43\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\sym_0.2\\seed_44\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\sym_0.2\\seed_45\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']",
-      "C:\\Education\\Education\\Deep Learning\\Project\\results\\final\\sst2_deberta_lora_ls\\sym_0.2\\seed_46\\metrics.json: ['epoch_history[0].train_loss=nan', 'epoch_history[1].train_loss=nan', 'epoch_history[2].train_loss=nan', 'test_calibration.diagnostics.eta_hat_anchor=nan', 'test_calibration.diagnostics.T_hat_sym[0][0]=nan']"
-    ],
+    "non_finite_hits": [],
     "tuning_leakage_hits": [],
     "missing_calibrators": [],
     "missing_logits_npz_count": 0,
-    "all_passed": false
+    "all_passed": true
   },
   "hardware": {
     "tune_studies_by_gpu": {
@@ -77,8 +31,8 @@
       "NVIDIA A100-SXM4-40GB": 302
     },
     "gpu_hours_by_stage_and_device": {
-      "rq3_deberta": {
-        "NVIDIA A100-SXM4-40GB": 1.0367
+      "rq3_bert": {
+        "NVIDIA A100-SXM4-40GB": 1.1165
       },
       "rq3_rank_sweep": {
         "NVIDIA A100-SXM4-40GB": 2.5142
@@ -87,38 +41,46 @@
         "NVIDIA A100-SXM4-40GB": 7.5738,
         "NVIDIA A100-SXM4-80GB": 19.7471
       },
-      "tune_deberta": {
-        "NVIDIA A100-SXM4-40GB": 0.8259
+      "tune_bert": {
+        "NVIDIA A100-SXM4-40GB": 0.8907
       },
       "tune_main": {
         "NVIDIA A100-SXM4-80GB": 10.8407
       }
     },
     "gpu_hours_by_stage": {
-      "rq3_deberta": 1.0367,
+      "rq3_bert": 1.1165,
       "rq3_rank_sweep": 2.5142,
       "train_main": 27.3209,
-      "tune_deberta": 0.8259,
+      "tune_bert": 0.8907,
       "tune_main": 10.8407
     },
     "gpu_hours_by_device": {
-      "NVIDIA A100-SXM4-40GB": 11.9506,
+      "NVIDIA A100-SXM4-40GB": 12.0953,
       "NVIDIA A100-SXM4-80GB": 30.5878
     },
-    "grand_total_gpu_hours": 42.5385,
+    "grand_total_gpu_hours": 42.6831,
     "max_peak_vram_gb_by_gpu": {
-      "NVIDIA A100-SXM4-40GB": 2.771,
+      "NVIDIA A100-SXM4-40GB": 3.285,
       "NVIDIA A100-SXM4-80GB": 3.452
     }
   },
   "disk_footprint_mb_by_ext": {
     ".csv": 0.09,
-    ".json": 21.64,
-    ".npz": 19.2
+    ".json": 30.36,
+    ".md": 0.05,
+    ".npz": 19.96,
+    ".pdf": 0.15,
+    ".png": 1.03,
+    ".tex": 0.04
   },
   "file_count_by_ext": {
     ".csv": 93,
-    ".json": 495,
-    ".npz": 465
+    ".json": 500,
+    ".md": 1,
+    ".npz": 465,
+    ".pdf": 5,
+    ".png": 5,
+    ".tex": 8
   }
 }

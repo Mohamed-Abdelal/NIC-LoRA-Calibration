@@ -456,7 +456,10 @@ def generate_significance_table(agg: dict[str, Any], out_dir: Path) -> dict[str,
     key_rows = [
         r for r in sig_records
         if r["metric"] == "ece_15"
-        and r["experiment_id"] in {"sst2_lora_ce", "sst2_lora_ls", "agnews_lora_ce", "agnews_lora_rank_ls"}
+        and r["experiment_id"] in {
+            "sst2_lora_ce", "sst2_lora_ls", "agnews_lora_ce", "agnews_lora_rank_ls",
+            "sst2_bert_lora_ce", "sst2_bert_lora_ls",
+        }
         and r["noise_name"] in {"sym_0.2", "sym_0.3", "asym_0.3"}
         and r["comparison"] in {
             "nic_sym_vs_vanilla_ts", "nic_sym_vs_uncal", "nic_full_vs_vanilla_ts",
