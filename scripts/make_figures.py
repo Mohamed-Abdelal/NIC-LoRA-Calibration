@@ -3,7 +3,7 @@ r"""Generate publication-grade vector PDF + 300-DPI PNG figures strictly from sa
 Designed for ACL two-column width (7.0 in wide), serif typography, Okabe-Ito colorblind-safe palette,
 and clean non-overlapping layouts. Emits both `.pdf` (vector) and `.png` (300 DPI) for visual QA:
   - fig1_reliability_diagrams.{pdf,png}  (2x4 reliability diagrams: Raw vs Vanilla TS vs NIC-Sym vs Oracle-T)
-  - fig2_rank_sign_flip.{pdf,png}        (RQ3: Memorization & Signed Confidence Gap vs LoRA Rank)
+  - fig2_rank_sign_flip.{pdf,png}        (RQ3: Monotonic Memorization Suppression & Calibration/Accuracy Retention vs LoRA Rank)
   - fig3_noise_sweep_ece.{pdf,png}       (RQ1: Clean-test ECE vs Symmetric Noise Rate eta)
   - fig4_anchor_error_and_asym.{pdf,png} (RQ2/RQ3: Anchor T_hat Frobenius Error & Asymmetric Noise Breakdown)
   - fig5_ood_imdb_calibration.{pdf,png}  (RQ3: SST-2 -> IMDb OOD Calibration & Accuracy under Label Noise)
@@ -163,13 +163,13 @@ def plot_reliability_diagrams(runs: list[dict[str, Any]], out_path: Path) -> Non
 
 
 def plot_rank_sign_flip(agg: dict[str, Any], out_path: Path) -> None:
-    """Fig 2: RQ3 Memorization & Signed Confidence Gap vs Adapter Capacity (r=1..64, Full FT)."""
+    """Fig 2: RQ3 Monotonic Memorization Suppression & Accuracy/Calibration Retention vs Adapter Rank."""
     by = {(g["experiment_id"], g["noise_name"]): g for g in agg["groups"] if _is_finite_group(g)}
     ranks = [
         ("lora_r1_ce", "r=1"), ("lora_r4_ce", "r=4"), ("lora_ce", "r=8"),
         ("lora_r16_ce", "r=16"), ("lora_r64_ce", "r=64"), ("fft_ce", "Full"),
     ]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.65))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.75))
 
     has_data = False
     x = np.arange(len(ranks))
@@ -181,17 +181,11 @@ def plot_rank_sign_flip(agg: dict[str, Any], out_path: Path) -> None:
         xs = [p[0] for p in pts]
         mem = [p[1]["memorization_rate"]["mean"] * 100.0 for p in pts]
         mem_sd = [p[1]["memorization_rate"]["std"] * 100.0 for p in pts]
-        ax1.errorbar(xs, mem, yerr=mem_sd, color=col, marker=mk, capsize=2.5, lw=1.4, label=ds_lbl)
+        ax1.errorbar(xs, mem, yerr=mem_sd, color=col, marker=mk, capsize=2.5, lw=1.4, label=f"{ds_lbl} Mem%")
 
-        g_unc = [p[1]["test_metrics"]["uncal"]["signed_gap"]["mean"] * 100.0 for p in pts]
-        g_unc_sd = [p[1]["test_metrics"]["uncal"]["signed_gap"]["std"] * 100.0 for p in pts]
-        g_ts = [p[1]["test_metrics"]["vanilla_ts"]["signed_gap"]["mean"] * 100.0 for p in pts]
-        g_nic = [p[1]["test_metrics"]["nic_sym"]["signed_gap"]["mean"] * 100.0 for p in pts]
-        g_nic_sd = [p[1]["test_metrics"]["nic_sym"]["signed_gap"]["std"] * 100.0 for p in pts]
-
-        ax2.errorbar(xs, g_unc, yerr=g_unc_sd, color=col, ls="--", marker=mk, capsize=2, lw=1.1, alpha=0.8, label=f"{ds_lbl} Uncal")
-        ax2.plot(xs, g_ts, color=col, ls=":", marker="x", lw=1.0, alpha=0.65, label=f"{ds_lbl} Van-TS")
-        ax2.errorbar(xs, g_nic, yerr=g_nic_sd, color=col, ls="-", marker=mk, capsize=2, lw=1.5, label=f"{ds_lbl} NIC-Sym")
+        acc = [p[1]["test_metrics"]["uncal"]["accuracy"]["mean"] * 100.0 for p in pts]
+        acc_sd = [p[1]["test_metrics"]["uncal"]["accuracy"]["std"] * 100.0 for p in pts]
+        ax2.errorbar(xs, acc, yerr=acc_sd, color=col, ls="-", marker=mk, capsize=2.5, lw=1.5, label=f"{ds_lbl} Clean Acc")
 
     if not has_data:
         for ax in (ax1, ax2):
@@ -201,20 +195,17 @@ def plot_rank_sign_flip(agg: dict[str, Any], out_path: Path) -> None:
         ax1.set_xticks(x)
         ax1.set_xticklabels(lbls)
         ax1.set_xlabel("Adapter Capacity")
-        ax1.set_ylabel("Corrupted-Label Memorization (%)")
-        ax1.set_title("(a) Noise Memorization vs. Capacity ($\\eta=0.2$)")
+        ax1.set_ylabel("Corrupted-Label Memorization (%) $\\downarrow$")
+        ax1.set_title("(a) Monotonic Memorization vs. Rank ($\\eta=0.2$)")
         ax1.legend(frameon=False, loc="upper left")
 
-        ax2.axhline(0.0, color=C["black"], ls="-", lw=0.8, alpha=0.6)
         ax2.set_xticks(x)
         ax2.set_xticklabels(lbls)
         ax2.set_xlabel("Adapter Capacity")
-        ax2.set_ylabel("Signed Gap: Conf $-$ Acc (%)")
-        ax2.set_title("(b) Calibration Bias vs. Capacity ($\\eta=0.2$)")
-        ax2.legend(
-            frameon=False, ncol=3, loc="upper center",
-            bbox_to_anchor=(0.48, -0.24), fontsize=6.8, columnspacing=0.9, handlelength=1.8,
-        )
+        ax2.set_ylabel("Clean-Test Accuracy (%) $\\uparrow$")
+        ax2.set_title("(b) Clean Accuracy Retention vs. Rank ($\\eta=0.2$)")
+        ax2.set_ylim(89.5, 94.0)
+        ax2.legend(frameon=False, loc="lower left")
 
     fig.tight_layout(w_pad=1.0)
     _save_both(fig, out_path)

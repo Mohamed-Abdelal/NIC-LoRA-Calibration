@@ -7,22 +7,23 @@
 
 ## 1. Strict Integrity, Contamination & Compute Audit
 
-- **Tuned Optuna Studies:** `20/20` (`18` RoBERTa-base main + `2` DeBERTa-v3-small; `204` total validation-only trials).
-- **Final Runs:** `450/450` (`380` main/ablation + `40` rank sweep + `30` DeBERTa; `240` runs include IMDb OOD evaluation; `0` missing `logits.npz`).
-- **Contamination & Leakage Checks:** `0` missing files, `0` extra/stale Phase 2 files, `0` corrupt JSONs, `0` tuning test-set leakage violations (`test_set_accessed == False` on all 20 studies), `0` missing calibrators.
-- **CRITICAL AUDIT FINDING (DeBERTa-v3-small `bf16` NaN Divergence):**
+- **Tuned Optuna Studies:** `21/21` (`18` RoBERTa-base main + `3` DeBERTa-v3-small `fp32`; `216` total validation-only trials).
+- **Final Runs:** `465/465` (`380` main/ablation + `40` rank sweep + `45` DeBERTa `fp32`; `255` runs include IMDb OOD evaluation; `0` missing `logits.npz`).
+- **Contamination & Leakage Checks:** `0` missing files, `0` extra/stale Phase 2 files, `0` corrupt JSONs, `0` tuning test-set leakage violations (`test_set_accessed == False` on all `21` studies), `0` missing calibrators.
+- **CRITICAL AUDIT FINDING (Upstream `transformers 5.x` `DebertaV2` CUDA `NaN` Bug):**
   - All **`420/420` RoBERTa-base runs** (`18/18` tuning studies + `380` main/ablation + `40` rank sweep + `210` OOD IMDb) have **`0` NaN/Inf values**.
-  - All **`30/30` `microsoft/deberta-v3-small` runs** (`sst2_deberta_fft_ce`, `sst2_deberta_lora_ce`) and their 2 tuning studies (`best_val_noisy_acc = 48.62%`, majority-class collapse) diverged to `train_loss = NaN` under A100 `bf16` due to DeBERTa-v3 disentangled attention numerical overflow in `bf16`. They are **explicitly excluded** from all RoBERTa tables/figures and flagged as `EXCLUDED (bf16 NaN)` in `table5_rq3_deberta.tex` pending an optional `fp32` re-run.
+  - Even after forcing pure **`fp32`** (`bf16: false`, verified `amp_dtype == 'fp32'` in every JSON), all **`45/45` `microsoft/deberta-v3-small` runs** (`sst2_deberta_fft_ce`, `sst2_deberta_lora_ce`, `sst2_deberta_lora_ls`) and their 3 tuning studies (`best_val_noisy_acc = 48.62%`) still produced `100% NaN` logits on A100 CUDA on Epoch 1.
+  - **Root cause verified directly in `transformers/models/deberta_v2/modeling_deberta_v2.py`:** `DebertaV2Encoder.get_attention_mask` zeroes entire attention rows for pad tokens (`extended_attention_mask * extended_attention_mask.squeeze(-2).unsqueeze(-1)`), and `DisentangledSelfAttention.forward` fills those all-zero rows with `torch.finfo(float32).min` (`-3.40e38`) before calling `nn.functional.softmax` (replacing legacy `XSoftmax`), triggering CUDA `NaN` propagation across 6 layers. All 45 DeBERTa runs are **explicitly excluded** from numeric claims and flagged transparently in `table5_rq3_deberta.tex`.
 
 ### Exact Hardware Attribution & GPU-Hours
 
 | GPU Model | Tune Studies | Final Runs | Tune (h) | Train (h) | Total (h) | Peak VRAM (GB) |
 |---|---:|---:|---:|---:|---:|---:|
-| `NVIDIA A100-SXM4-40GB` | 2 | 287 | 0.55 | 10.85 | 11.39 | 3.16 |
+| `NVIDIA A100-SXM4-40GB` | 3 | 302 | 0.83 | 11.12 | 11.95 | 2.77 |
 | `NVIDIA A100-SXM4-80GB` | 18 | 163 | 10.84 | 19.75 | 30.59 | 3.45 |
-| **Total** | **20** | **450** | **11.39** | **30.59** | **41.98** | -- |
+| **Total** | **21** | **465** | **11.67** | **30.87** | **42.54** | -- |
 
-Stage breakdown (GPU-h): `rq3_deberta`=0.76h, `rq3_rank_sweep`=2.51h, `train_main`=27.32h, `tune_deberta`=0.55h, `tune_main`=10.84h.
+Stage breakdown (GPU-h): `rq3_deberta`=1.04h, `rq3_rank_sweep`=2.51h, `train_main`=27.32h, `tune_deberta`=0.83h, `tune_main`=10.84h.
 
 ---
 
@@ -55,10 +56,19 @@ Clean-test Accuracy (%), Memorization (%), Raw Signed Gap (%), and ECE-15 (%) ac
 
 ---
 
-## 3. Symmetric Training Baselines & RQ2 Ablation (`lora_rank_ls`) at `sym_0.2`, `sym_0.3`, `asym_0.3`
+## 3. Symmetric Training Baselines & RQ2 Ablation (`lora_rank_ls`) at `clean`, `sym_0.2`, `sym_0.3`, `asym_0.3`
 
 | Dataset | Method | Noise | Acc (%) | Mem (%) | $\hat{\eta}$ | Uncal ECE | Van-TS ECE | Dir-$T_f^{-1}$ ECE | NIC-Sym ECE | NIC-Full ECE | NIC-Full NLL |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| SST-2 | `fft_ce` | `clean` | 94.27 ± 0.22 | 0.0 | 0.002 | 4.52 | 3.82 | 4.70 | 3.72 | 3.72 | 0.1814 |
+| SST-2 | `fft_ls` | `clean` | 93.75 ± 0.52 | 0.0 | 0.036 | 3.60 | 3.66 | 2.93 | 2.27 | 2.25 | 0.1850 |
+| SST-2 | `fft_gce` | `clean` | 94.18 ± 0.39 | 0.0 | 0.000 | 5.23 | 4.13 | 5.26 | 4.11 | 4.11 | 0.1823 |
+| SST-2 | `fft_fwd` | `clean` | 93.99 ± 0.38 | 0.0 | 0.003 | 4.02 | 3.34 | 4.31 | 3.24 | 3.24 | 0.1736 |
+| SST-2 | `lora_ce` | `clean` | 94.33 ± 0.51 | 0.0 | 0.001 | 2.57 | 2.12 | 2.61 | 2.04 | 2.07 | 0.1579 |
+| SST-2 | `lora_ls` | `clean` | 94.83 ± 0.20 | 0.0 | 0.072 | 8.14 | 2.90 | 2.32 | 2.35 | 2.35 | 0.1547 |
+| SST-2 | `lora_gce` | `clean` | 93.70 ± 0.18 | 0.0 | 0.000 | 5.72 | 2.26 | 5.72 | 2.26 | 2.26 | 0.1847 |
+| SST-2 | `lora_fwd` | `clean` | 94.07 ± 0.59 | 0.0 | 0.000 | 2.51 | 2.20 | 2.54 | 2.20 | 2.21 | 0.1641 |
+| SST-2 | `lora_rank_ls` | `clean` | 93.77 ± 0.27 | 0.0 | 0.029 | 3.97 | 2.39 | 1.92 | 1.84 | 1.84 | 0.1705 |
 | SST-2 | `fft_ce` | `sym_0.2` | 91.04 ± 0.31 | 31.5 | 0.139 | 10.22 | 17.99 | 2.93 | 10.32 | 10.49 | 0.3614 |
 | SST-2 | `fft_ls` | `sym_0.2` | 92.77 ± 0.70 | 19.0 | 0.167 | 14.88 | 18.15 | 2.11 | 6.72 | 6.75 | 0.2416 |
 | SST-2 | `fft_gce` | `sym_0.2` | 92.41 ± 0.51 | 24.9 | 0.043 | 3.21 | 18.18 | 4.65 | 15.99 | 16.05 | 0.3368 |
@@ -86,6 +96,15 @@ Clean-test Accuracy (%), Memorization (%), Raw Signed Gap (%), and ECE-15 (%) ac
 | SST-2 | `lora_gce` | `asym_0.3` | 92.89 ± 0.69 | 16.0 | 0.008 | 3.76 | 13.39 | 4.49 | 13.17 | 13.26 | 0.3049 |
 | SST-2 | `lora_fwd` | `asym_0.3` | 93.76 ± 0.31 | 12.5 | 0.088 | 11.24 | 15.91 | 3.27 | 13.49 | 14.87 | 0.3102 |
 | SST-2 | `lora_rank_ls` | `asym_0.3` | 93.20 ± 0.61 | 13.7 | 0.126 | 13.94 | 12.81 | 4.82 | 8.39 | 7.63 | 0.2501 |
+| AG News | `fft_ce` | `clean` | 93.55 ± 0.18 | 0.0 | 0.001 | 4.98 | 1.78 | 5.10 | 1.72 | 1.72 | 0.2193 |
+| AG News | `fft_ls` | `clean` | 93.72 ± 0.46 | 0.0 | 0.031 | 2.01 | 1.98 | 4.56 | 2.68 | 2.77 | 0.2420 |
+| AG News | `fft_gce` | `clean` | 93.77 ± 0.16 | 0.0 | 0.000 | 5.38 | 1.81 | 5.41 | 1.81 | 1.80 | 0.2196 |
+| AG News | `fft_fwd` | `clean` | 93.48 ± 0.32 | 0.0 | 0.001 | 4.77 | 1.68 | 4.90 | 1.63 | 1.62 | 0.2122 |
+| AG News | `lora_ce` | `clean` | 93.28 ± 0.13 | 0.0 | 0.001 | 3.05 | 0.66 | 3.11 | 0.70 | 0.70 | 0.1991 |
+| AG News | `lora_ls` | `clean` | 93.32 ± 0.11 | 0.0 | 0.135 | 11.83 | 1.69 | 1.00 | 4.12 | 4.11 | 0.2472 |
+| AG News | `lora_gce` | `clean` | 92.39 ± 0.15 | 0.0 | 0.000 | 6.60 | 1.13 | 6.60 | 1.13 | 1.13 | 0.2602 |
+| AG News | `lora_fwd` | `clean` | 93.27 ± 0.16 | 0.0 | 0.001 | 2.47 | 0.79 | 2.52 | 0.77 | 0.77 | 0.1980 |
+| AG News | `lora_rank_ls` | `clean` | 93.36 ± 0.21 | 0.0 | 0.067 | 5.50 | 1.44 | 0.90 | 3.04 | 3.04 | 0.2215 |
 | AG News | `fft_ce` | `sym_0.2` | 92.12 ± 0.51 | 7.6 | 0.153 | 12.46 | 18.28 | 1.86 | 6.27 | 6.74 | 0.3056 |
 | AG News | `fft_ls` | `sym_0.2` | 92.41 ± 0.45 | 8.8 | 0.164 | 14.96 | 18.30 | 1.48 | 5.16 | 5.39 | 0.2889 |
 | AG News | `fft_gce` | `sym_0.2` | 92.43 ± 0.31 | 6.8 | 0.030 | 2.35 | 18.19 | 4.47 | 16.13 | 16.25 | 0.3919 |
@@ -337,7 +356,7 @@ Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value 
 - **LaTeX Tables (`results/tables/`):** `table1_main_rq1.tex`, `table2_ablations_rq2.tex`, `table3_rq3_rank_sweep.tex`, `table4_rq3_ood_imdb.tex`, `table5_rq3_deberta.tex`, `table_sig_tests.tex`, `table_app_hparams.tex`, `table_app_compute.tex` (+ `significance_summary.json`, `compute_summary.json`).
 - **Vector PDF + 300-DPI PNG Figures (`results/figures/`):**
   1. `fig1_reliability_diagrams.{pdf,png}` — 2×4 reliability diagrams (AG News `sym_0.3`: LoRA-CE & LoRA-RankLS across Uncal, Van-TS, NIC-Sym, Oracle-$T$).
-  2. `fig2_rank_sign_flip.{pdf,png}` — RQ3 memorization & calibration bias across adapter capacity ($r\in\{1,4,8,16,64,\text{Full}\}$).
+  2. `fig2_rank_sign_flip.{pdf,png}` — RQ3 monotonic memorization suppression & clean accuracy retention across adapter capacity ($r\in\{1,4,8,16,64,\text{Full}\}$).
   3. `fig3_noise_sweep_ece.{pdf,png}` — Clean-test ECE vs. symmetric noise rate $\eta\in\{0,10,20,30\}\%$ on SST-2 & AG News.
   4. `fig4_anchor_error_and_asym.{pdf,png}` — Anchor Frobenius error $\|\hat{T}_{\text{full}} - T_{\text{true}}\|_F$ by loss & asymmetric noise (`asym_0.3`) breakdown.
   5. `fig5_ood_imdb_calibration.{pdf,png}` — SST-2 $\to$ IMDb OOD calibration & accuracy under training label noise.
@@ -346,7 +365,7 @@ Note: At $n=5$ seeds, the exact minimum attainable two-sided Wilcoxon $p$-value 
 
 ## 8. Honest Limitations Revealed Directly by the Data
 
-1. **Secondary backbone (`deberta-v3-small`) `bf16` overflow:** All 30 DeBERTa-v3-small runs diverged to `NaN` under A100 `bf16`. Clean secondary-backbone generalization requires an `fp32` re-run (`bf16: false`) before citing DeBERTa results in the paper.
+1. **Secondary backbone (`deberta-v3-small`) upstream `transformers 5.x` CUDA NaN bug:** All 45 DeBERTa-v3-small runs produced `NaN` logits on A100 CUDA even in pure `fp32` due to `DebertaV2Encoder.get_attention_mask` + `torch.finfo(float32).min` masked softmax in `transformers 5.x`. Adding a clean second backbone requires switching to a non-DeBERTa encoder (e.g., `bert-base-uncased` or `electra-small-discriminator`).
 2. **Anchor over-sharpening on raw CE models:** Without label smoothing, 95th-percentile anchor points underestimate $\eta$ by `0.05–0.09`, leaving a gap to `oracle_t` on CE models (closed when paired with LS / Rank-LS).
 3. **Incompatibility with noise-robust losses that already recover clean posteriors:** On GCE and Forward-corrected models, anchors saturate near `1.0` ($\hat{T}\to I$), so applying post-hoc noisy-validation scaling (both TS and NIC) hurts calibration.
 4. **Scalar temperature cannot invert asymmetric class-prior shift alone:** On raw CE under `asym_0.3`, full-matrix direct inversion (`direct_inv_full`) outperforms scalar `nic_full` (though `lora_rank_ls + nic_full` closes this gap on AG News to `2.37%` ECE).

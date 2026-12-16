@@ -1,0 +1,36 @@
+{
+  "stage": "rq3_deberta_fp32",
+  "device_info": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "bf16_supported": true,
+    "total_vram_gb": 42.41,
+    "compute_capability": "8.0",
+    "cpu_count": 12
+  },
+  "workers": 3,
+  "purged": {
+    "purged_tune": 0,
+    "purged_final": 0
+  },
+  "summaries": [
+    {
+      "stage": "rq3_tune_deberta_fp32",
+      "total": 3,
+      "skipped": 0,
+      "ran": 3,
+      "oom_retried": 0,
+      "failed": [],
+      "wall_sec": 1114.07
+    },
+    {
+      "stage": "rq3_deberta_fp32",
+      "total": 45,
+      "skipped": 0,
+      "ran": 45,
+      "oom_retried": 0,
+      "failed": [],
+      "wall_sec": 1425.25
+    }
+  ]
+}

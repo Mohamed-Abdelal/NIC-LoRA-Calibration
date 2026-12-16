@@ -4,7 +4,7 @@
   "noise_name": "sym_0.2",
   "seed": 46,
   "test_set_accessed": true,
-  "amp_dtype": "torch.bfloat16",
+  "amp_dtype": "fp32",
   "config": {
     "experiment_id": "sst2_deberta_lora_ce",
     "dataset": "sst2",
@@ -15,7 +15,7 @@
     "epochs": 3,
     "weight_decay": 0.0,
     "warmup_ratio": 0.1,
-    "bf16": true,
+    "bf16": false,
     "anchor_quantile": 0.95,
     "noise_name": "sym_0.2",
     "adapter_mode": "lora",
@@ -2256,6 +2256,6 @@
       }
     }
   },
-  "runtime_sec": 72.1,
-  "peak_vram_gb": 1.352
+  "runtime_sec": 76.43,
+  "peak_vram_gb": 1.206
 }

@@ -159,7 +159,7 @@ def generate_baselines_and_ablations_table(agg: dict[str, Any], out_path: Path) 
     ]
     written = 0
     for ds_tag, ds_lbl in (("sst2", "SST-2"), ("agnews", "AG News")):
-        for noise in ("sym_0.2", "sym_0.3", "asym_0.3"):
+        for noise in ("clean", "sym_0.2", "sym_0.3", "asym_0.3"):
             block = [(lbl, by[(f"{ds_tag}_{suf}", noise)]) for suf, lbl in methods if (f"{ds_tag}_{suf}", noise) in by]
             if not block:
                 continue
@@ -326,7 +326,7 @@ def generate_deberta_table(agg: dict[str, Any], out_path: Path) -> None:
         lines.append("\\multicolumn{7}{c}{\\textsc{PENDING}: DeBERTa-v3-small runs not present.} \\\\")
     elif not finite_deb:
         lines.append(
-            "\\multicolumn{7}{c}{\\textsc{EXCLUDED (bf16 NaN Divergence)}: all 30 DeBERTa-v3-small runs overflowed to NaN under A100 bf16; fp32 re-run pending.} \\\\"
+            f"\\multicolumn{{7}}{{c}}{{\\textsc{{EXCLUDED (Upstream transformers 5.x DebertaV2 NaN)}}: all {len(deb_groups)*5} DeBERTa-v3-small runs (fp32) produced NaN logits on CUDA due to \\texttt{{finfo.min}} all-pad masking.}} \\\\"
         )
     else:
         for g in finite_deb:
@@ -440,7 +440,7 @@ def generate_hparams_table(tuning_root: Path, out_path: Path) -> None:
             extra_parts = [f"{k}={v}" for k, v in bp.items() if k not in {"lr", "weight_decay", "epochs", "batch_size"}]
             extra_s = _esc(", ".join(extra_parts)) if extra_parts else "--"
             acc_v = float(d["best_val_noisy_acc"])
-            note = " (bf16 NaN)" if "deberta" in str(d["experiment_id"]).lower() and acc_v < 0.55 else ""
+            note = " (DebertaV2 CUDA NaN)" if "deberta" in str(d["experiment_id"]).lower() and acc_v < 0.55 else ""
             acc_s = f"{100.0 * acc_v:.2f}\\%{note}"
             lines.append(
                 f"{_esc(str(d['dataset']))} & {_esc(str(d['experiment_id']))} & "
@@ -524,7 +524,7 @@ def generate_compute_table(runs: list[dict[str, Any]], tuning_root: Path, out_di
     lines += [
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Exact measured GPU-hours and peak VRAM recorded across all 20 Optuna studies (204 trials) and 450 multi-seed runs on Google Colab A100 GPUs.}",
+        "\\caption{Exact measured GPU-hours and peak VRAM recorded across all 21 Optuna studies (216 trials) and 465 multi-seed runs on Google Colab A100 GPUs.}",
         "\\label{tab:compute_app}",
         "\\end{table}",
     ]

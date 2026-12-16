@@ -6,7 +6,7 @@
 \toprule
 Model & Noise & Acc ($\uparrow$) & Uncal ECE & Van-TS ECE & NIC-Sym ECE & NIC-Full ECE \\
 \midrule
-\multicolumn{7}{c}{\textsc{EXCLUDED (bf16 NaN Divergence)}: all 30 DeBERTa-v3-small runs overflowed to NaN under A100 bf16; fp32 re-run pending.} \\
+\multicolumn{7}{c}{\textsc{EXCLUDED (Upstream transformers 5.x DebertaV2 NaN)}: all 45 DeBERTa-v3-small runs (fp32) produced NaN logits on CUDA due to \texttt{finfo.min} all-pad masking.} \\
 \bottomrule
 \end{tabular}
 \caption{RQ3 Secondary backbone generalization (\texttt{microsoft/deberta-v3-small} on SST-2, 5 seeds).}

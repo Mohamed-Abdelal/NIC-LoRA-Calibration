@@ -8,6 +8,7 @@
   "tune_seed": 100,
   "n_trials": 12,
   "test_set_accessed": false,
+  "amp_dtype": "fp32",
   "best_val_noisy_acc": 0.48623853211009177,
   "best_params": {
     "lr": 1.827226177606625e-05,
@@ -23,8 +24,8 @@
     "compute_capability": "8.0",
     "cpu_count": 12
   },
-  "total_tuning_runtime_sec": 1033.75,
-  "max_peak_vram_gb": 3.162,
+  "total_tuning_runtime_sec": 1071.61,
+  "max_peak_vram_gb": 2.771,
   "search_space": {
     "lr": {
       "type": "log_float",
@@ -66,8 +67,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 74.97,
-      "peak_vram_gb": 2.093
+      "runtime_sec": 75.23,
+      "peak_vram_gb": 1.844
     },
     {
       "trial_number": 1,
@@ -79,8 +80,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 49.92,
-      "peak_vram_gb": 3.162
+      "runtime_sec": 61.56,
+      "peak_vram_gb": 2.771
     },
     {
       "trial_number": 2,
@@ -92,8 +93,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 125.11,
-      "peak_vram_gb": 2.081
+      "runtime_sec": 123.4,
+      "peak_vram_gb": 1.839
     },
     {
       "trial_number": 3,
@@ -105,8 +106,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 125.9,
-      "peak_vram_gb": 2.077
+      "runtime_sec": 125.46,
+      "peak_vram_gb": 1.839
     },
     {
       "trial_number": 4,
@@ -118,8 +119,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 100.88,
-      "peak_vram_gb": 2.076
+      "runtime_sec": 101.57,
+      "peak_vram_gb": 1.837
     },
     {
       "trial_number": 5,
@@ -131,8 +132,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 103.78,
-      "peak_vram_gb": 2.08
+      "runtime_sec": 111.68,
+      "peak_vram_gb": 1.837
     },
     {
       "trial_number": 6,
@@ -144,8 +145,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 72.85,
-      "peak_vram_gb": 3.148
+      "runtime_sec": 91.77,
+      "peak_vram_gb": 2.77
     },
     {
       "trial_number": 7,
@@ -157,8 +158,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 127.79,
-      "peak_vram_gb": 2.08
+      "runtime_sec": 130.07,
+      "peak_vram_gb": 1.836
     },
     {
       "trial_number": 8,
@@ -170,8 +171,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 45.18,
-      "peak_vram_gb": 3.151
+      "runtime_sec": 53.36,
+      "peak_vram_gb": 2.77
     },
     {
       "trial_number": 9,
@@ -183,8 +184,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 101.81,
-      "peak_vram_gb": 2.081
+      "runtime_sec": 94.2,
+      "peak_vram_gb": 1.841
     },
     {
       "trial_number": 10,
@@ -196,8 +197,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 68.89,
-      "peak_vram_gb": 2.082
+      "runtime_sec": 69.51,
+      "peak_vram_gb": 1.834
     },
     {
       "trial_number": 11,
@@ -209,8 +210,8 @@
       },
       "val_noisy_acc": 0.48623853211009177,
       "best_epoch": 1,
-      "runtime_sec": 36.67,
-      "peak_vram_gb": 3.146
+      "runtime_sec": 33.8,
+      "peak_vram_gb": 2.769
     }
   ]
 }

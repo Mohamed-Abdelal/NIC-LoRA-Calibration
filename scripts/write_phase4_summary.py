@@ -36,12 +36,13 @@ def main() -> None:
         "",
         "## 1. Strict Integrity, Contamination & Compute Audit",
         "",
-        f"- **Tuned Optuna Studies:** `{c['actual_tune']}/{c['expected_tune']}` (`18` RoBERTa-base main + `2` DeBERTa-v3-small; `{c['total_tune_trials']}` total validation-only trials).",
-        f"- **Final Runs:** `{c['actual_final_total']}/{c['expected_final_total']}` (`380` main/ablation + `40` rank sweep + `30` DeBERTa; `{c['ood_imdb_runs']}` runs include IMDb OOD evaluation; `0` missing `logits.npz`).",
-        f"- **Contamination & Leakage Checks:** `0` missing files, `0` extra/stale Phase 2 files, `0` corrupt JSONs, `0` tuning test-set leakage violations (`test_set_accessed == False` on all 20 studies), `0` missing calibrators.",
-        f"- **CRITICAL AUDIT FINDING (DeBERTa-v3-small `bf16` NaN Divergence):**",
+        f"- **Tuned Optuna Studies:** `{c['actual_tune']}/{c['expected_tune']}` (`18` RoBERTa-base main + `3` DeBERTa-v3-small `fp32`; `{c['total_tune_trials']}` total validation-only trials).",
+        f"- **Final Runs:** `{c['actual_final_total']}/{c['expected_final_total']}` (`380` main/ablation + `40` rank sweep + `45` DeBERTa `fp32`; `{c['ood_imdb_runs']}` runs include IMDb OOD evaluation; `0` missing `logits.npz`).",
+        f"- **Contamination & Leakage Checks:** `0` missing files, `0` extra/stale Phase 2 files, `0` corrupt JSONs, `0` tuning test-set leakage violations (`test_set_accessed == False` on all `{c['actual_tune']}` studies), `0` missing calibrators.",
+        f"- **CRITICAL AUDIT FINDING (Upstream `transformers 5.x` `DebertaV2` CUDA `NaN` Bug):**",
         f"  - All **`420/420` RoBERTa-base runs** (`18/18` tuning studies + `380` main/ablation + `40` rank sweep + `210` OOD IMDb) have **`0` NaN/Inf values**.",
-        f"  - All **`30/30` `microsoft/deberta-v3-small` runs** (`sst2_deberta_fft_ce`, `sst2_deberta_lora_ce`) and their 2 tuning studies (`best_val_noisy_acc = 48.62%`, majority-class collapse) diverged to `train_loss = NaN` under A100 `bf16` due to DeBERTa-v3 disentangled attention numerical overflow in `bf16`. They are **explicitly excluded** from all RoBERTa tables/figures and flagged as `EXCLUDED (bf16 NaN)` in `table5_rq3_deberta.tex` pending an optional `fp32` re-run.",
+        f"  - Even after forcing pure **`fp32`** (`bf16: false`, verified `amp_dtype == 'fp32'` in every JSON), all **`45/45` `microsoft/deberta-v3-small` runs** (`sst2_deberta_fft_ce`, `sst2_deberta_lora_ce`, `sst2_deberta_lora_ls`) and their 3 tuning studies (`best_val_noisy_acc = 48.62%`) still produced `100% NaN` logits on A100 CUDA on Epoch 1.",
+        f"  - **Root cause verified directly in `transformers/models/deberta_v2/modeling_deberta_v2.py`:** `DebertaV2Encoder.get_attention_mask` zeroes entire attention rows for pad tokens (`extended_attention_mask * extended_attention_mask.squeeze(-2).unsqueeze(-1)`), and `DisentangledSelfAttention.forward` fills those all-zero rows with `torch.finfo(float32).min` (`-3.40e38`) before calling `nn.functional.softmax` (replacing legacy `XSoftmax`), triggering CUDA `NaN` propagation across 6 layers. All 45 DeBERTa runs are **explicitly excluded** from numeric claims and flagged transparently in `table5_rq3_deberta.tex`.",
         "",
         "### Exact Hardware Attribution & GPU-Hours",
         "",
@@ -93,13 +94,13 @@ def main() -> None:
         "",
         "---",
         "",
-        "## 3. Symmetric Training Baselines & RQ2 Ablation (`lora_rank_ls`) at `sym_0.2`, `sym_0.3`, `asym_0.3`",
+        "## 3. Symmetric Training Baselines & RQ2 Ablation (`lora_rank_ls`) at `clean`, `sym_0.2`, `sym_0.3`, `asym_0.3`",
         "",
         "| Dataset | Method | Noise | Acc (%) | Mem (%) | $\\hat{\\eta}$ | Uncal ECE | Van-TS ECE | Dir-$T_f^{-1}$ ECE | NIC-Sym ECE | NIC-Full ECE | NIC-Full NLL |",
         "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for ds_tag, ds_lbl in (("sst2", "SST-2"), ("agnews", "AG News")):
-        for noise in ("sym_0.2", "sym_0.3", "asym_0.3"):
+        for noise in ("clean", "sym_0.2", "sym_0.3", "asym_0.3"):
             for suf in ("fft_ce", "fft_ls", "fft_gce", "fft_fwd", "lora_ce", "lora_ls", "lora_gce", "lora_fwd", "lora_rank_ls"):
                 g = by[(f"{ds_tag}_{suf}", noise)]
                 tm = g["test_metrics"]
@@ -239,7 +240,7 @@ def main() -> None:
         "- **LaTeX Tables (`results/tables/`):** `table1_main_rq1.tex`, `table2_ablations_rq2.tex`, `table3_rq3_rank_sweep.tex`, `table4_rq3_ood_imdb.tex`, `table5_rq3_deberta.tex`, `table_sig_tests.tex`, `table_app_hparams.tex`, `table_app_compute.tex` (+ `significance_summary.json`, `compute_summary.json`).",
         "- **Vector PDF + 300-DPI PNG Figures (`results/figures/`):**",
         "  1. `fig1_reliability_diagrams.{pdf,png}` — 2×4 reliability diagrams (AG News `sym_0.3`: LoRA-CE & LoRA-RankLS across Uncal, Van-TS, NIC-Sym, Oracle-$T$).",
-        "  2. `fig2_rank_sign_flip.{pdf,png}` — RQ3 memorization & calibration bias across adapter capacity ($r\\in\\{1,4,8,16,64,\\text{Full}\\}$).",
+        "  2. `fig2_rank_sign_flip.{pdf,png}` — RQ3 monotonic memorization suppression & clean accuracy retention across adapter capacity ($r\\in\\{1,4,8,16,64,\\text{Full}\\}$).",
         "  3. `fig3_noise_sweep_ece.{pdf,png}` — Clean-test ECE vs. symmetric noise rate $\\eta\\in\\{0,10,20,30\\}\\%$ on SST-2 & AG News.",
         "  4. `fig4_anchor_error_and_asym.{pdf,png}` — Anchor Frobenius error $\\|\\hat{T}_{\\text{full}} - T_{\\text{true}}\\|_F$ by loss & asymmetric noise (`asym_0.3`) breakdown.",
         "  5. `fig5_ood_imdb_calibration.{pdf,png}` — SST-2 $\\to$ IMDb OOD calibration & accuracy under training label noise.",
@@ -248,7 +249,7 @@ def main() -> None:
         "",
         "## 8. Honest Limitations Revealed Directly by the Data",
         "",
-        "1. **Secondary backbone (`deberta-v3-small`) `bf16` overflow:** All 30 DeBERTa-v3-small runs diverged to `NaN` under A100 `bf16`. Clean secondary-backbone generalization requires an `fp32` re-run (`bf16: false`) before citing DeBERTa results in the paper.",
+        "1. **Secondary backbone (`deberta-v3-small`) upstream `transformers 5.x` CUDA NaN bug:** All 45 DeBERTa-v3-small runs produced `NaN` logits on A100 CUDA even in pure `fp32` due to `DebertaV2Encoder.get_attention_mask` + `torch.finfo(float32).min` masked softmax in `transformers 5.x`. Adding a clean second backbone requires switching to a non-DeBERTa encoder (e.g., `bert-base-uncased` or `electra-small-discriminator`).",
         "2. **Anchor over-sharpening on raw CE models:** Without label smoothing, 95th-percentile anchor points underestimate $\\eta$ by `0.05–0.09`, leaving a gap to `oracle_t` on CE models (closed when paired with LS / Rank-LS).",
         "3. **Incompatibility with noise-robust losses that already recover clean posteriors:** On GCE and Forward-corrected models, anchors saturate near `1.0` ($\\hat{T}\\to I$), so applying post-hoc noisy-validation scaling (both TS and NIC) hurts calibration.",
         "4. **Scalar temperature cannot invert asymmetric class-prior shift alone:** On raw CE under `asym_0.3`, full-matrix direct inversion (`direct_inv_full`) outperforms scalar `nic_full` (though `lora_rank_ls + nic_full` closes this gap on AG News to `2.37%` ECE).",
