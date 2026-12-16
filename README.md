@@ -1,6 +1,6 @@
 # Under-Confident Adapters, Over-Confident Full Models: Noise-Inverted Calibration for LoRA (NIC-LoRA)
 
-> Status: **Phase 2 complete + G4/Colab 1-tab bundle ready — Phase 3 executes on Google Colab (G4 / A100 / L4).**
+> Status: **Phase 3 (450 Colab A100 runs + 20 tuned studies) & Phase 4A (Audit, Tables, Significance Tests, Figures & Error Analysis) complete — awaiting approval before Phase 4B paper drafting.**
 
 ## Google Colab 1-Tab Execution (Phase 3)
 
@@ -60,9 +60,11 @@ python -m venv .venv
 | Run Colab Phase 3 (pilot / full_run in 1 tab) | `python scripts/run_phase3.py --stage full_run --local-workers auto --results-dir /content/drive/MyDrive/NIC_LoRA_Project/results` |
 | Tune one method (validation-only, 12 Optuna trials) | `.\.venv\Scripts\python.exe -m src.tune --config configs/sst2_lora_ce.yaml --n-trials 12` |
 | Train & evaluate one frozen-HP run | `.\.venv\Scripts\python.exe -m src.train --config configs/sst2_lora_ce.yaml --noise sym_0.2 --seed 42` |
-| Aggregate multi-seed results & significance tests | `.\.venv\Scripts\python.exe -m src.eval --results-root results/final --out results/final/aggregated_summary.json` |
-| Regenerate all LaTeX tables (`Table 1`, `Table 2`, `Appendix B`) | `.\.venv\Scripts\python.exe scripts/make_tables.py --results-root results/final --tuning-root results/tuning --out-dir results/tables` |
-| Regenerate all vector PDF figures (`Fig 1–3`) | `.\.venv\Scripts\python.exe scripts/make_figures.py --results-root results/final --out-dir results/figures` |
-| Extract RQ3 qualitative failure cases | `.\.venv\Scripts\python.exe scripts/error_analysis.py --run-dir results/final/sst2_lora_ce/sym_0.2/seed_42 --out results/error_analysis/sst2_lora_ce.json` |
+| Audit all Phase 3 JSON logs & GPU compute | `.\.venv\Scripts\python.exe scripts/audit_results.py` |
+| Aggregate multi-seed results & Holm-Bonferroni significance tests | `.\.venv\Scripts\python.exe -m src.eval --results-root results/final --out results/final/aggregated_summary.json` |
+| Regenerate all 8 LaTeX tables & compute/significance summaries | `.\.venv\Scripts\python.exe scripts/make_tables.py --results-root results/final --tuning-root results/tuning --out-dir results/tables` |
+| Regenerate all 5 vector PDF + 300-DPI PNG figures (`Fig 1–5`) | `.\.venv\Scripts\python.exe scripts/make_figures.py --results-root results/final --out-dir results/figures` |
+| Run deep Phase 4A quantitative & qualitative error analysis | `.\.venv\Scripts\python.exe scripts/phase4_error_analysis.py` |
+| Regenerate `results/PHASE4_ANALYSIS_SUMMARY.md` | `.\.venv\Scripts\python.exe scripts/write_phase4_summary.py` |
 | Compile named course paper (`paper/main.pdf`) | `Push-Location paper; pdflatex main; bibtex main; pdflatex main; pdflatex main; Pop-Location` |
 | Compile anonymous ARR paper (`paper/main_anon.pdf`) | `Push-Location paper; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; bibtex main_anon; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; pdflatex -jobname=main_anon "\def\BUILDANON{1}\input{main.tex}"; Pop-Location` |

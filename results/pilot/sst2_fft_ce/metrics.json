@@ -1,0 +1,207 @@
+{
+  "experiment_id": "sst2_fft_ce",
+  "dataset": "sst2",
+  "noise_name": "sym_0.2",
+  "seed": 42,
+  "test_set_accessed": false,
+  "amp_dtype": "torch.bfloat16",
+  "config": {
+    "experiment_id": "sst2_fft_ce",
+    "dataset": "sst2",
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "batch_size": 32,
+    "eval_batch_size": 64,
+    "epochs": 4,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "bf16": true,
+    "anchor_quantile": 0.95,
+    "noise_name": "sym_0.2",
+    "adapter_mode": "full_ft",
+    "loss_name": "ce",
+    "eval_ood_imdb": true,
+    "lr": 2e-05
+  },
+  "model_stats": {
+    "model_name": "roberta-base",
+    "adapter_mode": "full_ft",
+    "lora_r": null,
+    "lora_alpha": null,
+    "trainable_params": 124647170,
+    "total_params": 124647170,
+    "trainable_pct": 100.0
+  },
+  "device_info": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "bf16_supported": true,
+    "total_vram_gb": 85.09,
+    "compute_capability": "8.0",
+    "cpu_count": 12
+  },
+  "best_epoch": 2,
+  "best_val_noisy_acc": 0.7591743119266054,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.63094,
+      "val_noisy_acc": 0.74885
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.53805,
+      "val_noisy_acc": 0.75917
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.48892,
+      "val_noisy_acc": 0.75459
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.44618,
+      "val_noisy_acc": 0.75917
+    }
+  ],
+  "memorization": {
+    "noise_memorization_rate": 0.17006802721088435,
+    "corrupted_clean_acc": 0.8299319727891157,
+    "clean_train_acc": 0.960078768349445,
+    "train_noisy_acc": 0.8088001157909972,
+    "train_clean_acc": 0.9351570415400202,
+    "n_corrupted": 1323
+  },
+  "val_pilot_calibration": {
+    "diagnostics": {
+      "anchor_quantile": 0.95,
+      "eta_hat_anchor": 0.14463619399768146,
+      "T_hat_sym": [
+        [
+          0.8553638060023185,
+          0.14463619399768146
+        ],
+        [
+          0.14463619399768146,
+          0.8553638060023185
+        ]
+      ],
+      "T_hat_full": [
+        [
+          0.8525213884360748,
+          0.14747861156392525
+        ],
+        [
+          0.14179377643143776,
+          0.8582062235685621
+        ]
+      ],
+      "tau_vanilla_ts": 1.2361007152491736,
+      "tau_nic_sym": 0.7625849322000346,
+      "tau_nic_full": 0.7635984736481848,
+      "tau_joint_trans_ts": 1.236101208893027,
+      "eta_hat_joint_trans_ts": 0.0,
+      "true_eta": 0.19999999999999996,
+      "abs_eta_error_anchor": 0.055363806002318494,
+      "abs_eta_error_joint": 0.19999999999999996,
+      "T_frobenius_error_sym": 0.11072761200463704,
+      "T_frobenius_error_full": 0.11087344772637399,
+      "tau_oracle_t": 0.5661144276936328,
+      "tau_oracle_clean_ts": 0.547789148078746
+    },
+    "methods": {
+      "uncal": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.15222278286780222,
+        "adaptive_ece_15": 0.1385800511225882,
+        "nll": 0.2903250411908202,
+        "brier": 0.14392628160867166,
+        "mean_conf": 0.7971997653911734,
+        "signed_gap": -0.1385800511225881
+      },
+      "vanilla_ts": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.183818524477485,
+        "adaptive_ece_15": 0.18250208180604915,
+        "nll": 0.3350863953791017,
+        "brier": 0.17312451114803407,
+        "mean_conf": 0.7532777347077123,
+        "signed_gap": -0.1825020818060492
+      },
+      "joint_trans_ts": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.18381859915913834,
+        "adaptive_ece_15": 0.18250215878604956,
+        "nll": 0.33508647786576434,
+        "brier": 0.1731245692293271,
+        "mean_conf": 0.7532776577277119,
+        "signed_gap": -0.18250215878604958
+      },
+      "direct_inv_sym": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.03581482540798136,
+        "adaptive_ece_15": 0.03833219020485886,
+        "nll": 0.19887114579069187,
+        "brier": 0.1043919663915004,
+        "mean_conf": 0.9176762633580791,
+        "signed_gap": -0.01810355315568246
+      },
+      "direct_inv_full": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.03918752221946858,
+        "adaptive_ece_15": 0.038523792359471024,
+        "nll": 0.20192109943802364,
+        "brier": 0.10477335435440822,
+        "mean_conf": 0.9179278616996124,
+        "signed_gap": -0.01785195481414914
+      },
+      "nic_sym": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.08902554219988848,
+        "adaptive_ece_15": 0.08319001941173657,
+        "nll": 0.24032307297520522,
+        "brier": 0.11804668723272244,
+        "mean_conf": 0.85411714228777,
+        "signed_gap": -0.0816626742259915
+      },
+      "nic_full": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.08925094567323347,
+        "adaptive_ece_15": 0.08342378132137011,
+        "nll": 0.24053603172419344,
+        "brier": 0.11813791216316283,
+        "mean_conf": 0.8538457816045866,
+        "signed_gap": -0.08193403490917495
+      },
+      "oracle_t": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.047163273439168416,
+        "adaptive_ece_15": 0.044238744187692254,
+        "nll": 0.20402003781741518,
+        "brier": 0.10598934675809246,
+        "mean_conf": 0.9100556225987888,
+        "signed_gap": -0.025724193914972715
+      },
+      "oracle_clean_ts": {
+        "accuracy": 0.9357798165137615,
+        "macro_f1": 0.935693215339233,
+        "ece_15": 0.044960296687613976,
+        "adaptive_ece_15": 0.04475365409270565,
+        "nll": 0.20161924419353125,
+        "brier": 0.10556161882300294,
+        "mean_conf": 0.9154413912827732,
+        "signed_gap": -0.020338425230988277
+      }
+    }
+  },
+  "runtime_sec": 46.72,
+  "peak_vram_gb": 3.442
+}

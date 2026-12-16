@@ -1,0 +1,104 @@
+{
+  "full_ft": {
+    "lr": {
+      "type": "log_float",
+      "low": 1e-05,
+      "high": 5e-05
+    },
+    "weight_decay": {
+      "type": "categorical",
+      "choices": [
+        0.0,
+        0.01,
+        0.1
+      ]
+    },
+    "epochs": {
+      "type": "categorical",
+      "choices": [
+        3,
+        4,
+        5
+      ]
+    },
+    "batch_size": {
+      "type": "categorical",
+      "choices": [
+        16,
+        32
+      ]
+    }
+  },
+  "lora": {
+    "lr": {
+      "type": "log_float",
+      "low": 5e-05,
+      "high": 0.001
+    },
+    "weight_decay": {
+      "type": "categorical",
+      "choices": [
+        0.0,
+        0.01,
+        0.1
+      ]
+    },
+    "epochs": {
+      "type": "categorical",
+      "choices": [
+        3,
+        4,
+        5
+      ]
+    },
+    "batch_size": {
+      "type": "categorical",
+      "choices": [
+        16,
+        32
+      ]
+    }
+  },
+  "loss_specific": {
+    "ls": {
+      "label_smoothing": {
+        "type": "categorical",
+        "choices": [
+          0.05,
+          0.1,
+          0.2
+        ]
+      }
+    },
+    "rank_ls": {
+      "label_smoothing": {
+        "type": "categorical",
+        "choices": [
+          0.05,
+          0.1,
+          0.2
+        ]
+      }
+    },
+    "gce": {
+      "gce_q": {
+        "type": "categorical",
+        "choices": [
+          0.4,
+          0.7,
+          0.9
+        ]
+      }
+    },
+    "forward": {
+      "anchor_quantile": {
+        "type": "categorical",
+        "choices": [
+          0.9,
+          0.95,
+          0.97
+        ]
+      }
+    }
+  }
+}

@@ -18,11 +18,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
 from datasets import load_dataset
 from sklearn.model_selection import StratifiedShuffleSplit
-from torch.utils.data import TensorDataset
-from transformers import PreTrainedTokenizerBase
 
 from src.utils import save_json
 
@@ -432,9 +429,12 @@ def load_ood_imdb_test(
 def tokenize_to_tensor_dataset(
     texts: list[str],
     labels: np.ndarray,
-    tokenizer: PreTrainedTokenizerBase,
+    tokenizer,
     max_length: int = 128,
-) -> TensorDataset:
+):
+    import torch
+    from torch.utils.data import TensorDataset
+
     enc = tokenizer(
         texts,
         truncation=True,

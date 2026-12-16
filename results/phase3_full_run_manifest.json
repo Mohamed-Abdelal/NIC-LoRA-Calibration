@@ -1,0 +1,48 @@
+{
+  "stage": "full_run",
+  "device_info": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "bf16_supported": true,
+    "total_vram_gb": 42.41,
+    "compute_capability": "8.0",
+    "cpu_count": 12
+  },
+  "workers": 3,
+  "summaries": [
+    {
+      "stage": "tune",
+      "total": 18,
+      "skipped": 18,
+      "ran": 0,
+      "failed": []
+    },
+    {
+      "stage": "train",
+      "total": 380,
+      "skipped": 163,
+      "ran": 217,
+      "oom_retried": 0,
+      "failed": [],
+      "wall_sec": 9950.76
+    },
+    {
+      "stage": "rq3_tune_deberta",
+      "total": 2,
+      "skipped": 0,
+      "ran": 2,
+      "oom_retried": 0,
+      "failed": [],
+      "wall_sec": 1075.17
+    },
+    {
+      "stage": "rq3",
+      "total": 70,
+      "skipped": 0,
+      "ran": 70,
+      "oom_retried": 0,
+      "failed": [],
+      "wall_sec": 4250.35
+    }
+  ]
+}

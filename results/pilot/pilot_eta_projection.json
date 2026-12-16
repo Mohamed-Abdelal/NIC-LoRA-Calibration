@@ -1,0 +1,10 @@
+{
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "vram_gb": 85.09,
+  "workers": 4,
+  "measured_sst2_4ep_sec": 46.12,
+  "projected_agnews_4ep_sec": 117.62,
+  "projected_full_run_serial_gpu_hours": 13.84,
+  "projected_full_run_wall_minutes": 253.2,
+  "projected_full_run_wall_hours": 4.22
+}

@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 from scipy.optimize import minimize, minimize_scalar
-from scipy.stats import ttest_rel
+from scipy.stats import ttest_rel, wilcoxon
 from sklearn.metrics import f1_score
 
 
@@ -336,13 +336,28 @@ def evaluate_all_calibrators(
     return results
 
 
+def holm_bonferroni_adjust(pvalues: dict[str, float]) -> dict[str, float]:
+    """Step-down Holm-Bonferroni FWER adjustment across a family of named p-values."""
+    if not pvalues:
+        return {}
+    items = sorted(pvalues.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adjusted: dict[str, float] = {}
+    running_max = 0.0
+    for rank, (name, p) in enumerate(items):
+        adj = min(1.0, (m - rank) * float(p))
+        running_max = max(running_max, adj)
+        adjusted[name] = float(running_max)
+    return adjusted
+
+
 def paired_significance_test(
     values_a: list[float] | np.ndarray,
     values_b: list[float] | np.ndarray,
     n_bootstrap: int = 10000,
     seed: int = 42,
 ) -> dict[str, float]:
-    """Paired t-test and paired bootstrap test for mean(a - b) != 0 across matched seeds."""
+    """Paired t-test, Wilcoxon signed-rank test, Cohen's d_z, and paired bootstrap CI for mean(a - b)."""
     a = np.asarray(values_a, dtype=np.float64)
     b = np.asarray(values_b, dtype=np.float64)
     if a.shape != b.shape or len(a) < 2:
@@ -353,9 +368,17 @@ def paired_significance_test(
 
     if np.allclose(diff, 0.0):
         t_stat, t_p = 0.0, 1.0
+        w_stat, w_p = 0.0, 1.0
+        cohens_dz = 0.0
     else:
         res = ttest_rel(a, b)
         t_stat, t_p = float(res.statistic), float(res.pvalue)
+        try:
+            wres = wilcoxon(diff, alternative="two-sided", zero_method="wilcox")
+            w_stat, w_p = float(wres.statistic), float(wres.pvalue)
+        except ValueError:
+            w_stat, w_p = 0.0, 1.0
+        cohens_dz = float(mean_diff / std_diff) if std_diff > 1e-12 else float(np.sign(mean_diff) * 1e6)
 
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(diff), size=(n_bootstrap, len(diff)))
@@ -368,8 +391,11 @@ def paired_significance_test(
         "n": int(len(diff)),
         "mean_diff": mean_diff,
         "std_diff": std_diff,
+        "cohens_dz": cohens_dz,
         "t_stat": t_stat,
         "t_pvalue": t_p,
+        "wilcoxon_stat": w_stat,
+        "wilcoxon_pvalue": w_p,
         "boot_pvalue": boot_p,
         "ci95_lo": ci_lo,
         "ci95_hi": ci_hi,

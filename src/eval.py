@@ -1,6 +1,10 @@
 """Aggregate multi-seed experiment JSON logs and run paired statistical significance tests.
 
 Reads exclusively from executed run logs (`results/final/**/metrics.json`); zero hardcoded values.
+Computes paired t-test, Wilcoxon signed-rank, Cohen's d_z, 95% paired bootstrap CIs, and
+Holm-Bonferroni adjusted p-values for BOTH `nic_sym` and `nic_full` against all 6 comparators
+(`uncal`, `vanilla_ts`, `joint_trans_ts`, `direct_inv_sym`, `direct_inv_full`, `oracle_t`)
+across ECE-15, Adaptive ECE-15, NLL, Brier, and Accuracy.
 
 Usage:
   python -m src.eval --results-root results/final --out results/final/aggregated_summary.json
@@ -15,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from src.calibration import paired_significance_test
+from src.calibration import holm_bonferroni_adjust, paired_significance_test
 from src.utils import save_json
 
 METRIC_KEYS = [
@@ -28,6 +32,23 @@ METRIC_KEYS = [
     "mean_conf",
     "signed_gap",
 ]
+
+SIG_TARGETS = ("nic_sym", "nic_full")
+SIG_COMPARATORS = ("uncal", "vanilla_ts", "joint_trans_ts", "direct_inv_sym", "direct_inv_full", "oracle_t")
+SIG_METRICS = ("ece_15", "adaptive_ece_15", "nll", "brier", "accuracy")
+
+DIAG_KEYS = (
+    "eta_hat_anchor",
+    "abs_eta_error_anchor",
+    "abs_eta_error_joint",
+    "T_frobenius_error_sym",
+    "T_frobenius_error_full",
+    "tau_vanilla_ts",
+    "tau_nic_sym",
+    "tau_nic_full",
+    "tau_joint_trans_ts",
+    "tau_oracle_t",
+)
 
 
 def load_all_runs(results_root: str | Path) -> list[dict[str, Any]]:
@@ -45,8 +66,50 @@ def load_all_runs(results_root: str | Path) -> list[dict[str, Any]]:
     return runs
 
 
+def _mean_std(vals: list[float]) -> dict[str, float]:
+    arr = np.asarray(vals, dtype=np.float64)
+    return {
+        "mean": float(arr.mean()),
+        "std": float(arr.std(ddof=1)) if len(arr) > 1 else 0.0,
+        "n": int(len(arr)),
+    }
+
+
+def _compute_sig_block(items: list[dict[str, Any]], block_key: str) -> dict[str, Any]:
+    if len(items) < 2:
+        return {}
+    cal_methods = set(items[0][block_key]["methods"].keys())
+    sig_out: dict[str, Any] = {}
+    for target in SIG_TARGETS:
+        if target not in cal_methods:
+            continue
+        comps = [c for c in SIG_COMPARATORS if c in cal_methods and c != target]
+        for mk in SIG_METRICS:
+            raw_tests: dict[str, dict[str, float]] = {}
+            t_pvals: dict[str, float] = {}
+            w_pvals: dict[str, float] = {}
+            b_pvals: dict[str, float] = {}
+            for comp in comps:
+                va = [float(x[block_key]["methods"][target][mk]) for x in items]
+                vb = [float(x[block_key]["methods"][comp][mk]) for x in items]
+                st = paired_significance_test(va, vb)
+                raw_tests[comp] = st
+                t_pvals[comp] = st["t_pvalue"]
+                w_pvals[comp] = st["wilcoxon_pvalue"]
+                b_pvals[comp] = st["boot_pvalue"]
+            t_adj = holm_bonferroni_adjust(t_pvals)
+            w_adj = holm_bonferroni_adjust(w_pvals)
+            b_adj = holm_bonferroni_adjust(b_pvals)
+            for comp, st in raw_tests.items():
+                st["t_pvalue_holm"] = t_adj[comp]
+                st["wilcoxon_pvalue_holm"] = w_adj[comp]
+                st["boot_pvalue_holm"] = b_adj[comp]
+                sig_out.setdefault(f"{target}_vs_{comp}", {})[mk] = st
+    return sig_out
+
+
 def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Group runs by (experiment_id, dataset, noise_name) and compute mean ± std over seeds."""
+    """Group runs by (experiment_id, dataset, noise_name) and compute mean ± std + significance."""
     grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     gpu_seconds: dict[str, float] = defaultdict(float)
 
@@ -68,46 +131,36 @@ def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
         cal_methods = sorted(items[0]["test_calibration"]["methods"].keys())
         cal_agg: dict[str, dict[str, dict[str, float]]] = {}
         for cm in cal_methods:
-            cal_agg[cm] = {}
-            for mk in METRIC_KEYS:
-                vals = np.array([float(x["test_calibration"]["methods"][cm][mk]) for x in items], dtype=np.float64)
-                cal_agg[cm][mk] = {
-                    "mean": float(vals.mean()),
-                    "std": float(vals.std(ddof=1)) if len(vals) > 1 else 0.0,
-                    "n": int(len(vals)),
-                }
+            cal_agg[cm] = {
+                mk: _mean_std([float(x["test_calibration"]["methods"][cm][mk]) for x in items])
+                for mk in METRIC_KEYS
+            }
 
-        sig_tests: dict[str, Any] = {}
-        if len(items) >= 2 and "nic_sym" in cal_methods:
-            for comp in ("uncal", "vanilla_ts", "direct_inv_sym", "joint_trans_ts"):
-                if comp not in cal_methods:
-                    continue
-                sig_tests[f"nic_sym_vs_{comp}"] = {}
-                for mk in ("ece_15", "adaptive_ece_15", "nll", "brier", "accuracy"):
-                    va = [float(x["test_calibration"]["methods"]["nic_sym"][mk]) for x in items]
-                    vb = [float(x["test_calibration"]["methods"][comp][mk]) for x in items]
-                    sig_tests[f"nic_sym_vs_{comp}"][mk] = paired_significance_test(va, vb)
+        sig_tests = _compute_sig_block(items, "test_calibration")
 
-        mem_vals = np.array([float(x["memorization"]["noise_memorization_rate"]) for x in items], dtype=np.float64)
-        eta_err_vals = np.array(
-            [float(x["test_calibration"]["diagnostics"].get("abs_eta_error_anchor", 0.0)) for x in items],
-            dtype=np.float64,
-        )
+        mem_vals = [float(x["memorization"]["noise_memorization_rate"]) for x in items]
+        clean_tr_vals = [float(x["memorization"]["clean_train_acc"]) for x in items]
+        diag_agg = {}
+        for dk in DIAG_KEYS:
+            vals = [
+                float(x["test_calibration"]["diagnostics"][dk])
+                for x in items
+                if dk in x["test_calibration"]["diagnostics"]
+            ]
+            if vals:
+                diag_agg[dk] = _mean_std(vals)
 
         ood_agg: dict[str, Any] | None = None
+        ood_sig: dict[str, Any] | None = None
         if all("ood_imdb_calibration" in x for x in items):
-            ood_agg = {}
-            for cm in cal_methods:
-                ood_agg[cm] = {}
-                for mk in METRIC_KEYS:
-                    vals = np.array(
-                        [float(x["ood_imdb_calibration"]["methods"][cm][mk]) for x in items], dtype=np.float64
-                    )
-                    ood_agg[cm][mk] = {
-                        "mean": float(vals.mean()),
-                        "std": float(vals.std(ddof=1)) if len(vals) > 1 else 0.0,
-                        "n": int(len(vals)),
-                    }
+            ood_agg = {
+                cm: {
+                    mk: _mean_std([float(x["ood_imdb_calibration"]["methods"][cm][mk]) for x in items])
+                    for mk in METRIC_KEYS
+                }
+                for cm in cal_methods
+            }
+            ood_sig = _compute_sig_block(items, "ood_imdb_calibration")
 
         groups_out.append({
             "experiment_id": exp_id,
@@ -117,21 +170,20 @@ def aggregate_runs(runs: list[dict[str, Any]]) -> dict[str, Any]:
             "lora_r": items[0]["model_stats"]["lora_r"],
             "loss_name": items[0]["config"].get("loss_name", "ce"),
             "model_name": items[0]["model_stats"]["model_name"],
+            "trainable_params": int(items[0]["model_stats"]["trainable_params"]),
+            "total_params": int(items[0]["model_stats"]["total_params"]),
             "seeds": seeds,
             "n_seeds": len(seeds),
-            "memorization_rate": {
-                "mean": float(mem_vals.mean()),
-                "std": float(mem_vals.std(ddof=1)) if len(mem_vals) > 1 else 0.0,
-            },
-            "abs_eta_error_anchor": {
-                "mean": float(eta_err_vals.mean()),
-                "std": float(eta_err_vals.std(ddof=1)) if len(eta_err_vals) > 1 else 0.0,
-            },
+            "memorization_rate": _mean_std(mem_vals),
+            "clean_train_acc": _mean_std(clean_tr_vals),
+            "abs_eta_error_anchor": diag_agg.get("abs_eta_error_anchor", {"mean": 0.0, "std": 0.0, "n": len(items)}),
+            "diagnostics": diag_agg,
             "mean_runtime_sec": float(np.mean([float(x.get("runtime_sec", 0.0)) for x in items])),
             "max_peak_vram_gb": float(np.max([float(x.get("peak_vram_gb", 0.0)) for x in items])),
             "test_metrics": cal_agg,
             "ood_imdb_metrics": ood_agg,
             "paired_significance": sig_tests,
+            "ood_paired_significance": ood_sig,
         })
 
     return {

@@ -1,4 +1,8 @@
-"""Shared utilities: deterministic seeding, Blackwell/Ampere speedups, atomic fsync JSON/CSV I/O."""
+"""Shared utilities: deterministic seeding, Blackwell/Ampere speedups, atomic fsync JSON/CSV I/O.
+
+Note: PyTorch is imported lazily inside GPU/seeding functions so CPU-only analysis scripts
+(`src/eval.py`, `scripts/make_tables.py`, `scripts/make_figures.py`) start instantaneously.
+"""
 from __future__ import annotations
 
 import csv
@@ -10,12 +14,13 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
 import yaml
 
 
 def seed_everything(seed: int, deterministic_cudnn: bool = True) -> None:
     """Fix all Python, NumPy, and PyTorch RNG seeds for reproducibility."""
+    import torch
+
     os.environ["PYTHONHASHSEED"] = str(seed)
     random.seed(seed)
     np.random.seed(seed)
@@ -30,6 +35,8 @@ def seed_everything(seed: int, deterministic_cudnn: bool = True) -> None:
 
 def enable_gpu_speedups() -> None:
     """Enable Blackwell/Ampere TF32 tensor-core speedups safely."""
+    import torch
+
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     if torch.cuda.is_available():
         torch.backends.cuda.matmul.allow_tf32 = True
@@ -37,8 +44,10 @@ def enable_gpu_speedups() -> None:
         torch.set_float32_matmul_precision("high")
 
 
-def select_amp_dtype(prefer_amp: bool = True) -> torch.dtype | None:
+def select_amp_dtype(prefer_amp: bool = True):
     """Auto-select bf16 on Blackwell/Ampere/Ada (G4/A100/L4), fp16 fallback on older GPUs (T4)."""
+    import torch
+
     if not prefer_amp or not torch.cuda.is_available():
         return None
     if torch.cuda.is_bf16_supported():
@@ -96,6 +105,8 @@ def append_csv_row(row: dict[str, Any], path: str | Path) -> Path:
 
 
 def get_device_info() -> dict[str, Any]:
+    import torch
+
     if torch.cuda.is_available():
         props = torch.cuda.get_device_properties(0)
         return {

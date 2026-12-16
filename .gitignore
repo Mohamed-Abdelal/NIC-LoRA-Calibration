@@ -31,9 +31,10 @@ runs/
 !data/splits/
 !data/splits/**
 
-# Per-step heavy logs (summaries in results/ ARE committed)
+# Per-step heavy logs & binary logits (JSON summaries, tables, and figures in results/ ARE committed)
 results/**/tmp/
 results/**/*.log.gz
+results/final/**/logits.npz
 
 # --- LaTeX build artefacts ---
 *.aux
@@ -68,7 +69,8 @@ desktop.ini
 /scratch/
 *_extracted.txt
 
-# --- Virtual environment & upload bundles ---
+# --- Virtual environment & upload bundles & local backups ---
 .venv/
 dist/
+results_phase2_backup/
 

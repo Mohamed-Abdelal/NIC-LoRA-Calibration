@@ -1,0 +1,210 @@
+{
+  "experiment_id": "sst2_lora_ce",
+  "dataset": "sst2",
+  "noise_name": "sym_0.2",
+  "seed": 42,
+  "test_set_accessed": false,
+  "amp_dtype": "torch.bfloat16",
+  "config": {
+    "experiment_id": "sst2_lora_ce",
+    "dataset": "sst2",
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "batch_size": 32,
+    "eval_batch_size": 64,
+    "epochs": 4,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "bf16": true,
+    "anchor_quantile": 0.95,
+    "noise_name": "sym_0.2",
+    "adapter_mode": "lora",
+    "loss_name": "ce",
+    "eval_ood_imdb": true,
+    "lr": 0.0003,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05
+  },
+  "model_stats": {
+    "model_name": "roberta-base",
+    "adapter_mode": "lora",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "trainable_params": 887042,
+    "total_params": 125534212,
+    "trainable_pct": 0.7066
+  },
+  "device_info": {
+    "device": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "bf16_supported": true,
+    "total_vram_gb": 85.09,
+    "compute_capability": "8.0",
+    "cpu_count": 12
+  },
+  "best_epoch": 3,
+  "best_val_noisy_acc": 0.7545871559633027,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.63703,
+      "val_noisy_acc": 0.75115
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.56442,
+      "val_noisy_acc": 0.74771
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.54491,
+      "val_noisy_acc": 0.75459
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.52897,
+      "val_noisy_acc": 0.75
+    }
+  ],
+  "memorization": {
+    "noise_memorization_rate": 0.10052910052910052,
+    "corrupted_clean_acc": 0.8994708994708994,
+    "clean_train_acc": 0.9355531686358755,
+    "train_noisy_acc": 0.7756549428281951,
+    "train_clean_acc": 0.9286437979447097,
+    "n_corrupted": 1323
+  },
+  "val_pilot_calibration": {
+    "diagnostics": {
+      "anchor_quantile": 0.95,
+      "eta_hat_anchor": 0.15060394848309588,
+      "T_hat_sym": [
+        [
+          0.8493960515169041,
+          0.15060394848309588
+        ],
+        [
+          0.15060394848309588,
+          0.8493960515169041
+        ]
+      ],
+      "T_hat_full": [
+        [
+          0.8501111792565008,
+          0.14988882074349924
+        ],
+        [
+          0.15131907622269256,
+          0.8486809237773074
+        ]
+      ],
+      "tau_vanilla_ts": 1.0253715427585253,
+      "tau_nic_sym": 0.5840288521673654,
+      "tau_nic_full": 0.5833698182857744,
+      "tau_joint_trans_ts": 0.8273011238178193,
+      "eta_hat_joint_trans_ts": 0.06923141346762733,
+      "true_eta": 0.19999999999999996,
+      "abs_eta_error_anchor": 0.04939605151690407,
+      "abs_eta_error_joint": 0.1307685865323726,
+      "T_frobenius_error_sym": 0.0987921030338082,
+      "T_frobenius_error_full": 0.09880245570115317,
+      "tau_oracle_t": 0.44319031120846863,
+      "tau_oracle_clean_ts": 0.42568720137396665
+    },
+    "methods": {
+      "uncal": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.16677036759596847,
+        "adaptive_ece_15": 0.16026583156428031,
+        "nll": 0.32706675189522433,
+        "brier": 0.17094524731563315,
+        "mean_conf": 0.7649069805446466,
+        "signed_gap": -0.15940494606085798
+      },
+      "vanilla_ts": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.17176068202151065,
+        "adaptive_ece_15": 0.16502636403690488,
+        "nll": 0.33220801431407193,
+        "brier": 0.17435735443232678,
+        "mean_conf": 0.7599046925849072,
+        "signed_gap": -0.16440723402059731
+      },
+      "joint_trans_ts": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.13458495152633004,
+        "adaptive_ece_15": 0.12369878614015094,
+        "nll": 0.2896519510334385,
+        "brier": 0.14815032625771685,
+        "mean_conf": 0.8034930628079029,
+        "signed_gap": -0.12081886379760165
+      },
+      "direct_inv_sym": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.0542907590651111,
+        "adaptive_ece_15": 0.05098757230351793,
+        "nll": 0.22558177304945443,
+        "brier": 0.12208405141940307,
+        "mean_conf": 0.8785108191879121,
+        "signed_gap": -0.04580110741759247
+      },
+      "direct_inv_full": {
+        "accuracy": 0.9220183486238532,
+        "macro_f1": 0.9220167076994297,
+        "ece_15": 0.056585042565607896,
+        "adaptive_ece_15": 0.05326307824507581,
+        "nll": 0.2255998533132174,
+        "brier": 0.12213090885848707,
+        "mean_conf": 0.8785007248895974,
+        "signed_gap": -0.04351762373425583
+      },
+      "nic_sym": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.06982975793820335,
+        "adaptive_ece_15": 0.0601569869285518,
+        "nll": 0.23474574476007523,
+        "brier": 0.12292647400247567,
+        "mean_conf": 0.8724881092896641,
+        "signed_gap": -0.051823817315840404
+      },
+      "nic_full": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.06963271335882412,
+        "adaptive_ece_15": 0.059997951147185015,
+        "nll": 0.23461095154843978,
+        "brier": 0.12288087525189548,
+        "mean_conf": 0.8726962831850543,
+        "signed_gap": -0.05161564342045022
+      },
+      "oracle_t": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.03502499794119657,
+        "adaptive_ece_15": 0.04237941012475968,
+        "nll": 0.21280034994144983,
+        "brier": 0.11757531618716617,
+        "mean_conf": 0.9180471423589316,
+        "signed_gap": -0.006264784246572952
+      },
+      "oracle_clean_ts": {
+        "accuracy": 0.9243119266055045,
+        "macro_f1": 0.9243083430218795,
+        "ece_15": 0.03219711282926772,
+        "adaptive_ece_15": 0.042618066149798586,
+        "nll": 0.2116079881638712,
+        "brier": 0.11759931401908408,
+        "mean_conf": 0.923668570380773,
+        "signed_gap": -0.0006433562247315505
+      }
+    }
+  },
+  "runtime_sec": 45.53,
+  "peak_vram_gb": 2.035
+}
