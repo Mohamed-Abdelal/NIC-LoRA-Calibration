@@ -1,23 +1,411 @@
 \section{Reproducibility Checklist}
 \label{app:repro}
-All 10 items (Claims, Limitations, Theory, Experimental details, Statistical reporting, Compute, Code and data, Licences, Broader impact, LLM use) will be completed with exact justifications in Phase~4.
 
-\section{Hyperparameters and Search Spaces}
+\begin{enumerate}
+  \item \textbf{Claims:} Every empirical claim in the Abstract, Introduction, Results, and Conclusion is grounded verbatim in executed 5-seed logs saved under \texttt{results/}, with honest boundaries documented for raw CE anchor bias, Direct-$T_f^{-1}$ trade-offs, GCE/Forward incompatibility, and the absence of a confidence sign flip under early stopping.
+  \item \textbf{Limitations:} The Limitations section details six explicit limitations (synthetic noise, encoder scale, CE anchor over-sharpening / clean LS inflation, GCE/Forward incompatibility, scalar $\tau^\star$ vs.\ asymmetric prior shift, and upstream \texttt{DebertaV2} \texttt{transformers 5.x} CUDA NaN exclusion).
+  \item \textbf{Theory:} Propositions~\ref{prop:selection} and~\ref{prop:underconf} state all assumptions explicitly ($\eta < \frac{K-1}{K}$, class-conditional symmetric $T$) and are proved in full in Appendix~\ref{app:proofs}.
+  \item \textbf{Experimental details:} Frozen zero-overlap split indices (\texttt{data/splits/}), exact noise matrices, equal Optuna TPE trial budgets (12 trials SST-2, 8 trials AG~News; \texttt{allow\_test=False}), and all 21 winning hyperparameter configurations are provided in Section~\ref{sec:setup} and Appendix~\ref{app:hparams}.
+  \item \textbf{Statistical reporting:} Every final condition is evaluated across 5 fixed seeds (\texttt{42..46}) reporting $\text{mean}\pm\text{std}$; 2,700 paired tests (paired $t$-test with Holm--Bonferroni correction across 6 comparators, Cohen's $d_z$, 95\% paired bootstrap CIs, and Wilcoxon signed-rank) are archived in \texttt{results/\allowbreak tables/\allowbreak significance\_summary.json} and summarized in Table~\ref{tab:app_sig}.
+  \item \textbf{Compute:} Exact measured runtime and peak VRAM for every tuning study and run are logged automatically; total compute is 42.68 A100 GPU-hours (Table~\ref{tab:compute_app}).
+  \item \textbf{Code and data:} Complete modular PyTorch source (\texttt{src/}), YAML configs (\texttt{configs/}), frozen splits (\texttt{data/splits/}), pinned environments (\texttt{requirements.txt}, \texttt{requirements-colab.txt}), 13 automated \texttt{pytest} verification tests, and one-command table/figure scripts (\texttt{scripts/make\_tables.py}, \texttt{scripts/make\_figures.py}) are included in the repository.
+  \item \textbf{Licenses:} SST-2 (research / SetFit redistribution), AG~News (non-commercial research), IMDb (non-commercial research), \texttt{roberta-base} (MIT), and \texttt{bert-base-uncased} (Apache-2.0) are used strictly within their research terms.
+  \item \textbf{Broader impact:} Calibrated uncertainty estimation and safe deployment boundaries are addressed in the Ethical Considerations section.
+  \item \textbf{LLM use:} Disclosed transparently in the LLM-Use Statement and tracked in \texttt{docs/LLM\_USE\_LOG.md}.
+\end{enumerate}
+
+\section{Hyperparameters, Search Spaces, and Compute}
 \label{app:hparams}
-Auto-generated from \texttt{results/tuning/} after Phase~3 validation tuning.
+
+Every training method was tuned via Optuna TPE maximizing noisy-validation accuracy at \texttt{sym\_0.2} (seed 100, \texttt{allow\_test=False}):
+\begin{itemize}
+  \item \textbf{Full FT:} $\text{lr}\in[10^{-5}, 5{\times}10^{-5}]$ (log-uniform), $\text{wd}\in\{0,0.01,0.1\}$, epochs $\in\{3,4,5\}$, batch size $\in\{16,32\}$.
+  \item \textbf{LoRA ($r{=}8, \alpha{=}16$):} $\text{lr}\in[5{\times}10^{-5}, 10^{-3}]$ (log-uniform), same wd, epochs, and batch size grids.
+  \item \textbf{Loss-specific:} LS/Rank-LS $\varepsilon_0 \in \{0.05, 0.1, 0.2\}$; GCE $q \in \{0.4, 0.7, 0.9\}$; Forward anchor quantile $\rho \in \{0.90, 0.95, 0.97\}$.
+\end{itemize}
+
+Table~\ref{tab:hparams_app} reports all 21 selected hyperparameter configurations, and Table~\ref{tab:compute_app} reports exact measured A100 GPU-hours.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrl}
+\toprule
+Dataset & Method & Trials & Best LR & WD & Ep/BS & Extra HP & Val Noisy Acc \\
+\midrule
+ag\_news & agnews\_fft\_ce & 8 & 2.90e-05 & 0.1 & 4/16 & -- & 73.85\% \\
+ag\_news & agnews\_fft\_fwd & 8 & 1.83e-05 & 0.0 & 3/16 & anchor\_quantile=0.97 & 74.00\% \\
+ag\_news & agnews\_fft\_gce & 8 & 1.87e-05 & 0.01 & 4/16 & gce\_q=0.4 & 74.10\% \\
+ag\_news & agnews\_fft\_ls & 8 & 1.87e-05 & 0.01 & 4/16 & label\_smoothing=0.05 & 74.05\% \\
+ag\_news & agnews\_lora\_ce & 8 & 1.82e-04 & 0.01 & 5/16 & -- & 73.60\% \\
+ag\_news & agnews\_lora\_fwd & 8 & 6.05e-04 & 0.0 & 4/32 & anchor\_quantile=0.97 & 73.90\% \\
+ag\_news & agnews\_lora\_gce & 8 & 1.96e-04 & 0.0 & 5/16 & gce\_q=0.7 & 73.60\% \\
+ag\_news & agnews\_lora\_ls & 8 & 6.05e-04 & 0.0 & 4/32 & label\_smoothing=0.2 & 73.60\% \\
+ag\_news & agnews\_lora\_rank\_ls & 8 & 6.05e-04 & 0.0 & 4/32 & label\_smoothing=0.2 & 73.70\% \\
+\midrule
+sst2 & sst2\_bert\_fft\_ce & 12 & 2.55e-05 & 0.01 & 3/32 & -- & 75.00\% \\
+sst2 & sst2\_bert\_lora\_ce & 12 & 3.00e-04 & 0.0 & 5/32 & -- & 75.23\% \\
+sst2 & sst2\_bert\_lora\_ls & 12 & 8.59e-04 & 0.0 & 5/32 & label\_smoothing=0.2 & 75.00\% \\
+sst2 & sst2\_fft\_ce & 12 & 2.73e-05 & 0.0 & 4/16 & -- & 75.92\% \\
+sst2 & sst2\_fft\_fwd & 12 & 1.45e-05 & 0.01 & 3/16 & anchor\_quantile=0.95 & 76.61\% \\
+sst2 & sst2\_fft\_gce & 12 & 1.87e-05 & 0.01 & 4/16 & gce\_q=0.4 & 76.38\% \\
+sst2 & sst2\_fft\_ls & 12 & 1.45e-05 & 0.01 & 3/16 & label\_smoothing=0.1 & 76.26\% \\
+sst2 & sst2\_lora\_ce & 12 & 3.64e-04 & 0.1 & 4/16 & -- & 76.15\% \\
+sst2 & sst2\_lora\_fwd & 12 & 2.57e-04 & 0.01 & 3/16 & anchor\_quantile=0.97 & 76.38\% \\
+sst2 & sst2\_lora\_gce & 12 & 1.96e-04 & 0.0 & 5/16 & gce\_q=0.7 & 76.49\% \\
+sst2 & sst2\_lora\_ls & 12 & 6.05e-04 & 0.0 & 4/32 & label\_smoothing=0.2 & 75.92\% \\
+sst2 & sst2\_lora\_rank\_ls & 12 & 1.54e-04 & 0.0 & 3/16 & label\_smoothing=0.2 & 75.92\% \\
+\bottomrule
+\end{tabular}}
+\caption{Validation-only tuned hyperparameters (Appendix~\ref{app:hparams}; identical Optuna TPE trial budget per dataset: 12 trials on SST-2, 8 trials on AG~News; \texttt{test\_set\_accessed == False} verified on all 21 studies).}
+\label{tab:hparams_app}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+GPU Model & Tune (h) & Train (h) & Total (h) & Peak VRAM \\
+\midrule
+NVIDIA A100-SXM4-40GB & 0.89 & 11.20 & 12.10 & 3.29\,GB \\
+NVIDIA A100-SXM4-80GB & 10.84 & 19.75 & 30.59 & 3.45\,GB \\
+\midrule
+\textbf{Total} & \textbf{11.73} & \textbf{30.95} & \textbf{42.68} & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Exact measured GPU-hours and peak VRAM recorded across all 21 Optuna studies (216 trials) and 465 multi-seed runs on Google Colab A100 GPUs (verbatim from \texttt{compute\_summary.json}).}
+\label{tab:compute_app}
+\end{table}
 
 \section{Proofs}
 \label{app:proofs}
+
 \begin{proof}[Proof of Proposition~\ref{prop:selection}]
-Under symmetric noise of rate $\eta$ over $K$ classes, $P(\tilde{y}=y)=1-\eta$ and $P(\tilde{y}=c \mid y \ne c)=\frac{\eta}{K-1}$. Conditioning on whether $h(x)=y$ yields
-$P(h(x)=\tilde{y}) = (1-\eta)\,\mathrm{Acc}_{\text{clean}}(h) + \frac{\eta}{K-1}\big(1-\mathrm{Acc}_{\text{clean}}(h)\big) = \alpha\,\mathrm{Acc}_{\text{clean}}(h) + \beta$,
-where $\alpha = 1 - \frac{\eta K}{K-1} > 0$ for $\eta < \frac{K-1}{K}$.
+Under symmetric noise of rate $\eta$ over $K$ classes, $P(\tilde{y}{=}y)=1-\eta$ and $P(\tilde{y}{=}c \mid y \ne c)=\frac{\eta}{K-1}$. Conditioning on whether $h(x){=}y$ yields
+\begin{align*}
+  P(h(x){=}\tilde{y}) &= (1-\eta)\,\mathrm{Acc}_{\text{clean}}(h) \\
+  &\quad + \frac{\eta}{K-1}\big(1-\mathrm{Acc}_{\text{clean}}(h)\big) \\
+  &= \alpha\,\mathrm{Acc}_{\text{clean}}(h) + \beta,
+\end{align*}
+where $\alpha = 1 - \frac{\eta K}{K-1} > 0$ for $\eta < \frac{K-1}{K}$ and $\beta = \frac{\eta}{K-1}$. Since $\alpha > 0$, noisy accuracy is a strictly increasing affine transformation of clean accuracy.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:underconf}]
-Since $\alpha > 0$, $\tilde{p}_k(x) = \alpha p_k(x) + \beta$ is strictly increasing in $p_k(x)$, so $\arg\max_k \tilde{p}_k(x) = \arg\max_k p_k(x)$. Moreover, $\max_k p_k(x) - \max_k \tilde{p}_k(x) = (1-\alpha)\max_k p_k(x) - \beta = \frac{\eta K}{K-1}\!\left(\max_k p_k(x) - \frac{1}{K}\right) \ge 0$, with strict inequality whenever $\max_k p_k(x) > \frac{1}{K}$.
+Under symmetric noise, $\tilde{p}_k(x) = \alpha p_k(x) + \beta$ with $\alpha > 0$. Because $\alpha > 0$, $\tilde{p}_k(x)$ is strictly increasing in $p_k(x)$, so $\arg\max_k \tilde{p}_k(x) = \arg\max_k p_k(x)$. Letting $m(x) = \max_k p_k(x)$ and $\tilde{m}(x) = \max_k \tilde{p}_k(x)$,
+\begin{align*}
+  m(x) - \tilde{m}(x) &= (1-\alpha)\,m(x) - \beta \\
+  &= \frac{\eta K}{K-1}\!\left(m(x) - \frac{1}{K}\right) \ge 0,
+\end{align*}
+with strict inequality whenever $m(x) > \frac{1}{K}$.
 \end{proof}
 
-\section{Additional Results}
+\section{Extended Results and Qualitative Error Analysis}
 \label{app:extra}
-\textsc{PENDING} Phase~3 supplementary tables, reliability diagrams, and qualitative error examples.
+
+This appendix provides the noise-rate ECE sweep (Figure~\ref{fig:noise_sweep}), the LoRA rank sweep and SST-2$\to$IMDb OOD figures (Figures~\ref{fig:rank}--\ref{fig:ood}), the complete 5-noise RQ1 table (Table~\ref{tab:full_rq1}), full symmetric 9-method matrices for SST-2 and AG~News (Tables~\ref{tab:app_abl_sst2}--\ref{tab:app_abl_agnews}), full RQ3 rank-sweep and IMDb OOD tables (Tables~\ref{tab:rq3_rank}--\ref{tab:rq3_ood}), paired significance tests with Holm--Bonferroni correction (Table~\ref{tab:app_sig}), and qualitative failure examples (Section~\ref{app:qualitative}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{../results/figures/fig3_noise_sweep_ece.pdf}
+\caption{Clean-test ECE-15 vs.\ symmetric noise rate $\eta\in\{0,10,20,30\}\%$ for RoBERTa-base LoRA-CE (5 seeds). Vanilla TS rises linearly with $\eta$; NIC reduces ECE sharply across all noise levels.}
+\label{fig:noise_sweep}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{../results/figures/fig2_rank_sign_flip.pdf}
+\caption{RQ3 LoRA rank sweep ($r\in\{1,4,8,16,64,\text{Full}\}$, $\eta{=}0.2$ symmetric, 5 seeds): (a)~corrupted-label memorization increases monotonically with adapter capacity on both datasets; (b)~low-rank adaptation retains clean accuracy without FFT's high-variance degradation at small sample size (SST-2).}
+\label{fig:rank}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{../results/figures/fig5_ood_imdb_calibration.pdf}
+\caption{RQ3 SST-2$\to$IMDb OOD transfer ($n{=}2{,}000$, 5 seeds): LoRA-LS + NIC transfers low ECE (3.93\% at \texttt{sym\_0.2}, 6.25\% at \texttt{sym\_0.3}) while avoiding FFT's accuracy collapse and GCE's clean OOD over-confidence.}
+\label{fig:ood}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+Model & Noise & Acc ($\uparrow$) & Uncal & Van-TS & J-TransTS & Dir-$T_s^{-1}$ & Dir-$T_f^{-1}$ & NIC-Sym & NIC-Full & Ora-$T$ & Ora-Clean & Gap \\
+\midrule
+SST-2 FFT-CE & \texttt{clean} & 94.27 $\pm$ 0.22 & 4.52 $\pm$ 1.28 & 3.82 $\pm$ 0.93 & 3.82 $\pm$ 0.93 & 4.69 $\pm$ 1.07 & 4.70 $\pm$ 1.07 & 3.72 $\pm$ 0.99 & \textbf{3.72 $\pm$ 1.00} & 3.82 $\pm$ 0.93 & 3.82 $\pm$ 0.93 & +4.18 $\pm$ 1.66 \\
+SST-2 LoRA-CE & \texttt{clean} & 94.33 $\pm$ 0.51 & 2.57 $\pm$ 0.58 & 2.12 $\pm$ 0.29 & 2.07 $\pm$ 0.32 & 2.60 $\pm$ 0.55 & 2.61 $\pm$ 0.54 & \textbf{2.04 $\pm$ 0.28} & 2.07 $\pm$ 0.27 & 2.12 $\pm$ 0.29 & 2.12 $\pm$ 0.29 & +2.19 $\pm$ 0.46 \\
+SST-2 FFT-CE & \texttt{sym\_0.1} & 92.28 $\pm$ 0.88 & 5.58 $\pm$ 2.68 & 10.60 $\pm$ 1.11 & 9.06 $\pm$ 2.82 & 4.80 $\pm$ 1.38 & \textbf{4.65 $\pm$ 1.70} & 5.93 $\pm$ 2.70 & 6.08 $\pm$ 2.69 & 3.80 $\pm$ 1.02 & 3.40 $\pm$ 1.11 & -2.03 $\pm$ 4.80 \\
+SST-2 LoRA-CE & \texttt{sym\_0.1} & 93.54 $\pm$ 0.37 & 7.11 $\pm$ 1.71 & 11.74 $\pm$ 0.67 & 7.07 $\pm$ 3.60 & 3.33 $\pm$ 0.91 & \textbf{3.17 $\pm$ 0.59} & 8.06 $\pm$ 0.93 & 8.07 $\pm$ 0.88 & 3.91 $\pm$ 0.51 & 2.66 $\pm$ 0.48 & -6.21 $\pm$ 1.72 \\
+SST-2 FFT-CE & \texttt{sym\_0.2} & 91.04 $\pm$ 0.31 & 10.22 $\pm$ 6.85 & 17.99 $\pm$ 1.21 & 13.28 $\pm$ 5.78 & 4.20 $\pm$ 2.71 & \textbf{2.93 $\pm$ 1.60} & 10.32 $\pm$ 2.10 & 10.49 $\pm$ 2.02 & 4.06 $\pm$ 1.14 & 3.42 $\pm$ 1.04 & -9.29 $\pm$ 7.38 \\
+SST-2 LoRA-CE & \texttt{sym\_0.2} & 92.63 $\pm$ 0.70 & 13.34 $\pm$ 1.97 & 19.32 $\pm$ 0.58 & 8.14 $\pm$ 6.42 & 5.50 $\pm$ 0.90 & \textbf{5.46 $\pm$ 0.85} & 12.47 $\pm$ 1.91 & 12.87 $\pm$ 2.29 & 3.69 $\pm$ 0.81 & 2.31 $\pm$ 0.60 & -12.83 $\pm$ 2.22 \\
+SST-2 FFT-CE & \texttt{sym\_0.3} & 79.95 $\pm$ 16.70 & 12.57 $\pm$ 10.20 & 20.91 $\pm$ 5.14 & 10.42 $\pm$ 8.05 & 13.30 $\pm$ 20.36 & \textbf{4.88 $\pm$ 3.10} & 17.43 $\pm$ 7.10 & 16.72 $\pm$ 6.07 & 4.14 $\pm$ 3.05 & 4.01 $\pm$ 3.65 & -11.73 $\pm$ 11.09 \\
+SST-2 LoRA-CE & \texttt{sym\_0.3} & 91.25 $\pm$ 1.18 & 21.85 $\pm$ 1.62 & 26.97 $\pm$ 1.91 & \textbf{3.69 $\pm$ 1.83} & 8.69 $\pm$ 1.57 & 8.74 $\pm$ 2.23 & 14.87 $\pm$ 5.21 & 16.49 $\pm$ 5.23 & 3.52 $\pm$ 2.24 & 2.70 $\pm$ 0.77 & -21.74 $\pm$ 1.75 \\
+SST-2 FFT-CE & \texttt{asym\_0.3} & 92.30 $\pm$ 0.70 & 11.28 $\pm$ 1.36 & 16.60 $\pm$ 1.86 & 16.60 $\pm$ 1.86 & 9.39 $\pm$ 1.26 & \textbf{5.86 $\pm$ 1.46} & 14.08 $\pm$ 1.46 & 15.93 $\pm$ 2.09 & 16.01 $\pm$ 2.21 & 14.35 $\pm$ 1.49 & -3.35 $\pm$ 1.55 \\
+SST-2 LoRA-CE & \texttt{asym\_0.3} & 93.63 $\pm$ 0.40 & 12.33 $\pm$ 1.04 & 15.24 $\pm$ 1.18 & 15.24 $\pm$ 1.18 & 9.93 $\pm$ 1.18 & \textbf{2.43 $\pm$ 1.47} & 12.26 $\pm$ 1.78 & 13.58 $\pm$ 2.14 & 13.53 $\pm$ 2.13 & 11.75 $\pm$ 2.64 & -10.52 $\pm$ 0.53 \\
+\midrule
+AG News FFT-CE & \texttt{clean} & 93.55 $\pm$ 0.18 & 4.98 $\pm$ 0.51 & 1.78 $\pm$ 0.34 & 1.78 $\pm$ 0.34 & 5.06 $\pm$ 0.47 & 5.10 $\pm$ 0.45 & \textbf{1.72 $\pm$ 0.37} & 1.72 $\pm$ 0.37 & 1.78 $\pm$ 0.34 & 1.78 $\pm$ 0.34 & +4.95 $\pm$ 0.50 \\
+AG News LoRA-CE & \texttt{clean} & 93.28 $\pm$ 0.13 & 3.05 $\pm$ 0.11 & \textbf{0.66 $\pm$ 0.15} & 0.66 $\pm$ 0.15 & 3.09 $\pm$ 0.12 & 3.11 $\pm$ 0.14 & 0.70 $\pm$ 0.14 & 0.70 $\pm$ 0.15 & 0.66 $\pm$ 0.15 & 0.66 $\pm$ 0.15 & +3.02 $\pm$ 0.13 \\
+AG News FFT-CE & \texttt{sym\_0.1} & 93.17 $\pm$ 0.27 & 4.39 $\pm$ 1.10 & 9.27 $\pm$ 0.65 & 7.81 $\pm$ 2.83 & \textbf{2.45 $\pm$ 0.85} & 2.73 $\pm$ 0.68 & 4.56 $\pm$ 0.83 & 4.78 $\pm$ 0.74 & 2.59 $\pm$ 0.38 & 1.74 $\pm$ 0.40 & -3.16 $\pm$ 1.53 \\
+AG News LoRA-CE & \texttt{sym\_0.1} & 92.46 $\pm$ 0.24 & 5.37 $\pm$ 0.51 & 9.74 $\pm$ 0.68 & 3.68 $\pm$ 1.44 & 1.09 $\pm$ 0.22 & \textbf{0.99 $\pm$ 0.20} & 4.67 $\pm$ 0.97 & 4.85 $\pm$ 0.92 & 1.68 $\pm$ 0.38 & 1.20 $\pm$ 0.16 & -5.27 $\pm$ 0.63 \\
+AG News FFT-CE & \texttt{sym\_0.2} & 92.12 $\pm$ 0.51 & 12.46 $\pm$ 1.21 & 18.28 $\pm$ 0.65 & 8.94 $\pm$ 5.59 & \textbf{1.35 $\pm$ 0.49} & 1.86 $\pm$ 0.58 & 6.27 $\pm$ 1.05 & 6.74 $\pm$ 0.86 & 3.26 $\pm$ 0.85 & 2.27 $\pm$ 0.40 & -12.21 $\pm$ 1.16 \\
+AG News LoRA-CE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.29 & 13.84 $\pm$ 0.35 & 18.73 $\pm$ 0.54 & 4.99 $\pm$ 2.62 & 3.19 $\pm$ 0.43 & \textbf{3.13 $\pm$ 0.49} & 7.40 $\pm$ 0.88 & 7.60 $\pm$ 0.92 & 1.99 $\pm$ 0.54 & 1.38 $\pm$ 0.26 & -13.82 $\pm$ 0.35 \\
+AG News FFT-CE & \texttt{sym\_0.3} & 91.37 $\pm$ 0.27 & 20.72 $\pm$ 1.70 & 27.13 $\pm$ 0.84 & 7.31 $\pm$ 8.92 & 2.88 $\pm$ 1.39 & \textbf{2.67 $\pm$ 1.43} & 10.11 $\pm$ 3.79 & 10.33 $\pm$ 3.91 & 1.98 $\pm$ 0.57 & 1.55 $\pm$ 0.60 & -20.72 $\pm$ 1.70 \\
+AG News LoRA-CE & \texttt{sym\_0.3} & 91.50 $\pm$ 0.33 & 24.06 $\pm$ 1.15 & 28.06 $\pm$ 1.02 & \textbf{3.11 $\pm$ 3.17} & 6.68 $\pm$ 1.31 & 6.00 $\pm$ 0.72 & 8.61 $\pm$ 1.64 & 8.92 $\pm$ 1.49 & 1.62 $\pm$ 0.43 & 1.36 $\pm$ 0.20 & -24.05 $\pm$ 1.15 \\
+AG News FFT-CE & \texttt{asym\_0.3} & 90.34 $\pm$ 0.55 & 21.93 $\pm$ 1.79 & 25.89 $\pm$ 1.34 & 25.89 $\pm$ 1.34 & 17.71 $\pm$ 1.41 & \textbf{2.71 $\pm$ 1.60} & 19.05 $\pm$ 1.07 & 7.53 $\pm$ 1.78 & 16.25 $\pm$ 2.27 & 10.85 $\pm$ 1.33 & -21.52 $\pm$ 1.76 \\
+AG News LoRA-CE & \texttt{asym\_0.3} & 90.40 $\pm$ 0.55 & 22.59 $\pm$ 0.21 & 25.65 $\pm$ 0.76 & 25.65 $\pm$ 0.76 & 18.39 $\pm$ 0.26 & \textbf{6.50 $\pm$ 0.44} & 19.82 $\pm$ 0.99 & 8.33 $\pm$ 1.82 & 12.38 $\pm$ 1.40 & 6.40 $\pm$ 0.45 & -22.18 $\pm$ 0.22 \\
+\bottomrule
+\end{tabular}}
+\caption{Complete 5-noise RQ1 table on RoBERTa-base (all 9 calibrators, 5 seeds): clean-test ECE-15 (\%, $\downarrow$), Accuracy (\%), and Signed Gap (\%). Generated verbatim from \texttt{results/tables/table1\_main\_rq1.tex}.}
+\label{tab:full_rq1}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Method & Noise & Acc ($\uparrow$) & Mem\% & $\hat{\eta}$ & Uncal ECE & Van-TS ECE & Dir-$T_f^{-1}$ ECE & NIC-Sym ECE & NIC-Full ECE \\
+\midrule
+FFT-CE & \texttt{clean} & 94.27 $\pm$ 0.22 & 0.0 & 0.002 & 4.52 & 3.82 & 4.70 & 3.72 & 3.72 \\
+FFT-LS & \texttt{clean} & 93.75 $\pm$ 0.52 & 0.0 & 0.036 & 3.60 & 3.66 & 2.93 & 2.27 & 2.25 \\
+FFT-GCE & \texttt{clean} & 94.18 $\pm$ 0.39 & 0.0 & 0.000 & 5.23 & 4.13 & 5.26 & 4.11 & 4.11 \\
+FFT-Fwd & \texttt{clean} & 93.99 $\pm$ 0.38 & 0.0 & 0.003 & 4.02 & 3.34 & 4.31 & 3.24 & 3.24 \\
+LoRA-CE & \texttt{clean} & 94.33 $\pm$ 0.51 & 0.0 & 0.001 & 2.57 & 2.12 & 2.61 & 2.04 & 2.07 \\
+LoRA-LS & \texttt{clean} & 94.83 $\pm$ 0.20 & 0.0 & 0.072 & 8.14 & 2.90 & 2.32 & 2.35 & 2.35 \\
+LoRA-GCE & \texttt{clean} & 93.70 $\pm$ 0.18 & 0.0 & 0.000 & 5.72 & 2.26 & 5.72 & 2.26 & 2.26 \\
+LoRA-Fwd & \texttt{clean} & 94.07 $\pm$ 0.59 & 0.0 & 0.000 & 2.51 & 2.20 & 2.54 & 2.20 & 2.21 \\
+LoRA-RankLS & \texttt{clean} & 93.77 $\pm$ 0.27 & 0.0 & 0.029 & 3.97 & 2.39 & 1.92 & \textbf{1.84} & 1.84 \\
+\midrule
+FFT-CE & \texttt{sym\_0.2} & 91.04 $\pm$ 0.31 & 31.5 & 0.139 & 10.22 & 17.99 & 2.93 & 10.32 & 10.49 \\
+FFT-LS & \texttt{sym\_0.2} & 92.77 $\pm$ 0.70 & 19.0 & 0.167 & 14.88 & 18.15 & \textbf{2.11} & 6.72 & 6.75 \\
+FFT-GCE & \texttt{sym\_0.2} & 92.41 $\pm$ 0.51 & 24.9 & 0.043 & 3.21 & 18.18 & 4.65 & 15.99 & 16.05 \\
+FFT-Fwd & \texttt{sym\_0.2} & 92.67 $\pm$ 0.23 & 18.5 & 0.041 & 7.60 & 18.25 & 5.21 & 15.66 & 15.71 \\
+LoRA-CE & \texttt{sym\_0.2} & 92.63 $\pm$ 0.70 & 10.6 & 0.108 & 13.34 & 19.32 & 5.46 & 12.47 & 12.87 \\
+LoRA-LS & \texttt{sym\_0.2} & 92.70 $\pm$ 0.78 & 11.4 & 0.211 & 21.99 & 19.58 & 7.84 & 2.94 & 3.10 \\
+LoRA-GCE & \texttt{sym\_0.2} & 93.33 $\pm$ 0.59 & 10.2 & 0.001 & 3.97 & 19.67 & 4.03 & 19.64 & 19.65 \\
+LoRA-Fwd & \texttt{sym\_0.2} & 92.89 $\pm$ 0.22 & 9.8 & 0.036 & 5.59 & 19.45 & 3.03 & 17.37 & 17.76 \\
+LoRA-RankLS & \texttt{sym\_0.2} & 92.93 $\pm$ 0.31 & 9.4 & 0.157 & 17.84 & 19.32 & 6.42 & 8.14 & 8.26 \\
+\midrule
+FFT-CE & \texttt{sym\_0.3} & 79.95 $\pm$ 16.70 & 37.8 & 0.254 & 12.57 & 20.91 & 4.88 & 17.43 & 16.72 \\
+FFT-LS & \texttt{sym\_0.3} & 91.21 $\pm$ 1.01 & 16.1 & 0.295 & 25.95 & 25.48 & 4.49 & 6.48 & 6.91 \\
+FFT-GCE & \texttt{sym\_0.3} & 90.48 $\pm$ 1.00 & 21.0 & 0.141 & 11.25 & 24.58 & 2.56 & 18.13 & 18.46 \\
+FFT-Fwd & \texttt{sym\_0.3} & 91.16 $\pm$ 1.27 & 21.1 & 0.015 & 5.36 & 25.33 & 5.76 & 24.81 & 24.86 \\
+LoRA-CE & \texttt{sym\_0.3} & 91.25 $\pm$ 1.18 & 12.3 & 0.208 & 21.85 & 26.97 & 8.74 & 14.87 & 16.49 \\
+LoRA-LS & \texttt{sym\_0.3} & 91.74 $\pm$ 0.98 & 12.4 & 0.280 & 27.99 & 26.80 & 10.44 & 6.55 & 6.87 \\
+LoRA-GCE & \texttt{sym\_0.3} & 92.27 $\pm$ 1.05 & 11.7 & 0.011 & 1.95 & 26.82 & \textbf{1.74} & 26.42 & 26.46 \\
+LoRA-Fwd & \texttt{sym\_0.3} & 92.14 $\pm$ 0.77 & 10.8 & 0.030 & 5.77 & 27.24 & 3.66 & 26.19 & 26.40 \\
+LoRA-RankLS & \texttt{sym\_0.3} & 91.93 $\pm$ 0.68 & 10.4 & 0.260 & 26.46 & 26.94 & 9.97 & 9.61 & 9.75 \\
+\midrule
+FFT-CE & \texttt{asym\_0.3} & 92.30 $\pm$ 0.70 & 34.6 & 0.079 & 11.28 & 16.60 & 5.86 & 14.08 & 15.93 \\
+FFT-LS & \texttt{asym\_0.3} & 93.31 $\pm$ 0.40 & 22.0 & 0.139 & 12.77 & 14.16 & \textbf{2.26} & 9.79 & 9.59 \\
+FFT-GCE & \texttt{asym\_0.3} & 92.38 $\pm$ 1.13 & 25.1 & 0.079 & 9.40 & 15.24 & 5.38 & 12.70 & 14.18 \\
+FFT-Fwd & \texttt{asym\_0.3} & 92.50 $\pm$ 1.17 & 23.5 & 0.081 & 10.58 & 16.28 & 4.62 & 13.55 & 15.55 \\
+LoRA-CE & \texttt{asym\_0.3} & 93.63 $\pm$ 0.40 & 13.9 & 0.114 & 12.33 & 15.24 & 2.43 & 12.26 & 13.58 \\
+LoRA-LS & \texttt{asym\_0.3} & 93.40 $\pm$ 0.83 & 15.4 & 0.187 & 19.23 & 13.19 & 5.45 & 6.90 & 4.50 \\
+LoRA-GCE & \texttt{asym\_0.3} & 92.89 $\pm$ 0.69 & 16.0 & 0.008 & 3.76 & 13.39 & 4.49 & 13.17 & 13.26 \\
+LoRA-Fwd & \texttt{asym\_0.3} & 93.76 $\pm$ 0.31 & 12.5 & 0.088 & 11.24 & 15.91 & 3.27 & 13.49 & 14.87 \\
+LoRA-RankLS & \texttt{asym\_0.3} & 93.20 $\pm$ 0.61 & 13.7 & 0.126 & 13.94 & 12.81 & 4.82 & 8.39 & 7.63 \\
+\bottomrule
+\end{tabular}}
+\caption{Full symmetric 9-method matrix on SST-2 (RoBERTa-base, 5 seeds; clean-test ECE-15 \%). Best ECE per noise block in bold.}
+\label{tab:app_abl_sst2}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Method & Noise & Acc ($\uparrow$) & Mem\% & $\hat{\eta}$ & Uncal ECE & Van-TS ECE & Dir-$T_f^{-1}$ ECE & NIC-Sym ECE & NIC-Full ECE \\
+\midrule
+FFT-CE & \texttt{clean} & 93.55 $\pm$ 0.18 & 0.0 & 0.001 & 4.98 & 1.78 & 5.10 & 1.72 & 1.72 \\
+FFT-LS & \texttt{clean} & 93.72 $\pm$ 0.46 & 0.0 & 0.031 & 2.01 & 1.98 & 4.56 & 2.68 & 2.77 \\
+FFT-GCE & \texttt{clean} & 93.77 $\pm$ 0.16 & 0.0 & 0.000 & 5.38 & 1.81 & 5.41 & 1.81 & 1.80 \\
+FFT-Fwd & \texttt{clean} & 93.48 $\pm$ 0.32 & 0.0 & 0.001 & 4.77 & 1.68 & 4.90 & 1.63 & 1.62 \\
+LoRA-CE & \texttt{clean} & 93.28 $\pm$ 0.13 & 0.0 & 0.001 & 3.05 & \textbf{0.66} & 3.11 & 0.70 & 0.70 \\
+LoRA-LS & \texttt{clean} & 93.32 $\pm$ 0.11 & 0.0 & 0.135 & 11.83 & 1.69 & 1.00 & 4.12 & 4.11 \\
+LoRA-GCE & \texttt{clean} & 92.39 $\pm$ 0.15 & 0.0 & 0.000 & 6.60 & 1.13 & 6.60 & 1.13 & 1.13 \\
+LoRA-Fwd & \texttt{clean} & 93.27 $\pm$ 0.16 & 0.0 & 0.001 & 2.47 & 0.79 & 2.52 & 0.77 & 0.77 \\
+LoRA-RankLS & \texttt{clean} & 93.36 $\pm$ 0.21 & 0.0 & 0.067 & 5.50 & 1.44 & 0.90 & 3.04 & 3.04 \\
+\midrule
+FFT-CE & \texttt{sym\_0.2} & 92.12 $\pm$ 0.51 & 7.6 & 0.153 & 12.46 & 18.28 & 1.86 & 6.27 & 6.74 \\
+FFT-LS & \texttt{sym\_0.2} & 92.41 $\pm$ 0.45 & 8.8 & 0.164 & 14.96 & 18.30 & \textbf{1.48} & 5.16 & 5.39 \\
+FFT-GCE & \texttt{sym\_0.2} & 92.43 $\pm$ 0.31 & 6.8 & 0.030 & 2.35 & 18.19 & 4.47 & 16.13 & 16.25 \\
+FFT-Fwd & \texttt{sym\_0.2} & 92.56 $\pm$ 0.40 & 6.5 & 0.016 & 2.60 & 18.80 & 4.00 & 17.62 & 17.77 \\
+LoRA-CE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.29 & 3.7 & 0.132 & 13.84 & 18.73 & 3.13 & 7.40 & 7.60 \\
+LoRA-LS & \texttt{sym\_0.2} & 92.06 $\pm$ 0.32 & 4.1 & 0.263 & 25.15 & 18.27 & 3.16 & 3.56 & 3.56 \\
+LoRA-GCE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.16 & 3.9 & 0.000 & 6.46 & 19.28 & 6.46 & 19.28 & 19.28 \\
+LoRA-Fwd & \texttt{sym\_0.2} & 92.30 $\pm$ 0.40 & 4.3 & 0.018 & 2.52 & 19.88 & 1.62 & 18.38 & 18.59 \\
+LoRA-RankLS & \texttt{sym\_0.2} & 92.18 $\pm$ 0.14 & 4.3 & 0.208 & 20.24 & 18.64 & 2.93 & 2.02 & 2.08 \\
+\midrule
+FFT-CE & \texttt{sym\_0.3} & 91.37 $\pm$ 0.27 & 10.3 & 0.218 & 20.72 & 27.13 & 2.67 & 10.11 & 10.33 \\
+FFT-LS & \texttt{sym\_0.3} & 91.95 $\pm$ 0.22 & 9.1 & 0.244 & 23.93 & 27.56 & 3.61 & 7.51 & 7.68 \\
+FFT-GCE & \texttt{sym\_0.3} & 91.54 $\pm$ 0.63 & 6.5 & 0.078 & 5.04 & 27.09 & 2.93 & 22.31 & 22.79 \\
+FFT-Fwd & \texttt{sym\_0.3} & 91.89 $\pm$ 0.18 & 6.7 & 0.030 & 2.47 & 27.56 & 3.18 & 25.76 & 25.95 \\
+LoRA-CE & \texttt{sym\_0.3} & 91.50 $\pm$ 0.33 & 3.7 & 0.230 & 24.06 & 28.06 & 6.00 & 8.61 & 8.92 \\
+LoRA-LS & \texttt{sym\_0.3} & 91.66 $\pm$ 0.21 & 4.1 & 0.350 & 33.62 & 27.64 & 5.62 & 3.43 & 3.55 \\
+LoRA-GCE & \texttt{sym\_0.3} & 91.92 $\pm$ 0.30 & 4.2 & 0.000 & 5.95 & 28.33 & 5.97 & 28.32 & 28.32 \\
+LoRA-Fwd & \texttt{sym\_0.3} & 91.84 $\pm$ 0.16 & 4.6 & 0.018 & 2.95 & 28.90 & \textbf{1.81} & 27.78 & 27.90 \\
+LoRA-RankLS & \texttt{sym\_0.3} & 91.62 $\pm$ 0.27 & 4.2 & 0.293 & 28.73 & 27.58 & 5.32 & 2.70 & 2.67 \\
+\midrule
+FFT-CE & \texttt{asym\_0.3} & 90.34 $\pm$ 0.55 & 13.1 & 0.261 & 21.93 & 25.89 & 2.71 & 19.05 & 7.53 \\
+FFT-LS & \texttt{asym\_0.3} & 90.02 $\pm$ 0.28 & 12.4 & 0.275 & 23.23 & 22.42 & 2.93 & 15.99 & 6.26 \\
+FFT-GCE & \texttt{asym\_0.3} & 89.95 $\pm$ 0.65 & 13.0 & 0.142 & 10.30 & 21.88 & 2.57 & 18.23 & 16.82 \\
+FFT-Fwd & \texttt{asym\_0.3} & 90.23 $\pm$ 0.22 & 9.7 & 0.212 & 18.40 & 24.49 & 3.03 & 19.15 & 12.77 \\
+LoRA-CE & \texttt{asym\_0.3} & 90.40 $\pm$ 0.55 & 8.4 & 0.237 & 22.59 & 25.65 & 6.50 & 19.82 & 8.33 \\
+LoRA-LS & \texttt{asym\_0.3} & 90.69 $\pm$ 0.42 & 8.0 & 0.353 & 31.92 & 20.87 & 5.37 & 12.10 & 3.19 \\
+LoRA-GCE & \texttt{asym\_0.3} & 90.24 $\pm$ 0.32 & 8.7 & 0.022 & \textbf{1.85} & 20.63 & 3.45 & 19.92 & 19.77 \\
+LoRA-Fwd & \texttt{asym\_0.3} & 90.71 $\pm$ 0.11 & 8.2 & 0.173 & 17.39 & 26.29 & 5.56 & 21.28 & 17.32 \\
+LoRA-RankLS & \texttt{asym\_0.3} & 90.98 $\pm$ 0.17 & 8.2 & 0.310 & 28.38 & 22.15 & 5.62 & 15.27 & 2.37 \\
+\bottomrule
+\end{tabular}}
+\caption{Full symmetric 9-method matrix on AG~News (RoBERTa-base, 5 seeds; clean-test ECE-15 \%). Best ECE per noise block in bold.}
+\label{tab:app_abl_agnews}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Dataset & Capacity & Params\% & Acc ($\uparrow$) & Mem\% & $\hat{\eta}$ & Gap (Uncal) & Uncal ECE & Van-TS ECE & NIC-Sym ECE \\
+\midrule
+SST-2 & $r{=}1$ & 0.50\% & 92.92 $\pm$ 0.51 & 9.63 $\pm$ 0.55 & 0.12 $\pm$ 0.02 & -14.65 $\pm$ 1.24 & 14.75 $\pm$ 1.15 & 19.33 $\pm$ 0.56 & 11.16 $\pm$ 1.38 \\
+SST-2 & $r{=}4$ & 0.59\% & 92.85 $\pm$ 0.57 & 9.94 $\pm$ 1.04 & 0.13 $\pm$ 0.02 & -15.98 $\pm$ 2.13 & 16.20 $\pm$ 2.02 & 18.99 $\pm$ 0.90 & 10.25 $\pm$ 1.86 \\
+SST-2 & $r{=}8$ & 0.71\% & 92.63 $\pm$ 0.70 & 10.64 $\pm$ 1.52 & 0.11 $\pm$ 0.01 & -12.83 $\pm$ 2.22 & 13.34 $\pm$ 1.97 & 19.32 $\pm$ 0.58 & 12.47 $\pm$ 1.91 \\
+SST-2 & $r{=}16$ & 0.94\% & 92.13 $\pm$ 0.77 & 12.71 $\pm$ 1.81 & 0.13 $\pm$ 0.02 & -14.00 $\pm$ 2.75 & 14.29 $\pm$ 2.52 & 18.92 $\pm$ 0.51 & 10.07 $\pm$ 1.60 \\
+SST-2 & $r{=}64$ & 2.31\% & 92.84 $\pm$ 0.68 & 19.76 $\pm$ 1.98 & 0.10 $\pm$ 0.01 & -11.58 $\pm$ 2.66 & 11.97 $\pm$ 2.58 & 19.55 $\pm$ 0.74 & 13.16 $\pm$ 1.48 \\
+SST-2 & Full FT & 100.00\% & 91.04 $\pm$ 0.31 & 31.48 $\pm$ 9.67 & 0.14 $\pm$ 0.02 & -9.29 $\pm$ 7.38 & 10.22 $\pm$ 6.85 & 17.99 $\pm$ 1.21 & 10.32 $\pm$ 2.10 \\
+\midrule
+AG News & $r{=}1$ & 0.50\% & 91.31 $\pm$ 0.15 & 3.30 $\pm$ 0.10 & 0.15 $\pm$ 0.01 & -15.82 $\pm$ 0.44 & 15.84 $\pm$ 0.43 & 18.92 $\pm$ 0.58 & 5.81 $\pm$ 0.65 \\
+AG News & $r{=}4$ & 0.59\% & 91.72 $\pm$ 0.31 & 3.46 $\pm$ 0.18 & 0.14 $\pm$ 0.01 & -14.58 $\pm$ 0.49 & 14.60 $\pm$ 0.48 & 18.83 $\pm$ 0.45 & 6.81 $\pm$ 0.87 \\
+AG News & $r{=}8$ & 0.71\% & 91.95 $\pm$ 0.29 & 3.70 $\pm$ 0.17 & 0.13 $\pm$ 0.01 & -13.82 $\pm$ 0.35 & 13.84 $\pm$ 0.35 & 18.73 $\pm$ 0.54 & 7.40 $\pm$ 0.88 \\
+AG News & $r{=}16$ & 0.94\% & 92.14 $\pm$ 0.27 & 3.92 $\pm$ 0.41 & 0.13 $\pm$ 0.01 & -13.65 $\pm$ 0.52 & 13.66 $\pm$ 0.51 & 19.11 $\pm$ 0.42 & 7.87 $\pm$ 0.70 \\
+AG News & $r{=}64$ & 2.31\% & 92.16 $\pm$ 0.26 & 5.11 $\pm$ 0.73 & 0.14 $\pm$ 0.01 & -13.26 $\pm$ 0.56 & 13.28 $\pm$ 0.56 & 18.86 $\pm$ 0.43 & 7.35 $\pm$ 0.83 \\
+AG News & Full FT & 100.00\% & 92.12 $\pm$ 0.51 & 7.65 $\pm$ 2.16 & 0.15 $\pm$ 0.01 & -12.21 $\pm$ 1.16 & 12.46 $\pm$ 1.21 & 18.28 $\pm$ 0.65 & 6.27 $\pm$ 1.05 \\
+\bottomrule
+\end{tabular}}
+\caption{RQ3 LoRA rank sweep ($r\in\{1,4,8,16,64,\text{Full}\}$, $\eta{=}0.2$ symmetric, 5 seeds): monotonic memorization suppression across capacity.}
+\label{tab:rq3_rank}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Method & Train Noise & OOD Acc ($\uparrow$) & Gap & Uncal ECE & Van-TS ECE & J-TransTS & Dir-$T_f^{-1}$ & NIC-Sym & Ora-$T$ \\
+\midrule
+FFT-CE & \texttt{clean} & 85.67 $\pm$ 0.18 & +11.28 & 11.45 & \textbf{6.45} & 6.45 & 11.63 & 6.58 & 6.45 \\
+LoRA-CE & \texttt{clean} & 86.49 $\pm$ 0.27 & +7.47 & 7.80 & 3.28 & \textbf{3.19} & 7.86 & 3.22 & 3.28 \\
+LoRA-LS & \texttt{clean} & 86.80 $\pm$ 0.24 & -2.05 & 4.76 & 4.72 & 4.72 & \textbf{4.06} & 8.40 & 4.72 \\
+LoRA-RankLS & \texttt{clean} & 86.69 $\pm$ 0.42 & +0.70 & \textbf{3.52} & 3.56 & 3.56 & 3.52 & 4.94 & 3.56 \\
+LoRA-GCE & \texttt{clean} & 86.57 $\pm$ 0.29 & +11.50 & 11.61 & \textbf{3.46} & 3.53 & 11.61 & 3.46 & 3.46 \\
+\midrule
+FFT-CE & \texttt{sym\_0.2} & 83.59 $\pm$ 1.34 & -4.26 & 7.79 & 13.43 & 10.68 & \textbf{6.86} & 8.65 & 4.64 \\
+LoRA-CE & \texttt{sym\_0.2} & 85.08 $\pm$ 0.84 & -8.56 & 8.87 & 14.35 & 6.60 & \textbf{2.79} & 8.03 & 2.96 \\
+LoRA-LS & \texttt{sym\_0.2} & 85.68 $\pm$ 0.60 & -16.78 & 16.88 & 14.55 & 5.45 & \textbf{3.60} & 3.93 & 2.78 \\
+LoRA-RankLS & \texttt{sym\_0.2} & 85.58 $\pm$ 0.42 & -14.43 & 14.71 & 15.94 & 10.45 & \textbf{5.04} & 6.02 & 3.65 \\
+LoRA-GCE & \texttt{sym\_0.2} & 85.22 $\pm$ 0.77 & +8.71 & 8.85 & 16.63 & \textbf{7.75} & 8.90 & 16.60 & 3.01 \\
+\midrule
+FFT-CE & \texttt{sym\_0.3} & 73.61 $\pm$ 13.51 & -7.41 & 11.24 & 15.03 & \textbf{7.54} & 10.44 & 16.74 & 6.53 \\
+LoRA-CE & \texttt{sym\_0.3} & 84.74 $\pm$ 0.63 & -18.06 & 18.06 & 22.61 & \textbf{4.68} & 5.74 & 11.71 & 3.50 \\
+LoRA-LS & \texttt{sym\_0.3} & 83.11 $\pm$ 2.74 & -21.49 & 21.50 & 20.53 & 6.28 & 7.16 & \textbf{6.25} & 3.76 \\
+LoRA-RankLS & \texttt{sym\_0.3} & 83.60 $\pm$ 1.53 & -21.80 & 21.80 & 22.16 & \textbf{6.23} & 9.94 & 7.82 & 4.75 \\
+LoRA-GCE & \texttt{sym\_0.3} & 84.56 $\pm$ 0.68 & +3.97 & \textbf{4.26} & 21.56 & 10.66 & 5.08 & 21.22 & 3.26 \\
+\midrule
+FFT-CE & \texttt{asym\_0.3} & 81.65 $\pm$ 2.52 & +7.02 & 15.62 & 16.31 & 16.31 & \textbf{12.60} & 16.66 & 16.05 \\
+LoRA-CE & \texttt{asym\_0.3} & 83.20 $\pm$ 1.00 & -2.26 & 12.08 & 12.27 & 12.27 & \textbf{5.00} & 12.18 & 12.28 \\
+LoRA-LS & \texttt{asym\_0.3} & 80.82 $\pm$ 2.47 & -7.78 & 10.28 & 8.09 & 8.09 & \textbf{3.90} & 7.50 & 7.43 \\
+LoRA-RankLS & \texttt{asym\_0.3} & 81.25 $\pm$ 2.78 & -6.13 & 8.45 & 7.79 & 7.79 & \textbf{4.56} & 7.04 & 6.53 \\
+LoRA-GCE & \texttt{asym\_0.3} & 82.77 $\pm$ 2.57 & +11.06 & 11.62 & 11.00 & 11.00 & 11.99 & \textbf{10.92} & 9.92 \\
+\bottomrule
+\end{tabular}}
+\caption{RQ3 Out-of-Distribution transfer (SST-2$\to$IMDb, $n{=}2{,}000$ clean reviews, 5 seeds; RoBERTa-base). Best deployable ECE per row in bold.}
+\label{tab:rq3_ood}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrr}
+\toprule
+Model & Noise & Comparison (ECE-15) & $\Delta$ (pp) & 95\% Boot CI & $d_z$ & $p_t$ (Holm) & $p_{\text{Wilcox}}$ \\
+\midrule
+agnews\_lora\_ce & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -11.34 & [-11.79, -10.93] & -20.73 & 0.0000 & 0.0625 \\
+agnews\_lora\_ce & \texttt{sym\_0.3} & NIC-Sym vs.\ Van-TS & -19.46 & [-20.86, -18.14] & -10.88 & 0.0001 & 0.0625 \\
+agnews\_lora\_ce & \texttt{asym\_0.3} & NIC-Full vs.\ Van-TS / J-TransTS & -17.32 & [-18.44, -16.46] & -13.33 & 0.0000 & 0.0625 \\
+agnews\_lora\_rank\_ls & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -16.61 & [-17.58, -15.60] & -12.70 & 0.0001 & 0.0625 \\
+agnews\_lora\_rank\_ls & \texttt{sym\_0.3} & NIC-Full vs.\ Van-TS & -24.91 & [-26.68, -23.70] & -12.90 & 0.0001 & 0.0625 \\
+agnews\_lora\_rank\_ls & \texttt{sym\_0.3} & NIC-Full vs.\ Dir-$T_f^{-1}$ & -2.65 & [-3.89, -1.71] & -1.90 & 0.0526 & 0.0625 \\
+agnews\_lora\_rank\_ls & \texttt{asym\_0.3} & NIC-Full vs.\ Van-TS / J-TransTS & -19.78 & [-20.43, -18.93] & -20.23 & 0.0000 & 0.0625 \\
+agnews\_lora\_rank\_ls & \texttt{asym\_0.3} & NIC-Full vs.\ Dir-$T_f^{-1}$ & -3.25 & [-4.44, -2.07] & -2.11 & 0.0092 & 0.0625 \\
+\midrule
+sst2\_lora\_ce & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -6.86 & [-7.93, -5.78] & -4.72 & 0.0027 & 0.0625 \\
+sst2\_lora\_ce & \texttt{sym\_0.3} & NIC-Sym vs.\ Van-TS & -12.10 & [-14.71, -9.11] & -3.33 & 0.0104 & 0.0625 \\
+sst2\_lora\_ls & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -16.64 & [-18.22, -15.06] & -8.05 & 0.0003 & 0.0625 \\
+sst2\_lora\_ls & \texttt{sym\_0.2} & NIC-Full vs.\ Dir-$T_f^{-1}$ & -4.74 & [-6.29, -3.18] & -2.35 & 0.0216 & 0.0625 \\
+sst2\_lora\_ls & \texttt{sym\_0.3} & NIC-Sym vs.\ Van-TS & -20.25 & [-24.33, -15.52] & -3.61 & 0.0077 & 0.0625 \\
+sst2\_lora\_ls & \texttt{asym\_0.3} & NIC-Full vs.\ Van-TS / J-TransTS & -8.69 & [-9.50, -7.88] & -8.18 & 0.0003 & 0.0625 \\
+\midrule
+sst2\_bert\_lora\_ce & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -9.26 & [-10.17, -8.51] & -8.45 & 0.0002 & 0.0625 \\
+sst2\_bert\_lora\_ce & \texttt{asym\_0.3} & NIC-Sym vs.\ Van-TS & -1.82 & [-2.16, -1.39] & -3.68 & 0.0060 & 0.0625 \\
+sst2\_bert\_lora\_ls & \texttt{sym\_0.2} & NIC-Sym vs.\ Van-TS & -13.22 & [-14.22, -12.27] & -11.26 & 0.0001 & 0.0625 \\
+sst2\_bert\_lora\_ls & \texttt{asym\_0.3} & NIC-Full vs.\ Van-TS / J-TransTS & -5.02 & [-6.45, -3.59] & -2.69 & 0.0230 & 0.0625 \\
+\bottomrule
+\end{tabular}}
+\caption{Key paired significance tests across 5 fixed seeds (ECE-15 difference $\Delta = \text{NIC} - \text{Comparator}$; negative favors NIC; full 2,700 tests in \texttt{significance\_summary.json}). Note that at $n{=}5$ seeds, the exact minimum attainable two-sided Wilcoxon signed-rank $p$-value is $2/2^5 = 0.0625$.}
+\label{tab:app_sig}
+\end{table*}
+
+\subsection{Qualitative Failure Cases and Prediction-Flip Audit}
+\label{app:qualitative}
+
+Table~\ref{tab:app_flips} summarizes exact prediction-flip audits between NIC-Full ($0$ flips by construction) and Direct-$T_f^{-1}$ on seed 42, followed by representative high-confidence NIC-Full errors extracted from \texttt{results/\allowbreak error\_analysis/\allowbreak phase4\_error\_analysis.json}:
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Run (Seed 42) & Flips & Helped & Hurt & Net \\
+\midrule
+AG News LoRA-CE (\texttt{asym\_0.3}) & 76 & 42 & 14 & +28 \\
+AG News FFT-CE (\texttt{asym\_0.3}) & 50 & 33 & 11 & +22 \\
+SST-2 LoRA-CE (\texttt{asym\_0.3}) & 37 & 22 & 15 & +7 \\
+IMDb OOD LoRA-CE (\texttt{sym\_0.2}) & 39 & 19 & 20 & -1 \\
+IMDb OOD LoRA-CE (\texttt{asym\_0.3}) & 78 & 55 & 23 & +32 \\
+BERT LoRA-CE (\texttt{asym\_0.3}) & 81 & 44 & 37 & +7 \\
+BERT LoRA-LS (\texttt{asym\_0.3}) & 68 & 28 & 40 & -12 \\
+\bottomrule
+\end{tabular}}
+\caption{Seed-42 Top-1 prediction flips induced by Direct-$T_f^{-1}$ relative to NIC-Full ($0$ flips).}
+\label{tab:app_flips}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{AG News LoRA-CE (\texttt{asym\_0.3}, True=Sports, Pred=World, NIC-Full conf=0.973):} ``\emph{Miss Peru takes Miss World crown Twenty-year-old Miss Peru has been crowned Miss World in a southern Chinese resort town...}'' --- lexical overlap with ``World'' and international news directly aligns with the Sports$\to$World asymmetric flip direction.
+  \item \textbf{AG News FFT-CE (\texttt{asym\_0.3}, True=Sports, Pred=World, NIC-Full conf=0.999):} ``\emph{Greek sprinters arrive at IOC hearing ATHENS (Reuters) - Greek sprinters Costas Kenteris and Katerina Thanou...}'' --- dateline and legal hearing framing induce high-confidence World prediction.
+  \item \textbf{SST-2 LoRA-CE (\texttt{asym\_0.3}, True=positive, Pred=negative, NIC-Full conf=0.991):} ``\emph{de niro and mcdormand give solid performances , but their screen time is sabotaged by the story 's inability to create interest .}'' --- genuinely mixed/negative phrasing annotated positive in SST-2.
+  \item \textbf{IMDb OOD LoRA-CE (\texttt{sym\_0.2}, True=negative, Pred=positive, NIC-Full conf=0.908):} ``\emph{I was pleasantly surprised with this one. It's actually quite interesting and engaging. The cast is strong...}'' --- positive opening truncated at 128 tokens before a late-review reversal, highlighting a token-budget OOD failure mode.
+  \item \textbf{BERT LoRA-LS (\texttt{asym\_0.3}, True=positive, Pred=negative, NIC-Full conf=0.998):} ``\emph{roger michell , who did an appealing job directing persuasion and notting hill in england , gets too artsy in his american debut .}'' --- mixed praise-then-critique structure amplified by positive$\to$negative asymmetric training noise.
+\end{itemize}

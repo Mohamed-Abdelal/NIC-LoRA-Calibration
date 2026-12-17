@@ -1,8 +1,7 @@
-% Official unmodified ACL/ARR style (acl.sty + acl_natbib.bst) with course-template
-% \anonymousfalse / \anonymoustrue switch. Modular sections in paper/sections/ copy
-% unchanged into report_template/ if provided later.
+% Official unmodified ACL/ARR style (acl.sty + acl_natbib.bst) with single-source
+% \anonymousfalse / \anonymoustrue switch for camera-ready vs. double-blind ARR builds.
 \newif\ifanonymous
-\anonymousfalse % Set to \anonymoustrue for anonymous ARR/venue submission
+\anonymousfalse % Pass \def\BUILDANON{1} for anonymous ARR review build
 \ifdefined\BUILDANON\anonymoustrue\fi
 
 \documentclass[11pt]{article}
@@ -23,10 +22,11 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{xcolor}
+\usepackage{multirow}
 
 \newtheorem{proposition}{Proposition}
 
-\title{Under-Confident Adapters, Over-Confident Full Models: Noise-Inverted Calibration for LoRA Under Label Noise}
+\title{Noise-Inverted Calibration for Low-Rank Adapters Under Label Noise}
 
 \author{
   Mohamed Abdelal \\

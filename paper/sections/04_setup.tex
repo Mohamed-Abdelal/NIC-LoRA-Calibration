@@ -1,16 +1,58 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Research Questions.}
-\textbf{RQ1:} Does NIC-LoRA improve clean-test calibration (ECE, Adaptive ECE, NLL, Brier) over equally tuned FFT and LoRA baselines without accuracy loss?
-\textbf{RQ2:} What is the contribution of each component (low rank, anchor $\hat{T}$ vs.\ direct $\hat{T}^{-1}$ vs.\ oracle $T$, rank-scaled LS)?
-\textbf{RQ3:} Does the signed confidence gap flip across rank $r\in\{1,4,16,64,\text{full}\}$, and how does NIC-LoRA behave under anchor collapse, asymmetric noise, and SST-2$\to$IMDb shift?
+We design our experiments around three falsifiable research questions:
+\textbf{RQ1:} How do Vanilla TS and NIC compare on clean-test calibration across symmetric and asymmetric noise regimes for FFT and LoRA?
+\textbf{RQ2:} How do training-time noise defenses (LS, Rank-LS, GCE, Forward) interact with post-hoc calibrators, and where do NIC, Joint-TransTS, and Direct $\hat{T}^{-1}$ succeed or fail?
+\textbf{RQ3:} How do results behave across adapter rank $r \in \{1,4,8,16,64,\text{Full}\}$, OOD transfer (SST-2$\to$IMDb), and a second encoder backbone (\texttt{bert-base-uncased})?
 
-\paragraph{Datasets, Splits, and Noise.}
-We evaluate on sentence-level \textbf{SST-2} ($K=2$; \citealp{socher2013sst}) and \textbf{AG News} ($K=4$; \citealp{zhang2015charcnn}), plus \textbf{IMDb} \citep{maas2011imdb} solely as an OOD test set for RQ3 \citep{hendrycks2020pretrained}. Fixed split and noise indices ($\eta\in\{0.0,0.1,0.2,0.3\}$ symmetric; $\eta=0.3$ asymmetric) with verified zero text overlap are frozen in \texttt{data/splits/}; test labels remain strictly clean.
+\paragraph{Datasets, Licenses, and Zero-Overlap Frozen Splits.}
+We evaluate on three public English benchmarks (split indices frozen in \texttt{data/splits/} prior to any run):
+(1)~\textbf{SST-2} \citep[\texttt{SetFit/sst2}, $K{=}2$, research;][]{socher2013sst}: 6,909 train (11 cross-split duplicates removed), 872 val, 1,821 clean test;
+(2)~\textbf{AG~News} \citep[\texttt{fancyzhx/ag\_news}, $K{=}4$, non-commercial;][]{zhang2015charcnn}: 20,000 train and 2,000 val stratified from 119,839 deduplicated articles, 7,600 clean test; and
+(3)~\textbf{IMDb} \citep[\texttt{stanfordnlp/imdb}, $K{=}2$, non-commercial;][]{maas2011imdb}: 2,000 clean test reviews strictly zero-overlap with SST-2, used solely for zero-shot OOD evaluation in RQ3. Unit tests verify zero normalized text overlap across all splits.
 
-\paragraph{Baselines and Equal Tuning Budget.}
-We compare FFT and LoRA trained with CE, label smoothing \citep{lukasik2020labelsmoothing}, GCE \citep{zhang2018gce}, and forward correction \citep{patrini2017losscorrection}, each paired with Raw, noisy-val TS, Direct $\hat{T}^{-1}$ Inversion, Joint Transitional TS, NIC, and Oracle-$T$ NIC. Every training method receives an identical 12-trial Optuna validation-only tuning budget \citep{dodge2019showyourwork} at $\eta=0.2$; full ranges are logged in Appendix~\ref{app:hparams}.
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Model & Noise & Acc ($\uparrow$) & Gap & Uncal & Van-TS & J-TransTS & Dir-$T_f^{-1}$ & NIC-Sym & NIC-Full & Ora-$T$ \\
+\midrule
+SST-2 FFT-CE & \texttt{clean} & 94.27 $\pm$ 0.22 & +4.18 & 4.52 $\pm$ 1.28 & 3.82 $\pm$ 0.93 & 3.82 $\pm$ 0.93 & 4.70 $\pm$ 1.07 & 3.72 $\pm$ 0.99 & \textbf{3.72 $\pm$ 1.00} & 3.82 $\pm$ 0.93 \\
+SST-2 LoRA-CE & \texttt{clean} & 94.33 $\pm$ 0.51 & +2.19 & 2.57 $\pm$ 0.58 & 2.12 $\pm$ 0.29 & 2.07 $\pm$ 0.32 & 2.61 $\pm$ 0.54 & \textbf{2.04 $\pm$ 0.28} & 2.07 $\pm$ 0.27 & 2.12 $\pm$ 0.29 \\
+SST-2 FFT-CE & \texttt{sym\_0.2} & 91.04 $\pm$ 0.31 & -9.29 & 10.22 $\pm$ 6.85 & 17.99 $\pm$ 1.21 & 13.28 $\pm$ 5.78 & \textbf{2.93 $\pm$ 1.60} & 10.32 $\pm$ 2.10 & 10.49 $\pm$ 2.02 & 4.06 $\pm$ 1.14 \\
+SST-2 LoRA-CE & \texttt{sym\_0.2} & 92.63 $\pm$ 0.70 & -12.83 & 13.34 $\pm$ 1.97 & 19.32 $\pm$ 0.58 & 8.14 $\pm$ 6.42 & \textbf{5.46 $\pm$ 0.85} & 12.47 $\pm$ 1.91 & 12.87 $\pm$ 2.29 & 3.69 $\pm$ 0.81 \\
+SST-2 FFT-CE & \texttt{sym\_0.3} & 79.95 $\pm$ 16.70 & -11.73 & 12.57 $\pm$ 10.20 & 20.91 $\pm$ 5.14 & 10.42 $\pm$ 8.05 & \textbf{4.88 $\pm$ 3.10} & 17.43 $\pm$ 7.10 & 16.72 $\pm$ 6.07 & 4.14 $\pm$ 3.05 \\
+SST-2 LoRA-CE & \texttt{sym\_0.3} & 91.25 $\pm$ 1.18 & -21.74 & 21.85 $\pm$ 1.62 & 26.97 $\pm$ 1.91 & \textbf{3.69 $\pm$ 1.83} & 8.74 $\pm$ 2.23 & 14.87 $\pm$ 5.21 & 16.49 $\pm$ 5.23 & 3.52 $\pm$ 2.24 \\
+SST-2 FFT-CE & \texttt{asym\_0.3} & 92.30 $\pm$ 0.70 & -3.35 & 11.28 $\pm$ 1.36 & 16.60 $\pm$ 1.86 & 16.60 $\pm$ 1.86 & \textbf{5.86 $\pm$ 1.46} & 14.08 $\pm$ 1.46 & 15.93 $\pm$ 2.09 & 16.01 $\pm$ 2.21 \\
+SST-2 LoRA-CE & \texttt{asym\_0.3} & 93.63 $\pm$ 0.40 & -10.52 & 12.33 $\pm$ 1.04 & 15.24 $\pm$ 1.18 & 15.24 $\pm$ 1.18 & \textbf{2.43 $\pm$ 1.47} & 12.26 $\pm$ 1.78 & 13.58 $\pm$ 2.14 & 13.53 $\pm$ 2.13 \\
+\midrule
+AG News FFT-CE & \texttt{clean} & 93.55 $\pm$ 0.18 & +4.95 & 4.98 $\pm$ 0.51 & 1.78 $\pm$ 0.34 & 1.78 $\pm$ 0.34 & 5.10 $\pm$ 0.45 & \textbf{1.72 $\pm$ 0.37} & 1.72 $\pm$ 0.37 & 1.78 $\pm$ 0.34 \\
+AG News LoRA-CE & \texttt{clean} & 93.28 $\pm$ 0.13 & +3.02 & 3.05 $\pm$ 0.11 & \textbf{0.66 $\pm$ 0.15} & 0.66 $\pm$ 0.15 & 3.11 $\pm$ 0.14 & 0.70 $\pm$ 0.14 & 0.70 $\pm$ 0.15 & 0.66 $\pm$ 0.15 \\
+AG News FFT-CE & \texttt{sym\_0.2} & 92.12 $\pm$ 0.51 & -12.21 & 12.46 $\pm$ 1.21 & 18.28 $\pm$ 0.65 & 8.94 $\pm$ 5.59 & \textbf{1.86 $\pm$ 0.58} & 6.27 $\pm$ 1.05 & 6.74 $\pm$ 0.86 & 3.26 $\pm$ 0.85 \\
+AG News LoRA-CE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.29 & -13.82 & 13.84 $\pm$ 0.35 & 18.73 $\pm$ 0.54 & 4.99 $\pm$ 2.62 & \textbf{3.13 $\pm$ 0.49} & 7.40 $\pm$ 0.88 & 7.60 $\pm$ 0.92 & 1.99 $\pm$ 0.54 \\
+AG News FFT-CE & \texttt{sym\_0.3} & 91.37 $\pm$ 0.27 & -20.72 & 20.72 $\pm$ 1.70 & 27.13 $\pm$ 0.84 & 7.31 $\pm$ 8.92 & \textbf{2.67 $\pm$ 1.43} & 10.11 $\pm$ 3.79 & 10.33 $\pm$ 3.91 & 1.98 $\pm$ 0.57 \\
+AG News LoRA-CE & \texttt{sym\_0.3} & 91.50 $\pm$ 0.33 & -24.05 & 24.06 $\pm$ 1.15 & 28.06 $\pm$ 1.02 & \textbf{3.11 $\pm$ 3.17} & 6.00 $\pm$ 0.72 & 8.61 $\pm$ 1.64 & 8.92 $\pm$ 1.49 & 1.62 $\pm$ 0.43 \\
+AG News FFT-CE & \texttt{asym\_0.3} & 90.34 $\pm$ 0.55 & -21.52 & 21.93 $\pm$ 1.79 & 25.89 $\pm$ 1.34 & 25.89 $\pm$ 1.34 & \textbf{2.71 $\pm$ 1.60} & 19.05 $\pm$ 1.07 & 7.53 $\pm$ 1.78 & 16.25 $\pm$ 2.27 \\
+AG News LoRA-CE & \texttt{asym\_0.3} & 90.40 $\pm$ 0.55 & -22.18 & 22.59 $\pm$ 0.21 & 25.65 $\pm$ 0.76 & 25.65 $\pm$ 0.76 & \textbf{6.50 $\pm$ 0.44} & 19.82 $\pm$ 0.99 & 8.33 $\pm$ 1.82 & 12.38 $\pm$ 1.40 \\
+\bottomrule
+\end{tabular}}
+\caption{Main RQ1 results on RoBERTa-base (5-seed mean $\pm$ std): uncalibrated Accuracy (\%), raw Signed Gap (\%), and clean-test ECE-15 (\%, $\downarrow$). Best deployable calibrator per row in bold; Ora-$T$ uses ground-truth $T$ in Eq.~\eqref{eq:nic}. Vanilla TS degrades ECE on every noisy row; full 5-noise matrix incl.\ \texttt{sym\_0.1} in Appendix Table~\ref{tab:full_rq1}.}
+\label{tab:main_rq1}
+\end{table*}
 
-\paragraph{Metrics and Statistical Rigor.}
-We report Accuracy, Macro-F1, 15-bin ECE \citep{naeini2015ece}, 15-bin Adaptive ECE \citep{nixon2019measuring}, NLL, Brier score, and Signed Confidence Gap ($\overline{\mathrm{conf}}-\mathrm{Acc}$) as mean $\pm$ std over 5 fixed seeds with paired significance tests. Compute and implementation details will be populated from Phase~3 logs.
+\paragraph{Noise Regimes.}
+For each seed $s \in \{42,43,44,45,46\}$, we corrupt both training and validation labels identically while keeping test labels clean: \texttt{clean} ($\eta{=}0$), symmetric noise \texttt{sym\_0.1}, \texttt{sym\_0.2}, \texttt{sym\_0.3} ($\eta \in \{0.1,0.2,0.3\}$), and asymmetric noise \texttt{asym\_0.3}. For SST-2 ($K{=}2$), \texttt{asym\_0.3} flips positive$\to$negative with probability 0.30 (effective mean noise 0.15). For AG~News ($K{=}4$), \texttt{asym\_0.3} applies structured semantic flips: World$\to$Business, Sports$\to$World, Business$\leftrightarrow$Sci/Tech each at 0.30.
+
+\paragraph{Models, Symmetric Baselines, and Equal Tuning Budgets.}
+Our primary backbone is \texttt{roberta-base} (125M parameters; \citealp{liu2019roberta}); for RQ3 backbone generality we evaluate \texttt{bert-base-uncased} (110M; \citealp{devlin2019bert}). LoRA targets attention query/value projections ($r{=}8, \alpha{=}16$, dropout 0.05; 0.71\% trainable parameters on RoBERTa). On both SST-2 and AG~News, we run a symmetric $2{\times}4$ training matrix---FFT and LoRA crossed with \textbf{CE}, \textbf{LS}, \textbf{GCE} \citep{zhang2018gce}, and \textbf{Forward} loss correction \citep{patrini2017losscorrection}---plus \textbf{LoRA-RankLS} (9 methods per dataset). Every method receives an \emph{identical} validation-only Optuna TPE tuning budget maximizing noisy-validation accuracy at \texttt{sym\_0.2} with \texttt{allow\_test=False} hardcoded: 12 trials/method on SST-2 (including all 3 BERT methods) and 8 trials/method on AG~News (21 studies, 216 trials; full search spaces and winning hyperparameters in Appendix~\ref{app:hparams}). All runs use AdamW \citep{loshchilov2019adamw} with linear warmup (10\%), max length 128, and \texttt{bf16} mixed precision with TF32 on A100 GPUs \citep{wolf2020transformers,mosbach2021stability}.
+
+\paragraph{Post-Hoc Comparators, Metrics, and Statistical Testing.}
+On every trained checkpoint's saved logits, we evaluate 7 deployable calibrators (\texttt{uncal}, \texttt{vanilla\_ts}, \texttt{joint\_trans\_ts}, \texttt{direct\_inv\_sym}, \texttt{direct\_inv\_full}, \texttt{nic\_sym}, \texttt{nic\_full}) plus 2 non-deployable oracle references (\texttt{oracle\_t} using ground-truth $T$ in Eq.~\eqref{eq:nic}, and \texttt{oracle\_clean\_ts} fitted on clean validation labels). We report 5-seed $\text{mean} \pm \text{std}$ for Accuracy, Macro-F1, 15-bin ECE, Adaptive ECE, NLL, Brier score, Signed Confidence Gap ($\text{Conf} - \text{Acc}$; negative = under-confident), and corrupted-label memorization rate. Across all 5 seeds, we compute paired $t$-tests with Holm--Bonferroni correction across 6 comparators, Cohen's $d_z$, 95\% paired bootstrap CIs, and two-sided Wilcoxon signed-rank tests (2,700 paired tests archived in \texttt{significance\_summary.json}).
+
+\paragraph{Compute Budget.}
+All 21 Optuna studies (216 trials) and 465 five-seed runs (380 main/ablation, 40 rank-sweep, 45 BERT; 255 with IMDb OOD) ran on Google Colab A100 GPUs for an exact total of \textbf{42.68 A100 GPU-hours} (30.59\,h on A100-80GB, peak 3.45\,GB VRAM; 12.10\,h on A100-40GB, peak 3.29\,GB VRAM; full breakdown in Table~\ref{tab:compute_app}) \citep{dodge2019showyourwork}. Automated integrity checks confirm zero NaN/Inf values, zero test leakage, and zero missing artifacts across all 465 runs.
