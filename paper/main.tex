@@ -26,13 +26,26 @@
 
 \newtheorem{proposition}{Proposition}
 
+\ifanonymous
+  \newcommand{\codeurl}{\url{https://anonymous.4open.science/r/nic-lora-calibration}}
+  \hypersetup{pdfauthor={}, pdftitle={}, pdfsubject={}, pdfkeywords={}}
+\else
+  \newcommand{\codeurl}{\url{https://github.com/Mohamed-Abdelal/NIC-LoRA-Calibration}}
+\fi
+
 \title{Noise-Inverted Calibration for Low-Rank Adapters Under Label Noise}
 
-\author{
-  Mohamed Abdelal \\
-  Deep Learning Course Project \\
-  \texttt{mohamedabdelaal2517@outlook.com}
-}
+\ifanonymous
+  \author{Anonymous ACL submission}
+\else
+  % Editable camera-ready author metadata (4 students + Instructor last)
+  \author{
+    Mohamed Adel Abdelal \quad Abdullah Abdelmalik \quad Ali Samy \\
+    \textbf{Yousef Khaled Abdelaziz \quad Dr.\ Essam Abdellatef} \\
+    Deep Learning Research Project \\
+    \texttt{mohamedabdelaal2517@outlook.com}
+  }
+\fi
 
 \begin{document}
 \maketitle

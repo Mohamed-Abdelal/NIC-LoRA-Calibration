@@ -8,13 +8,13 @@ Table~\ref{tab:main_rq1} summarizes clean-test calibration across noise regimes 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{../results/figures/fig1_reliability_diagrams.pdf}
-\caption{Reliability diagrams on AG~News (\texttt{sym\_0.3}, averaged across 5 seeds) for RoBERTa-base LoRA-CE (top) and LoRA-RankLS (bottom). Vanilla TS pushes probabilities further below the diagonal (severe under-confidence), whereas NIC-Sym restores near-perfect calibration on LoRA-RankLS (2.70\% ECE vs.\ 27.58\% Van-TS).}
+\includegraphics[width=0.73\textwidth]{../results/figures/fig1_reliability_diagrams.pdf}
+\caption{Reliability diagrams on AG~News (\texttt{sym\_0.3}, averaged across 5 seeds) for RoBERTa-base LoRA-CE (top) and LoRA-RankLS (bottom). Vanilla TS shifts probabilities leftward, pushing accuracy bars further above the diagonal (severe under-confidence), whereas NIC-Sym restores near-perfect calibration on LoRA-RankLS (2.70\% ECE vs.\ 27.58\% Van-TS).}
 \label{fig:reliability}
 \end{figure*}
 
 \paragraph{Vanilla TS Fails Universally Under Noisy Validation.}
-On clean data, Vanilla TS behaves as expected, reducing ECE on both datasets (e.g., AG~News LoRA-CE: 3.05\%$\to$0.66\%). Under \emph{any} label noise, however, Vanilla TS consistently worsens calibration relative to uncalibrated predictions across every noisy regime and both architectures: on AG~News LoRA-CE \texttt{sym\_0.3}, ECE degrades from 24.06\% to 28.06\%; on SST-2 LoRA-CE \texttt{sym\_0.3}, from 21.85\% to 26.97\%; and on AG~News FFT-CE \texttt{sym\_0.2}, from 12.46\% to 18.28\%. This directly confirms Proposition~\ref{prop:underconf}: raw models are already under-confident (signed gaps $-9.29\%$ to $-24.05\%$), and fitting $\tau$ against noisy labels exacerbates under-confidence.
+On clean data, Vanilla TS behaves as expected, reducing ECE on both datasets (e.g., AG~News LoRA-CE: 3.05\%$\to$0.66\%). Under label noise, however, Vanilla TS strictly worsens calibration relative to uncalibrated predictions across all 52/52 noisy CE, GCE, and Forward conditions (both datasets, both backbones): on AG~News LoRA-CE \texttt{sym\_0.3}, ECE degrades from 24.06\% to 28.06\%; on SST-2 LoRA-CE \texttt{sym\_0.3}, from 21.85\% to 26.97\%; and on AG~News FFT-CE \texttt{sym\_0.2}, from 12.46\% to 18.28\%. Even on heavily smoothed LS/Rank-LS models (where uncalibrated ECE starts above $\eta$ at 20\%--34\%), Vanilla TS merely pulls confidence to the noisy error floor, leaving severe 11.66\%--27.64\% ECE (minimum 9.27\% across all 72 noisy conditions). This directly confirms Proposition~\ref{prop:underconf}: fitting $\tau$ against corrupted labels locks in severe under-confidence.
 
 \paragraph{NIC Substantially Beats Vanilla TS on Both FFT and LoRA, Yet Raw CE Anchors Leave a Residual Gap.}
 On raw CE models, NIC-Sym/NIC-Full delivers large, statistically significant reductions over Vanilla TS across both FFT and LoRA: on AG~News LoRA-CE \texttt{sym\_0.3}, NIC-Sym cuts ECE from 28.06\% to 8.61\% ($-19.46$\,pp, $p_{\text{Holm}}{=}0.0001$, $d_z{=}-10.88$); on AG~News LoRA-CE \texttt{asym\_0.3}, NIC-Full cuts ECE from 25.65\% to 8.33\% ($-17.32$\,pp, $p_{\text{Holm}}{<}0.0001$, $d_z{=}-13.33$); and on SST-2 LoRA-CE \texttt{sym\_0.3}, NIC-Sym cuts ECE from 26.97\% to 14.87\% ($-12.10$\,pp, $p_{\text{Holm}}{=}0.0104$). On larger AG~News (20k train), noisy-validation early stopping keeps FFT memorization modest (7.6\%--10.3\%), so NIC helps \emph{both} FFT and LoRA (FFT-CE \texttt{sym\_0.3}: 27.13\%$\to$10.11\%). Crucially, however, comparing NIC-Sym (7.40\%--14.87\%) against Oracle-$T$ (1.62\%--3.69\%) on raw CE exposes why a residual gap persists: raw CE models over-sharpen their 95th-percentile anchors, underestimating $\eta$ by 0.068--0.092 ($\hat{\eta}{=}0.108$ vs.\ 0.200 on SST-2; 0.230 vs.\ 0.300 on AG~News).
@@ -27,34 +27,34 @@ Table~\ref{tab:ablations_main} and Figure~\ref{fig:anchor_asym} dissect how trai
 \begin{table*}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.92}
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrrrrr}
 \toprule
 Dataset & Method & Noise & Acc ($\uparrow$) & Mem\% & $\hat{\eta}$ & Uncal & Van-TS & Dir-$T_f^{-1}$ & NIC-Sym & NIC-Full & NIC-F NLL \\
 \midrule
-SST-2 & LoRA-CE & \texttt{sym\_0.2} & 92.63 $\pm$ 0.70 & 10.6 & 0.108 & 13.34 & 19.32 & 5.46 & 12.47 & 12.87 & 0.2796 \\
+SST-2 & LoRA-CE & \texttt{sym\_0.2} & 92.63 $\pm$ 0.70 & 10.6 & 0.108 & 13.34 & 19.32 & \textbf{5.46} & 12.47 & 12.87 & 0.2796 \\
 SST-2 & LoRA-LS & \texttt{sym\_0.2} & 92.70 $\pm$ 0.78 & 11.4 & 0.211 & 21.99 & 19.58 & 7.84 & \textbf{2.94} & 3.10 & 0.1975 \\
-SST-2 & LoRA-RankLS & \texttt{sym\_0.2} & 92.93 $\pm$ 0.31 & 9.4 & 0.157 & 17.84 & 19.32 & 6.42 & 8.14 & 8.26 & 0.2372 \\
-SST-2 & LoRA-GCE & \texttt{sym\_0.2} & 93.33 $\pm$ 0.59 & 10.2 & 0.001 & 3.97 & 19.67 & 4.03 & 19.64 & 19.65 & 0.3475 \\
-SST-2 & LoRA-Fwd & \texttt{sym\_0.2} & 92.89 $\pm$ 0.22 & 9.8 & 0.036 & 5.59 & 19.45 & 3.03 & 17.37 & 17.76 & 0.3293 \\
+SST-2 & LoRA-RankLS & \texttt{sym\_0.2} & 92.93 $\pm$ 0.31 & 9.4 & 0.157 & 17.84 & 19.32 & \textbf{6.42} & 8.14 & 8.26 & 0.2372 \\
+SST-2 & LoRA-GCE & \texttt{sym\_0.2} & 93.33 $\pm$ 0.59 & 10.2 & 0.001 & \textbf{3.97} & 19.67 & 4.03 & 19.64 & 19.65 & 0.3475 \\
+SST-2 & LoRA-Fwd & \texttt{sym\_0.2} & 92.89 $\pm$ 0.22 & 9.8 & 0.036 & 5.59 & 19.45 & \textbf{3.03} & 17.37 & 17.76 & 0.3293 \\
 SST-2 & LoRA-LS & \texttt{sym\_0.3} & 91.74 $\pm$ 0.98 & 12.4 & 0.280 & 27.99 & 26.80 & 10.44 & \textbf{6.55} & 6.87 & 0.2555 \\
 SST-2 & LoRA-LS & \texttt{asym\_0.3} & 93.40 $\pm$ 0.83 & 15.4 & 0.187 & 19.23 & 13.19 & 5.45 & 6.90 & \textbf{4.50} & 0.2323 \\
 \midrule
 AG News & FFT-LS & \texttt{sym\_0.2} & 92.41 $\pm$ 0.45 & 8.8 & 0.164 & 14.96 & 18.30 & \textbf{1.48} & 5.16 & 5.39 & 0.2889 \\
-AG News & LoRA-CE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.29 & 3.7 & 0.132 & 13.84 & 18.73 & 3.13 & 7.40 & 7.60 & 0.3055 \\
-AG News & LoRA-LS & \texttt{sym\_0.2} & 92.06 $\pm$ 0.32 & 4.1 & 0.263 & 25.15 & 18.27 & 3.16 & 3.56 & 3.56 & 0.2761 \\
+AG News & LoRA-CE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.29 & 3.7 & 0.132 & 13.84 & 18.73 & \textbf{3.13} & 7.40 & 7.60 & 0.3055 \\
+AG News & LoRA-LS & \texttt{sym\_0.2} & 92.06 $\pm$ 0.32 & 4.1 & 0.263 & 25.15 & 18.27 & \textbf{3.16} & 3.56 & 3.56 & 0.2761 \\
 AG News & LoRA-RankLS & \texttt{sym\_0.2} & 92.18 $\pm$ 0.14 & 4.3 & 0.208 & 20.24 & 18.64 & 2.93 & \textbf{2.02} & 2.08 & 0.2620 \\
-AG News & LoRA-GCE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.16 & 3.9 & 0.000 & 6.46 & 19.28 & 6.46 & 19.28 & 19.28 & 0.4257 \\
+AG News & LoRA-GCE & \texttt{sym\_0.2} & 91.95 $\pm$ 0.16 & 3.9 & 0.000 & \textbf{6.46} & 19.28 & 6.46 & 19.28 & 19.28 & 0.4257 \\
 AG News & LoRA-Fwd & \texttt{sym\_0.2} & 92.30 $\pm$ 0.40 & 4.3 & 0.018 & 2.52 & 19.88 & \textbf{1.62} & 18.38 & 18.59 & 0.3983 \\
 AG News & LoRA-RankLS & \texttt{sym\_0.3} & 91.62 $\pm$ 0.27 & 4.2 & 0.293 & 28.73 & 27.58 & 5.32 & 2.70 & \textbf{2.67} & 0.2839 \\
 AG News & LoRA-GCE & \texttt{asym\_0.3} & 90.24 $\pm$ 0.32 & 8.7 & 0.022 & \textbf{1.85} & 20.63 & 3.45 & 19.92 & 19.77 & 0.4682 \\
-AG News & LoRA-Fwd & \texttt{asym\_0.3} & 90.71 $\pm$ 0.11 & 8.2 & 0.173 & 17.39 & 26.29 & 5.56 & 21.28 & 17.32 & 0.4761 \\
+AG News & LoRA-Fwd & \texttt{asym\_0.3} & 90.71 $\pm$ 0.11 & 8.2 & 0.173 & 17.39 & 26.29 & \textbf{5.56} & 21.28 & 17.32 & 0.4761 \\
 AG News & LoRA-RankLS & \texttt{asym\_0.3} & 90.98 $\pm$ 0.17 & 8.2 & 0.310 & 28.38 & 22.15 & 5.62 & 15.27 & \textbf{2.37} & 0.3861 \\
 \bottomrule
 \end{tabular}}
-\caption{RQ2 training-time interaction and ablation highlights on RoBERTa-base (5-seed mean ECE-15 \% and NIC-Full NLL; full 72-row symmetric matrix with stds and \texttt{clean} rows in Appendix Tables~\ref{tab:app_abl_sst2}--\ref{tab:app_abl_agnews}). Pairing LoRA with LS / Rank-LS removes anchor over-sharpening ($\hat{\eta}\!\approx\!\eta$), unlocking near-oracle NIC calibration.}
+\caption{RQ2 training-time interaction and ablation highlights on RoBERTa-base (5-seed mean ECE-15 \% and NIC-Full NLL; best deployable ECE per row in bold; full 72-row symmetric matrix with \texttt{clean} rows in Appendix Tables~\ref{tab:app_abl_sst2}--\ref{tab:app_abl_agnews}). Pairing LoRA with LS / Rank-LS removes anchor over-sharpening ($\hat{\eta}\!\approx\!\eta$), unlocking near-oracle NIC calibration.}
 \label{tab:ablations_main}
 \end{table*}
 
@@ -63,15 +63,15 @@ Label smoothing directly resolves raw CE anchor over-sharpening (Figure~\ref{fig
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.79\textwidth]{../results/figures/fig4_anchor_error_and_asym.pdf}
-\caption{RQ2 mechanism and asymmetric breakdown (5 seeds): (a)~anchor transition error $\|\hat{T}_{\text{full}}-T_{\text{true}}\|_F$ collapses under LS/Rank-LS ($0.049$--$0.062$) but explodes under GCE/Forward ($0.42$--$0.69$); (b)~on AG~News \texttt{asym\_0.3}, Joint-TransTS collapses identically to Vanilla TS while LoRA-RankLS + NIC-Full reaches 2.37\% ECE.}
+\includegraphics[width=0.70\textwidth]{../results/figures/fig4_anchor_error_and_asym.pdf}
+\caption{RQ2 mechanism and asymmetric breakdown (5 seeds): (a)~on AG~News \texttt{sym\_0.3}, LoRA-RankLS drops $\|\hat{T}_{\text{full}}-T_{\text{true}}\|_F$ to 0.062 (vs.\ 0.183 CE) while GCE/Forward explode to 0.52--0.69; (b)~on SST-2 and AG~News LoRA-CE \texttt{asym\_0.3}, Joint-TransTS collapses identically to Vanilla TS (15.24\% / 25.65\%) while NIC-Full drops AG~News to 8.33\% (and to 2.37\% with Rank-LS, Table~\ref{tab:ablations_main}).}
 \label{fig:anchor_asym}
 \end{figure*}
 
 \begin{table*}[t]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.92}
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrrrrrr}
@@ -97,10 +97,10 @@ BERT LoRA-LS & \texttt{asym\_0.3} & 89.92 $\pm$ 0.48 & 26.9 & 14.22 $\pm$ 2.60 &
 
 \paragraph{Principled 4-Way Post-Hoc Comparison.}
 Our ablations establish clear operating regimes across all four post-hoc families:
-\begin{enumerate}
-  \item \textbf{Joint-TransTS} \citep{wu2026transts} bypasses anchor over-sharpening on raw CE under symmetric noise (3.69\% SST-2 \texttt{sym\_0.3}, 3.11\% AG~News \texttt{sym\_0.3}), but its symmetric-$T(\eta)$ parameterization fails completely under asymmetric noise (\texttt{asym\_0.3}), collapsing identically to Vanilla TS on every dataset and backbone (15.24\% SST-2, 25.65\% AG~News, 12.80\% BERT LoRA-CE; Figure~\ref{fig:anchor_asym}b).
-  \item \textbf{Direct $\hat{T}_f^{-1}$ Inversion} is surprisingly strong on raw CE under asymmetric noise---even \emph{improving} Top-1 accuracy by undoing asymmetric prior shift (+0.52\,pp on AG~News LoRA-CE, +0.41\,pp on AG~News FFT-CE, +0.32\,pp on SST-2 LoRA-CE) and achieving lower ECE than scalar NIC-Full on raw CE (6.50\% vs.\ 8.33\% AG~News; 2.43\% vs.\ 13.58\% SST-2). However, Direct-$T_f^{-1}$ has three critical weaknesses where NIC wins: (a)~on \emph{clean} data, it cannot correct over-confidence (AG~News FFT-CE: 5.10\% vs.\ 1.72\% NIC-Full; LoRA-CE: 3.11\% vs.\ 0.70\%; BERT FFT-CE: 5.57\% vs.\ 4.04\%); (b)~on LS/Rank-LS models, NIC beats Direct-$T_f^{-1}$ on ECE across all RoBERTa regimes (2.02\% vs.\ 2.93\% AG~News \texttt{sym\_0.2}; 2.67\% vs.\ 5.32\% \texttt{sym\_0.3}; 2.37\% vs.\ 5.62\% \texttt{asym\_0.3}; 2.94\% vs.\ 7.84\% SST-2 \texttt{sym\_0.2}) and on symmetric NLL (0.2839 vs.\ 0.3114 at \texttt{sym\_0.3}), though we honestly note an ECE-vs-NLL trade-off on AG~News \texttt{asym\_0.3} where Direct-$T_f^{-1}$ retains lower NLL (0.3331 vs.\ 0.3861) and +0.44\,pp Top-1 accuracy; and (c)~Direct-$T_f^{-1}$ can \emph{degrade} Top-1 accuracy when $\hat{T}$ is slightly noisy ($-0.21$\,pp on RoBERTa SST-2 LoRA-LS \texttt{sym\_0.3}; $-0.33$\,pp and $-0.19$\,pp on BERT LoRA-LS \texttt{sym\_0.2}/\texttt{asym\_0.3}), whereas NIC strictly preserves Top-1 predictions.
-  \item \textbf{Compatibility Boundary for GCE and Forward Losses.} Models trained with GCE or Forward loss correction already output sharp, near-clean posteriors. Consequently, their validation anchors saturate near 1.0 ($\hat{\eta} \in [0.000, 0.036]$, $\|\hat{T}_{\text{full}}-T_{\text{true}}\|_F \in [0.33, 0.69]$; Figure~\ref{fig:anchor_asym}a), causing $\hat{T}\!\to\! I$ and making \emph{both} Vanilla TS and NIC collapse to severe under-confidence (17.37\%--28.32\% ECE). Thus, noisy-validation post-hoc scaling is strictly incompatible with clean-posterior training losses. Moreover, uncalibrated GCE and Forward are not universal drop-in solutions: uncalibrated LoRA-GCE suffers heavy over-confidence on clean data (6.60\% AG~News, 5.72\% SST-2) and IMDb OOD (11.61\% ECE, +11.50\% gap), while uncalibrated LoRA-Forward degrades sharply under asymmetric noise (17.39\% AG~News, 11.24\% SST-2).
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Joint-TransTS} \citep{wu2026transts} bypasses anchor bias on raw CE under symmetric noise (3.69\% SST-2 \texttt{sym\_0.3}, 3.11\% AG~News \texttt{sym\_0.3}), but its symmetric-$T(\eta)$ assumption collapses identically to Vanilla TS under \texttt{asym\_0.3} on every dataset and backbone (15.24\% SST-2, 25.65\% AG~News, 12.80\% BERT LoRA-CE; Figure~\ref{fig:anchor_asym}b).
+  \item \textbf{Direct $\hat{T}_f^{-1}$ Inversion} is strong on raw asymmetric CE---improving Top-1 accuracy by undoing prior shift (+0.52\,pp AG~News LoRA-CE, +0.41\,pp FFT-CE, +0.32\,pp SST-2 LoRA-CE) and lowering raw CE ECE vs.\ NIC-Full (6.50\% vs.\ 8.33\% AG~News; 2.43\% vs.\ 13.58\% SST-2). Yet NIC wins on three axes: (a)~on \emph{clean} data, Direct-$T_f^{-1}$ cannot fix over-confidence (AG~News FFT-CE 5.10\% vs.\ 1.72\%; LoRA-CE 3.11\% vs.\ 0.70\%; BERT FFT-CE 5.57\% vs.\ 4.04\%); (b)~on LS/Rank-LS, NIC beats Direct-$T_f^{-1}$ on ECE across all RoBERTa regimes (2.02\% vs.\ 2.93\% AG~News \texttt{sym\_0.2}; 2.67\% vs.\ 5.32\% \texttt{sym\_0.3}; 2.37\% vs.\ 5.62\% \texttt{asym\_0.3}; 2.94\% vs.\ 7.84\% SST-2 \texttt{sym\_0.2}) and symmetric NLL (0.2839 vs.\ 0.3114 at \texttt{sym\_0.3}), while transparently trading NLL/Acc on AG~News \texttt{asym\_0.3} (0.3861 vs.\ 0.3331 NLL; +0.44\,pp Acc for Direct-$T_f^{-1}$); and (c)~Direct-$T_f^{-1}$ can \emph{hurt} Top-1 accuracy ($-0.21$\,pp RoBERTa SST-2 LoRA-LS \texttt{sym\_0.3}; $-0.33$/$-0.19$\,pp BERT LoRA-LS), whereas NIC induces 0 flips.
+  \item \textbf{Compatibility Boundary for GCE and Forward.} Clean-posterior losses saturate anchors near 1.0 under symmetric noise on LoRA-GCE/Fwd ($\hat{\eta}\in[0.000,0.036]$, $\|\hat{T}_{\text{full}}-T_{\text{true}}\|_F\in[0.33,0.69]$; 0.788 on AG~News LoRA-GCE \texttt{asym\_0.3}; Figure~\ref{fig:anchor_asym}a), forcing $\hat{T}\!\to\! I$ and collapsing \emph{both} Vanilla TS and NIC (17.37\%--28.32\% ECE). While uncalibrated LoRA-GCE scores low on specific noisy settings (1.95\% SST-2 \texttt{sym\_0.3}, 1.85\% AG~News \texttt{asym\_0.3}), neither is a safe default: LoRA-GCE severely over-confides on clean data (6.60\% AG~News, 5.72\% SST-2) and IMDb OOD (11.61\% ECE, +11.50\% gap), while LoRA-Forward degrades on \texttt{asym\_0.3} (17.39\% AG~News, 11.24\% SST-2).
 \end{enumerate}
 
 \subsection{Capacity, OOD Transfer, Secondary Backbone, and Error Analysis (RQ3)}
@@ -117,7 +117,7 @@ Table~\ref{tab:rq3_bert} confirms that every key finding transfers cleanly to \t
 (1)~Vanilla TS degrades noisy CE calibration (LoRA-CE \texttt{sym\_0.2}: 12.78\%$\to$17.01\%), whereas NIC-Sym slashes ECE by $-9.26$\,pp ($p_{\text{Holm}}{=}0.0002$, $d_z{=}-8.45$) and cuts IMDb OOD ECE from 11.70\% (Van-TS) to \textbf{4.32\%};
 (2)~LoRA-LS + NIC suppresses anchor error ($\|\hat{T}_{\text{sym}}-T_{\text{true}}\|_F$: 0.0989$\to$0.0515), reaching \textbf{4.02\%} ECE at \texttt{sym\_0.2} ($-13.22$\,pp vs.\ Van-TS, $p_{\text{Holm}}{=}0.0001$, $d_z{=}-11.26$; beating Oracle-$T$ 4.26\%) and \textbf{6.63\%} ECE at \texttt{asym\_0.3} ($-5.02$\,pp vs.\ Van-TS/Joint-TransTS, $p_{\text{Holm}}{=}0.0230$);
 (3)~LoRA halves memorization vs.\ FFT at \texttt{sym\_0.2} (15.3\% vs.\ 29.9\%); and
-(4)~Direct-$T_f^{-1}$ degrades clean CE calibration (5.57\% vs.\ 4.04\% FFT; 3.75\% vs.\ 2.08\% LoRA) and lowers Top-1 accuracy on BERT LoRA-LS ($-0.33$\,pp at \texttt{sym\_0.2}, $-0.19$\,pp at \texttt{asym\_0.3}).
+(4)~Direct-$T_f^{-1}$ degrades clean CE calibration (5.57\% vs.\ 4.04\% FFT; 3.75\% vs.\ 2.08\% LoRA) and lowers Top-1 accuracy on BERT LoRA-LS ($-0.33$\,pp at \texttt{sym\_0.2}, $-0.19$\,pp at \texttt{asym\_0.3}). Conversely, on \emph{clean} SST-2, fixed $\varepsilon{=}0.2$ BERT LoRA-LS inflates $\hat{\eta}{=}0.087$, raising NIC-Sym ECE to 5.99\% ID and 12.27\% IMDb OOD (vs.\ 2.08\% / 2.93\% for BERT LoRA-CE), highlighting the clean-vs-noisy smoothing trade-off.
 
 \paragraph{Quantitative and Qualitative Error Analysis.}
-Seed-42 prediction-flip audits (Appendix~\ref{app:qualitative}, Table~\ref{tab:app_flips}) confirm why Top-1 preservation matters: while Direct-$T_f^{-1}$ yields net gains on raw CE under \texttt{asym\_0.3} (AG~News LoRA-CE: 76 flips, 42 helped vs.\ 14 hurt, net $+28$; IMDb OOD: net $+32$), on BERT LoRA-LS \texttt{asym\_0.3} it flips 68 examples with 28 helped vs.\ 40 hurt (net $-12$), whereas NIC induces $0$ flips. Highest-confidence NIC-Full errors stem from two sources: (i)~\emph{semantic ambiguity aligned with asymmetric flips} (e.g., AG~News Sports articles about international events such as ``Miss Peru takes Miss World crown'' or ``Greek sprinters arrive at IOC hearing'' predicted as World at $>0.97$ confidence), and (ii)~\emph{mixed-polarity or truncated reviews} in SST-2/IMDb (``solid performances, but their screen time is sabotaged...'').
+Seed-42 flip audits (Appendix~\ref{app:qualitative}, Table~\ref{tab:app_flips}) confirm why Top-1 preservation matters: while Direct-$T_f^{-1}$ gains on raw CE \texttt{asym\_0.3} (AG~News LoRA-CE: 76 flips, 42 helped vs.\ 14 hurt, net $+28$; IMDb OOD: net $+32$), on BERT LoRA-LS \texttt{asym\_0.3} it flips 68 examples (28 helped vs.\ 40 hurt, net $-12$), whereas NIC induces $0$ flips. Highest-confidence NIC-Full errors stem from (i)~\emph{semantic ambiguity aligned with asymmetric flips} (AG~News Sports international stories like ``Miss Peru takes Miss World crown'' or ``Greek sprinters arrive at IOC hearing'' predicted as World at $>0.97$), and (ii)~\emph{mixed-polarity or truncated reviews} in SST-2/IMDb (``solid performances, but... sabotaged'').
