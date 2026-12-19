@@ -1,18 +1,18 @@
 \ifanonymous
 \else
 \section*{Author Contributions}
-Following the CRediT taxonomy:
-\begin{itemize}
-  \item \textbf{Mohamed Adel Abdelal:} Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft, Writing -- review \& editing. Formulated NIC, Propositions~\ref{prop:selection}--\ref{prop:underconf}, and Rank-LS; architected the core PyTorch/calibration pipeline, zero-leakage test suite, and primary manuscript text.
-  \item \textbf{Abdullah Abdelmalik:} Methodology, Software, Formal analysis, Visualization, Writing -- original draft. Implemented Holm--Bonferroni statistical testing, automated table and figure generation scripts, and RQ1/RQ2 calibration analyses.
-  \item \textbf{Ali Samy:} Data curation, Software, Investigation, Validation, Writing -- review \& editing. Built frozen deduplicated splits and noise injection, equal-budget Optuna TPE tuning, symmetric training baselines (CE, LS, GCE, Forward), and Colab execution/audit automation.
-  \item \textbf{Yousef Khaled Abdelaziz:} Investigation, Validation, Formal analysis, Visualization, Writing -- review \& editing. Executed RQ3 rank sweeps, SST-2$\to$IMDb OOD transfer, \texttt{bert-base-uncased} replication, \texttt{DebertaV2} NaN isolation, and qualitative prediction-flip error analysis.
-  \item \textbf{Dr.\ Essam Abdellatef:} Supervision, Writing -- review \& editing. Provided research supervision, experimental-design guidance, rubric review, and critical manuscript feedback.
+CRediT roles:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Mohamed Adel Abdelal:} Conceptualization, Methodology, Software, Validation, Formal analysis, Writing -- original draft \& review. Formulated NIC, Propositions~\ref{prop:selection}--\ref{prop:underconf}, and Rank-LS; built the core PyTorch/calibration pipeline, test suite, and primary manuscript.
+  \item \textbf{Abdullah Abdelmalik:} Methodology, Software, Formal analysis, Visualization, Writing -- original draft. Built Holm--Bonferroni tests, automated table/figure scripts, and RQ1/RQ2 analyses.
+  \item \textbf{Ali Samy:} Data curation, Software, Investigation, Validation, Writing -- review \& editing. Built frozen splits/noise injection, Optuna TPE tuning, symmetric training baselines, and Colab audit scripts.
+  \item \textbf{Yousef Khaled Abdelaziz:} Investigation, Validation, Formal analysis, Visualization, Writing -- review \& editing. Ran RQ3 rank sweeps, IMDb OOD, \texttt{bert-base-uncased} replication, \texttt{DebertaV2} NaN isolation, and flip error analysis.
+  \item \textbf{Dr.\ Essam Abdellatef:} Supervision, Writing -- review \& editing. Guided research design, rubric review, and critical manuscript revision.
 \end{itemize}
 
 \section*{Acknowledgements}
-We thank the Deep Learning course staff for structured proposal and mock-review feedback, and acknowledge Google Colab A100 compute resources used for all tuning and multi-seed training runs.
+We thank the Deep Learning course staff for proposal and mock-review feedback, and acknowledge Google Colab A100 compute used for all tuning and training runs.
 \fi
 
 \section*{LLM-Use Statement}
-An LLM-based coding and writing assistant was used to help implement the modular PyTorch training/calibration pipeline, unit tests, figure/table generation scripts, and LaTeX prose editing, with every assisted task logged chronologically in \texttt{docs/LLM\_USE\_LOG.md}. All research hypotheses, experimental configurations, executed numbers, statistical analyses, verified citations, and final manuscript text were audited by the authors against primary execution logs.
+An LLM assistant helped with modular PyTorch/calibration engineering, unit tests, figure/table scripts, and LaTeX editing (logged in \texttt{docs/LLM\_USE\_LOG.md}); all hypotheses, numbers, tests, citations, and text were verified by the authors against primary logs.
