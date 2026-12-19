@@ -1,12 +1,13 @@
 \section{Experimental Setup}
 \label{sec:setup}
 
-We design our experiments around three falsifiable research questions:
-\textbf{RQ1:} How do Vanilla TS and NIC compare on clean-test calibration across symmetric and asymmetric noise regimes for FFT and LoRA?
-\textbf{RQ2:} How do training-time noise defenses (LS, Rank-LS, GCE, Forward) interact with post-hoc calibrators, and where do NIC, Joint-TransTS, and Direct $\hat{T}^{-1}$ succeed or fail?
-\textbf{RQ3:} How do results behave across adapter rank $r \in \{1,4,8,16,64,\text{Full}\}$, OOD transfer (SST-2$\to$IMDb), and a second encoder backbone (\texttt{bert-base-uncased})?
+\paragraph{Research Questions.}
+Our study answers:
+\textbf{RQ1:} How do Vanilla TS and NIC compare under symmetric and asymmetric noise for FFT and LoRA?
+\textbf{RQ2:} How do training-time defenses (LS, Rank-LS, GCE, Forward) interact with post-hoc calibrators, and where do NIC, Joint-TransTS, and Direct $\hat{T}^{-1}$ succeed or fail?
+\textbf{RQ3:} How do results behave across rank $r \in \{1,4,8,16,64,\text{Full}\}$, OOD transfer (SST-2$\to$IMDb), and \texttt{bert-base-uncased}?
 
-\paragraph{Datasets, Licenses, and Zero-Overlap Frozen Splits.}
+\paragraph{Datasets.}
 We evaluate on three public English benchmarks (split indices frozen in \texttt{data/splits/} prior to any run):
 (1)~\textbf{SST-2} \citep[\texttt{SetFit/sst2}, $K{=}2$, research;][]{socher2013sst}: 6,909 train (11 cross-split duplicates removed), 872 val, 1,821 clean test;
 (2)~\textbf{AG~News} \citep[\texttt{fancyzhx/ag\_news}, $K{=}4$, non-commercial;][]{zhang2015charcnn}: 20,000 train and 2,000 val stratified from 119,839 deduplicated articles, 7,600 clean test; and
@@ -48,11 +49,14 @@ AG News LoRA-CE & \texttt{asym\_0.3} & 90.40 $\pm$ 0.55 & -22.18 & 22.59 $\pm$ 0
 \paragraph{Noise Regimes.}
 For each seed $s \in \{42,43,44,45,46\}$, we corrupt both training and validation labels identically while keeping test labels clean: \texttt{clean} ($\eta{=}0$), symmetric noise \texttt{sym\_0.1}, \texttt{sym\_0.2}, \texttt{sym\_0.3} ($\eta \in \{0.1,0.2,0.3\}$), and asymmetric noise \texttt{asym\_0.3}. For SST-2 ($K{=}2$), \texttt{asym\_0.3} flips positive$\to$negative with probability 0.30 (effective mean noise 0.15). For AG~News ($K{=}4$), \texttt{asym\_0.3} applies structured semantic flips: World$\to$Business, Sports$\to$World, Business$\leftrightarrow$Sci/Tech each at 0.30.
 
-\paragraph{Models, Symmetric Baselines, and Equal Tuning Budgets.}
-Our primary backbone is \texttt{roberta-base} (125M parameters; \citealp{liu2019roberta}); for RQ3 backbone generality we evaluate \texttt{bert-base-uncased} (110M; \citealp{devlin2019bert}). LoRA targets attention query/value projections ($r{=}8, \alpha{=}16$, dropout 0.05; 0.71\% trainable parameters on RoBERTa). On both SST-2 and AG~News, we run a symmetric $2{\times}4$ training matrix---FFT and LoRA crossed with \textbf{CE}, \textbf{LS}, \textbf{GCE} \citep{zhang2018gce}, and \textbf{Forward} loss correction \citep{patrini2017losscorrection}---plus \textbf{LoRA-RankLS} (9 methods per dataset). Every method receives an \emph{identical} validation-only Optuna TPE tuning budget maximizing noisy-validation accuracy at \texttt{sym\_0.2} with \texttt{allow\_test=False} hardcoded: 12 trials/method on SST-2 (including all 3 BERT methods) and 8 trials/method on AG~News (21 studies, 216 trials; full search spaces and winning hyperparameters in Appendix~\ref{app:hparams}). All runs use AdamW \citep{loshchilov2019adamw} with linear warmup (10\%), max length 128, and \texttt{bf16} mixed precision with TF32 on A100 GPUs \citep{wolf2020transformers,mosbach2021stability}.
+\paragraph{Baselines and Equal Tuning Budgets.}
+Our primary backbone is \texttt{roberta-base} (125M parameters; \citealp{liu2019roberta}); for RQ3 backbone generality we evaluate \texttt{bert-base-uncased} (110M; \citealp{devlin2019bert}). LoRA targets attention query/value projections ($r{=}8, \alpha{=}16$, dropout 0.05; 0.71\% trainable parameters on RoBERTa). On both SST-2 and AG~News, we run a symmetric $2{\times}4$ training matrix---FFT and LoRA crossed with \textbf{CE}, \textbf{LS}, \textbf{GCE} \citep{zhang2018gce}, and \textbf{Forward} loss correction \citep{patrini2017losscorrection}---plus \textbf{LoRA-RankLS} (9 methods/dataset). Every method receives an \emph{identical} validation-only Optuna TPE tuning budget maximizing noisy-val accuracy at \texttt{sym\_0.2} (\texttt{allow\_test=False} hardcoded): 12 trials/method on SST-2 (incl.\ BERT) and 8 trials/method on AG~News (21 studies, 216 trials; search spaces and winning HPs in Appendix~\ref{app:hparams}).
 
-\paragraph{Post-Hoc Comparators, Metrics, and Statistical Testing.}
+\paragraph{Implementation Details.}
+Runs use PyTorch + \texttt{transformers} \citep{wolf2020transformers}, AdamW \citep{loshchilov2019adamw} (10\% linear warmup), max length 128, tuned epochs (3--5) and batch sizes (16/32), and \texttt{bf16}+TF32 \citep{mosbach2021stability} across 5 seeds (\texttt{42..46}).
+
+\paragraph{Metrics and Statistical Testing.}
 On every checkpoint's saved logits, we evaluate 7 deployable calibrators (\texttt{uncal}, \texttt{vanilla\_ts}, \texttt{joint\_trans\_ts}, \texttt{direct\_inv\_sym}, \texttt{direct\_inv\_full}, \texttt{nic\_sym}, \texttt{nic\_full}) plus 2 non-deployable oracles (\texttt{oracle\_t} using true $T$ in Eq.~\eqref{eq:nic}, and \texttt{oracle\_clean\_ts} on clean val). Every run logs Accuracy, Macro-F1, 15-bin ECE, Adaptive ECE, NLL, Brier, Signed Gap ($\text{Conf}-\text{Acc}$; negative = under-confident), and memorization across 5 seeds ($\text{mean}\pm\text{std}$); tables report Accuracy, ECE-15, NLL, Signed Gap, and memorization (Adaptive ECE and Brier yield identical rankings in \texttt{aggregated\_summary.json}). Across 5 seeds, we compute Holm--Bonferroni paired $t$-tests (6 comparators), Cohen's $d_z$, 95\% paired bootstrap CIs, and two-sided Wilcoxon tests (2,700 tests in \texttt{significance\_summary.json}); because $n{=}5$ imposes an exact Wilcoxon floor of $2/2^5{=}0.0625$ (5/5 same-sign unanimity), we report it alongside Holm-corrected $t$-tests, $d_z$, and bootstrap CIs.
 
-\paragraph{Compute Budget.}
-All 21 Optuna studies (216 trials) and 465 five-seed runs (380 main/ablation, 40 rank-sweep, 45 BERT; 255 with IMDb OOD) ran on Colab A100 GPUs for \textbf{42.68 A100 GPU-hours} (30.59\,h A100-80GB, peak 3.45\,GB; 12.10\,h A100-40GB, peak 3.29\,GB; Table~\ref{tab:compute_app}) \citep{dodge2019showyourwork}, with 0 NaNs, 0 leakage, and 0 missing files.
+\paragraph{Compute and Code.}
+All 21 studies (216 trials) and 465 runs (mean 3.99\,min/run: 1.79\,min SST-2, 6.67\,min AG~News; 255 OOD) used \textbf{42.68 A100 GPU-h} (30.59\,h A100-80GB, peak 3.45\,GB; 12.10\,h A100-40GB, peak 3.29\,GB; Table~\ref{tab:compute_app}) \citep{dodge2019showyourwork}, with 0 NaNs and 0 leakage. Code: \codeurl.

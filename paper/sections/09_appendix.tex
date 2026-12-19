@@ -2,16 +2,26 @@
 \label{app:repro}
 
 \begin{enumerate}
-  \item \textbf{Claims:} Every empirical claim in the Abstract, Introduction, Results, and Conclusion is grounded verbatim in executed 5-seed logs saved under \texttt{results/}, with honest boundaries documented for raw CE anchor bias, Direct-$T_f^{-1}$ trade-offs, GCE/Forward incompatibility, and the absence of a confidence sign flip under early stopping.
-  \item \textbf{Limitations:} The Limitations section details six explicit limitations (synthetic noise, encoder scale, CE anchor over-sharpening / clean LS inflation, GCE/Forward incompatibility, scalar $\tau^\star$ vs.\ asymmetric prior shift, and upstream \texttt{DebertaV2} \texttt{transformers 5.x} CUDA NaN exclusion).
-  \item \textbf{Theory:} Propositions~\ref{prop:selection} and~\ref{prop:underconf} state all assumptions explicitly ($\eta < \frac{K-1}{K}$, class-conditional symmetric $T$) and are proved in full in Appendix~\ref{app:proofs}.
-  \item \textbf{Experimental details:} Frozen zero-overlap split indices (\texttt{data/splits/}), exact noise matrices, equal Optuna TPE trial budgets (12 trials SST-2, 8 trials AG~News; \texttt{allow\_test=False}), and all 21 winning hyperparameter configurations are provided in Section~\ref{sec:setup} and Appendix~\ref{app:hparams}.
-  \item \textbf{Statistical reporting:} Every final condition is evaluated across 5 fixed seeds (\texttt{42..46}) reporting $\text{mean}\pm\text{std}$; 2,700 paired tests (paired $t$-test with Holm--Bonferroni correction across 6 comparators, Cohen's $d_z$, 95\% paired bootstrap CIs, and Wilcoxon signed-rank) are archived in \texttt{results/\allowbreak tables/\allowbreak significance\_summary.json} and summarized in Table~\ref{tab:app_sig}.
-  \item \textbf{Compute:} Exact measured runtime and peak VRAM for every tuning study and run are logged automatically; total compute is 42.68 A100 GPU-hours (Table~\ref{tab:compute_app}).
-  \item \textbf{Code and data:} Complete modular PyTorch source (\texttt{src/}), YAML configs (\texttt{configs/}), frozen splits (\texttt{data/splits/}), pinned environments (\texttt{requirements.txt}, \texttt{requirements-colab.txt}), 13 automated \texttt{pytest} verification tests, and one-command table/figure scripts (\texttt{scripts/make\_tables.py}, \texttt{scripts/make\_figures.py}) are available at \codeurl.
-  \item \textbf{Licenses:} SST-2 (research / SetFit redistribution), AG~News (non-commercial research), IMDb (non-commercial research), \texttt{roberta-base} (MIT), and \texttt{bert-base-uncased} (Apache-2.0) are used strictly within their research terms.
-  \item \textbf{Broader impact:} Calibrated uncertainty estimation and safe deployment boundaries are addressed in the Ethical Considerations section.
-  \item \textbf{LLM use:} Disclosed transparently in the LLM-Use Statement and tracked in \texttt{docs/LLM\_USE\_LOG.md}.
+  \item \textbf{Claims.} Do the claims in the abstract and introduction match the results and their scope? \textbf{Yes.} \\
+  \emph{Justification:} Every empirical claim in the Abstract, Introduction, Results, and Conclusion is grounded verbatim in executed 5-seed logs under \texttt{results/} (Sections~\ref{sec:rq1}--\ref{sec:rq3}), with explicit scope boundaries for raw CE anchor bias, Direct-$T_f^{-1}$ trade-offs, GCE/Forward incompatibility, and the absence of a confidence sign flip under early stopping.
+  \item \textbf{Limitations.} Does the paper discuss its limitations? \textbf{Yes.} \\
+  \emph{Justification:} The Limitations section details six concrete limitations (synthetic class-conditional noise, encoder scale, CE anchor over-sharpening / clean BERT LS inflation, GCE/Forward incompatibility, scalar $\tau^\star$ vs.\ asymmetric prior shift, and upstream \texttt{DebertaV2} \texttt{transformers 5.x} CUDA NaN exclusion).
+  \item \textbf{Theory.} For each theoretical result, are all assumptions stated and a complete proof given? \textbf{Yes.} \\
+  \emph{Justification:} Propositions~\ref{prop:selection} and~\ref{prop:underconf} explicitly state all assumptions ($\tilde{y}\perp x\mid y$, $\eta < \frac{K-1}{K}$ and $0<\eta<\frac{K-1}{K}$) in Section~\ref{sec:method} and are proved in full in Appendix~\ref{app:proofs}.
+  \item \textbf{Experimental details.} Are data splits, hyperparameters, how they were chosen, and the optimizer reported? \textbf{Yes.} \\
+  \emph{Justification:} Frozen zero-overlap split indices (\texttt{data/splits/}), exact noise matrices, AdamW + 10\% linear warmup, equal validation-only Optuna TPE budgets (12 trials SST-2, 8 trials AG~News; \texttt{allow\_test=False}), search ranges, and all 21 winning configurations are reported in Section~\ref{sec:setup} and Appendix~\ref{app:hparams} (Table~\ref{tab:hparams_app}).
+  \item \textbf{Statistical reporting.} Are error bars or confidence intervals reported, with the number of seeds and how they were computed? \textbf{Yes.} \\
+  \emph{Justification:} Every final condition uses 5 fixed seeds (\texttt{42..46}) reporting $\text{mean}\pm\text{std}$; 2,700 paired tests (Holm--Bonferroni paired $t$-tests across 6 comparators, Cohen's $d_z$, 95\% paired bootstrap CIs, and Wilcoxon signed-rank) are archived in \texttt{results/\allowbreak tables/\allowbreak significance\_summary.json} and summarized in Table~\ref{tab:app_sig}.
+  \item \textbf{Compute.} Are the hardware, the time per run and the total compute reported? \textbf{Yes.} \\
+  \emph{Justification:} Exact GPU models (A100-80GB / A100-40GB), mean runtime per run (3.99\,min/run overall; 1.79\,min SST-2, 6.67\,min AG~News; range 1.19--9.22\,min), peak VRAM ($\le 3.45$\,GB), and total compute (42.68 A100 GPU-hours across 21 studies and 465 runs) are reported in Section~\ref{sec:setup} and Table~\ref{tab:compute_app}.
+  \item \textbf{Code and data.} Are code and data available, with instructions to reproduce every table and figure? \textbf{Yes.} \\
+  \emph{Justification:} Modular PyTorch source (\texttt{src/}), YAML configs (\texttt{configs/}), frozen splits (\texttt{data/splits/}), pinned environments (\texttt{requirements.txt}, \texttt{requirements-colab.txt}), 13 automated \texttt{pytest} tests, and one-command table/figure scripts (\texttt{scripts/make\_tables.py}, \texttt{scripts/make\_figures.py}) are available at {\raggedright\codeurl.}
+  \item \textbf{Licences.} Are existing datasets, models and code credited, with their licences respected? \textbf{Yes.} \\
+  \emph{Justification:} SST-2 (research / SetFit redistribution), AG~News (non-commercial research), IMDb (non-commercial research), \texttt{roberta-base} (MIT), and \texttt{bert-base-uncased} (Apache-2.0) are cited in Section~\ref{sec:setup} and used strictly within their research licences.
+  \item \textbf{Broader impact.} Are possible negative societal impacts discussed, if any apply? \textbf{Yes.} \\
+  \emph{Justification:} Downstream safety risks of over- and under-confident predictions in triage/moderation and explicit failure-mode deployment warnings are discussed under Limitations (Broader Impact and Ethical Considerations).
+  \item \textbf{LLM use.} Is any use of LLMs declared in the LLM-Use Statement? \textbf{Yes.} \\
+  \emph{Justification:} All LLM coding and editing assistance is disclosed transparently in the LLM-Use Statement and logged chronologically in \texttt{docs/LLM\_USE\_LOG.md}.
 \end{enumerate}
 
 \section{Hyperparameters, Search Spaces, and Compute}
@@ -375,12 +385,13 @@ sst2\_bert\_lora\_ls & \texttt{asym\_0.3} & NIC-Full vs.\ Van-TS / J-TransTS & -
 \label{tab:app_sig}
 \end{table*}
 
+\clearpage
 \subsection{Qualitative Failure Cases and Prediction-Flip Audit}
 \label{app:qualitative}
 
 Table~\ref{tab:app_flips} summarizes exact prediction-flip audits between NIC-Full ($0$ flips by construction) and Direct-$T_f^{-1}$ on seed 42, followed by representative high-confidence NIC-Full errors extracted from \texttt{results/\allowbreak error\_analysis/\allowbreak phase4\_error\_analysis.json}:
 
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}

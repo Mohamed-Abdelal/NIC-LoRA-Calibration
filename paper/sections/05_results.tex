@@ -19,7 +19,7 @@ On clean data, Vanilla TS behaves as expected, reducing ECE on both datasets (e.
 \paragraph{NIC Substantially Beats Vanilla TS on Both FFT and LoRA, Yet Raw CE Anchors Leave a Residual Gap.}
 On raw CE models, NIC-Sym/NIC-Full delivers large, statistically significant reductions over Vanilla TS across both FFT and LoRA: on AG~News LoRA-CE \texttt{sym\_0.3}, NIC-Sym cuts ECE from 28.06\% to 8.61\% ($-19.46$\,pp, $p_{\text{Holm}}{=}0.0001$, $d_z{=}-10.88$); on AG~News LoRA-CE \texttt{asym\_0.3}, NIC-Full cuts ECE from 25.65\% to 8.33\% ($-17.32$\,pp, $p_{\text{Holm}}{<}0.0001$, $d_z{=}-13.33$); and on SST-2 LoRA-CE \texttt{sym\_0.3}, NIC-Sym cuts ECE from 26.97\% to 14.87\% ($-12.10$\,pp, $p_{\text{Holm}}{=}0.0104$). On larger AG~News (20k train), noisy-validation early stopping keeps FFT memorization modest (7.6\%--10.3\%), so NIC helps \emph{both} FFT and LoRA (FFT-CE \texttt{sym\_0.3}: 27.13\%$\to$10.11\%). Crucially, however, comparing NIC-Sym (7.40\%--14.87\%) against Oracle-$T$ (1.62\%--3.69\%) on raw CE exposes why a residual gap persists: raw CE models over-sharpen their 95th-percentile anchors, underestimating $\eta$ by 0.068--0.092 ($\hat{\eta}{=}0.108$ vs.\ 0.200 on SST-2; 0.230 vs.\ 0.300 on AG~News).
 
-\subsection{Training-Time Synergy, Ablations, and Compatibility Taxonomy (RQ2)}
+\subsection{Ablations and Compatibility Taxonomy (RQ2)}
 \label{sec:rq2}
 
 Table~\ref{tab:ablations_main} and Figure~\ref{fig:anchor_asym} dissect how training-time regularization interacts with post-hoc calibration (complete 72-row symmetric matrix including \texttt{clean} baselines in Appendix Tables~\ref{tab:app_abl_sst2}--\ref{tab:app_abl_agnews}).
@@ -103,7 +103,7 @@ Our ablations establish clear operating regimes across all four post-hoc familie
   \item \textbf{Compatibility Boundary for GCE and Forward.} Clean-posterior losses saturate anchors near 1.0 under symmetric noise on LoRA-GCE/Fwd ($\hat{\eta}\in[0.000,0.036]$, $\|\hat{T}_{\text{full}}-T_{\text{true}}\|_F\in[0.33,0.69]$; 0.788 on AG~News LoRA-GCE \texttt{asym\_0.3}; Figure~\ref{fig:anchor_asym}a), forcing $\hat{T}\!\to\! I$ and collapsing \emph{both} Vanilla TS and NIC (17.37\%--28.32\% ECE). While uncalibrated LoRA-GCE scores low on specific noisy settings (1.95\% SST-2 \texttt{sym\_0.3}, 1.85\% AG~News \texttt{asym\_0.3}), neither is a safe default: LoRA-GCE severely over-confides on clean data (6.60\% AG~News, 5.72\% SST-2) and IMDb OOD (11.61\% ECE, +11.50\% gap), while LoRA-Forward degrades on \texttt{asym\_0.3} (17.39\% AG~News, 11.24\% SST-2).
 \end{enumerate}
 
-\subsection{Capacity, OOD Transfer, Secondary Backbone, and Error Analysis (RQ3)}
+\subsection{Analysis and Failure Cases (RQ3)}
 \label{sec:rq3}
 
 \paragraph{Monotonic Memorization Suppression (No Confidence Sign Flip).}

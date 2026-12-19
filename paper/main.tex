@@ -38,17 +38,20 @@
 \ifanonymous
   \author{Anonymous ACL submission}
 \else
-  % Editable camera-ready author metadata (4 students + Instructor last)
+  % Editable camera-ready author metadata (4 students first + Instructor last)
+  % Verify department wording and teammate emails before printing if needed.
   \author{
     Mohamed Adel Abdelal \quad Abdullah Abdelmalik \quad Ali Samy \\
     \textbf{Yousef Khaled Abdelaziz \quad Dr.\ Essam Abdellatef} \\
-    Deep Learning Research Project \\
+    Faculty of Computer Science and Engineering, Alamein International University \\
     \texttt{mohamedabdelaal2517@outlook.com}
   }
+  \pagestyle{plain}
 \fi
 
 \begin{document}
 \maketitle
+\ifanonymous\else\thispagestyle{plain}\fi
 
 \input{sections/00_abstract}
 \input{sections/01_introduction}
